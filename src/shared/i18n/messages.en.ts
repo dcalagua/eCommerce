@@ -1763,6 +1763,16 @@ export const en: Readonly<Record<MessageKey, string>> = {
     'pim.bundle.saveFirst': 'Save the product and you will be able to define its components here.',
     'pim.bundle.help': 'A kit has no stock of its own: it is derived from its components on sale.',
     'pim.bundle.assemblable': 'Kits that can be assembled right now',
+    'pim.bundle.componentAvailable': 'Available',
+    'pim.stock.storeCaption': 'Availability in {store}',
+    'pim.variants.stockByWarehouse':
+      'This store uses warehouses: each variant’s stock is what the store has available and it moves in Inventory.',
+    'catalog.stock.unknown': 'No data',
+    'catalog.stock.unknownHint': 'The ERP data is stale: the store will not promise this item until the next sync.',
+    'catalog.stock.backorder': 'Backorder',
+    'catalog.stock.error': 'Availability could not be calculated',
+    'catalog.products.stockByWarehouse':
+      'Stock = available in {store}: the warehouses that supply it, minus committed and safety stock. Sorting and filtering by stock do not apply with warehouses.',
     'pim.bundle.noComponents': 'A kit with no components cannot be sold.',
     'pim.bundle.remove': 'Remove {name} from the kit',
     'pim.bundle.removed': 'Component removed from the kit',

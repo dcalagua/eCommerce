@@ -256,6 +256,19 @@ function backend(
       product_images: [],
     },
     rpc: {
+      // 2026-11-28 · La columna Stock sale de `ebim.atp`. Tienda sin almacenes
+      // (modo catálogo): la base devuelve exactamente `products.stock`.
+      inventory_availability: (args) =>
+        (args.p_items as Array<{ product_id: string; variant_id: string | null }>).map((item) => ({
+          product_id: item.product_id,
+          variant_id: item.variant_id,
+          quantity: 1,
+          available: String(masters.find((m) => m.id === item.product_id)?.stock ?? 0),
+          unknown: false,
+          backorder: false,
+          source: 'catalog',
+          in_stock: true,
+        })),
       product_deletion_usage: () => ({
         name: 'Silla A',
         order_lines: 2,
@@ -300,6 +313,21 @@ function backend(
       'catalog-product': (body) => ({ id: String(body.product_id ?? PRODUCT_ID) }),
     },
   })
+}
+
+/** `inventory_availability` simulada con la misma cifra para todo. */
+function disponibleFijo(available: string, source: 'catalog' | 'warehouse') {
+  return (args: Record<string, unknown>) =>
+    (args.p_items as Array<{ product_id: string; variant_id: string | null }>).map((item) => ({
+      product_id: item.product_id,
+      variant_id: item.variant_id,
+      quantity: 1,
+      available,
+      unknown: false,
+      backorder: false,
+      source,
+      in_stock: true,
+    }))
 }
 
 /**
@@ -406,7 +434,77 @@ describe('ProductsPage — listado de maestros', () => {
     expect(table.queryByText(/S\/|PEN/)).not.toBeInTheDocument()
     expect(table.getByText('A-1')).toBeInTheDocument()
     expect(table.getByText('Nordica')).toBeInTheDocument()
-    expect(table.getByText('4')).toBeInTheDocument()
+    // La cifra llega en una segunda consulta (`inventory_availability`).
+    expect(await table.findByText('4')).toBeInTheDocument()
+  })
+
+  it('2026-11-28 · con almacenes enseña el disponible de la tienda, no products.stock', async () => {
+    // En QAS el backoffice decía 181 donde la vitrina vendía 753: la columna
+    // del catálogo no se mueve cuando la venta sale de un almacén.
+    const fake = conAlmacenes()
+    fake.state.rpc.inventory_availability = disponibleFijo('753', 'warehouse')
+    renderPage(fake)
+    await screen.findByText('Silla A')
+    const table = within(screen.getByRole('table'))
+    expect(await table.findByText('753')).toBeInTheDocument()
+    expect(table.queryByText('4')).not.toBeInTheDocument()
+    // Ordenar o filtrar por la columna vieja mentiría: no se ofrece.
+    expect(table.queryByRole('button', { name: 'Stock' })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Stock mínimo')).not.toBeInTheDocument()
+    expect(screen.getByText(/disponible en Mi Negocio/)).toBeInTheDocument()
+    expect(
+      fake.state.rpcCalls.find((call) => call.name === 'inventory_availability')?.args.p_store_id,
+    ).toBe(STORE_A)
+  })
+
+  it('2026-11-29 · una página solo de variantes no devuelve el stock legacy en una tienda con almacenes', async () => {
+    // Antes el modo salía de las filas consultadas: sin simples ni kits no había
+    // filas y la pantalla creía estar en modo catálogo.
+    const fake = conAlmacenes()
+    const soloVariantes = [master({ kind: 'variant', name: 'Guantes', sku: 'GU' })]
+    fake.state.tables.admin_product_masters = soloVariantes
+    fake.state.tables.products = soloVariantes
+    renderPage(fake)
+    await screen.findByText('Guantes')
+    await screen.findByText(/disponible en Mi Negocio/)
+    expect(screen.queryByLabelText('Stock mínimo')).not.toBeInTheDocument()
+    expect(within(screen.getByRole('table')).queryByRole('button', { name: 'Stock' })).not.toBeInTheDocument()
+    expect(fake.state.rpcCalls.some((call) => call.name === 'inventory_availability')).toBe(false)
+  })
+
+  it('2026-11-29 · un Stock mínimo aplicado en una tienda de catálogo no viaja al pasar a una con almacenes', async () => {
+    const user = userEvent.setup()
+    const fake = backend(
+      'admin',
+      [master({ store_ids: [STORE_A, STORE_B], published_store_names: ['Mi Negocio', 'Outlet'] })],
+      conDosTiendas(),
+    )
+    // A: su único vínculo ACTIVO apunta a un almacén INACTIVO → no la abastece
+    // nadie → catálogo. B: vínculo activo a un almacén activo → almacenes.
+    const INACTIVO = '66666666-6666-4666-8666-666666666600'
+    fake.state.tables.warehouses = [
+      { id: WAREHOUSE_ID, organization_id: ORG, company_id: COMPANY_A, is_active: true, code: 'ALM-1', name: 'Central', priority: 1 },
+      { id: INACTIVO, organization_id: ORG, company_id: COMPANY_A, is_active: false, code: 'ALM-0', name: 'Cerrado', priority: 2 },
+    ]
+    fake.state.tables.store_warehouses = [
+      { id: '66666666-6666-4666-8666-6666666666a1', organization_id: ORG, company_id: COMPANY_A, store_id: STORE_A, warehouse_id: INACTIVO, priority: 1, is_active: true },
+      { id: '66666666-6666-4666-8666-6666666666b1', organization_id: ORG, company_id: COMPANY_A, store_id: STORE_B, warehouse_id: WAREHOUSE_ID, priority: 1, is_active: true },
+    ]
+    renderPage(fake)
+    await screen.findByText('Silla A')
+
+    // En A (catálogo) el mínimo funciona: Silla A tiene 4 y queda fuera.
+    await user.type(await screen.findByLabelText('Stock mínimo'), '10')
+    await user.click(screen.getByRole('button', { name: 'Filtrar' }))
+    await waitFor(() => expect(screen.queryByText('Silla A')).not.toBeInTheDocument())
+
+    // En B (almacenes) el mínimo aplicado deja de filtrar y el campo desaparece.
+    await user.click(screen.getByRole('combobox', { name: 'Tienda' }))
+    await user.click(await screen.findByRole('option', { name: 'Outlet' }))
+    await user.click(screen.getByRole('button', { name: 'Filtrar' }))
+    expect(await screen.findByText('Silla A')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Stock mínimo')).not.toBeInTheDocument()
+    expect(screen.getByText(/disponible en Outlet/)).toBeInTheDocument()
   })
 
   it('un maestro que no está en ninguna tienda lo dice', async () => {

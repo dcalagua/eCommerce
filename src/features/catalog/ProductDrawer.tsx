@@ -96,6 +96,8 @@ export function ProductDrawer({
   companyId,
   storeId,
   storeName,
+  stockStoreId,
+  stockStoreName,
   currency,
   canWrite,
   onClose,
@@ -112,6 +114,13 @@ export function ProductDrawer({
   /** Tienda activa: contexto inicial del alta, nunca dueña del maestro. */
   storeId: string
   storeName: string
+  /**
+   * 2026-11-29 · Tienda cuya DISPONIBILIDAD enseñan Kit y Variantes: la misma
+   * que la columna Stock del listado (la del filtro, o la activa). Va aparte de
+   * `storeId` porque esa es la de publicar y la del alta. Sin ella, la activa.
+   */
+  stockStoreId?: string
+  stockStoreName?: string
   currency: string
   canWrite: boolean
   onClose: () => void
@@ -299,6 +308,10 @@ export function ProductDrawer({
   const active = tabs.some((item) => item.id === tab) ? tab : 'general'
 
   const scope = { organizationId, companyId, storeId, canWrite }
+  const stockScope = {
+    stockStoreId: stockStoreId ?? storeId,
+    stockStoreName: stockStoreName ?? storeName,
+  }
 
   // Kit y relacionados eligen entre TODO el catálogo, no entre la página que el
   // listado tenga a la vista (con un buscador puesto, el selector quedaba vacío
@@ -693,9 +706,9 @@ export function ProductDrawer({
             : t('catalog.master.pimNoOrigin')}
         </Alert>
       )}
-      {active === 'variantes' && <VariantsPanel product={pimProduct} {...scope} />}
+      {active === 'variantes' && <VariantsPanel product={pimProduct} {...scope} {...stockScope} />}
       {active === 'componentes' && (
-        <BundlePanel product={pimProduct} products={pool} {...scope} />
+        <BundlePanel product={pimProduct} products={pool} {...scope} {...stockScope} />
       )}
       {active === 'unidades' && <UomsPanel product={pimProduct} {...scope} />}
       {active === 'ficha' && product && <ProductHighlightsPanel productId={product.id} canWrite={canWrite} />}

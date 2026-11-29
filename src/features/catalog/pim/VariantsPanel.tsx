@@ -50,6 +50,8 @@ import {
 import { Field } from '@/shared/ui/Field'
 import type { PimProduct } from '../types'
 import { SelectField } from '@/shared/ui/SelectField'
+import { useStockFigures, useStoreInventoryMode } from '@/features/inventory/hooks'
+import { StockFigure } from '../StockFigure'
 
 /**
  * Variantes del producto.
@@ -67,12 +69,17 @@ export function VariantsPanel({
   organizationId,
   companyId,
   storeId,
+  stockStoreId,
+  stockStoreName,
   canWrite,
 }: {
   product: PimProduct | null
   organizationId: string
   companyId: string
   storeId: string
+  /** Tienda cuya disponibilidad se enseña (la del listado). Sin ella, `storeId`. */
+  stockStoreId?: string
+  stockStoreName?: string
   canWrite: boolean
 }) {
   const { t, locale } = useI18n()
@@ -126,6 +133,20 @@ export function VariantsPanel({
   // porque un hook detras de un `return` cambia de orden entre renders.
   // Ver `usePagedRows`.
   const pager = usePagedRows(list)
+
+  // 2026-11-28 · El stock de cada variante es el DISPONIBLE de la tienda
+  // (`ebim.atp`), no `product_variants.stock`: con almacenes esa columna no se
+  // mueve y editarla no cambiaba lo que vende la vitrina.
+  const figuresStore = stockStoreId ?? storeId
+  const stock = useStockFigures(
+    product?.kind === 'variant' ? figuresStore : null,
+    productId ? list.map((variant) => ({ productId, variantId: variant.id })) : [],
+  )
+  // 2026-11-29 · El modo sale de la TIENDA, no de las filas: una ficha sin
+  // variantes todavía (la primera alta) no trae filas y parecería catálogo.
+  // Mientras no se sabe, el stock NO se edita: solo en modo catálogo.
+  const inventoryMode = useStoreInventoryMode(product?.kind === 'variant' ? figuresStore : null, companyId)
+  const stockLocked = inventoryMode !== 'catalog'
 
   if (!product) {
     return <PanelHint title={t('pim.variants.title')} body={t('pim.variants.saveFirst')} />
@@ -184,6 +205,14 @@ export function VariantsPanel({
       </Stack>
 
       <Typography sx={{ color: 'var(--muted)', fontSize: 13 }}>{t('pim.variants.help')}</Typography>
+      {inventoryMode === 'warehouse' && (
+        <Typography sx={{ color: 'var(--muted)', fontSize: 13 }}>{t('pim.variants.stockByWarehouse')}</Typography>
+      )}
+      {list.length > 0 && stockStoreName && (
+        <Typography sx={{ color: 'var(--muted)', fontSize: 12 }}>
+          {t('pim.stock.storeCaption').replace('{store}', stockStoreName)}
+        </Typography>
+      )}
 
       <Collapse in={editing.open} unmountOnExit>
         <VariantForm
@@ -194,6 +223,8 @@ export function VariantsPanel({
           valuesByAttribute={valuesByAttribute}
           initialAxes={editing.variant ? (axesByVariant.get(editing.variant.id) ?? new Map()) : new Map()}
           currency={product.currency}
+          stockLocked={stockLocked}
+          stockHint={inventoryMode === 'warehouse' ? t('pim.variants.stockByWarehouse') : undefined}
           onCancel={() => setEditing({ open: false, variant: null })}
           onSubmit={onSubmit}
         />
@@ -243,7 +274,11 @@ export function VariantsPanel({
                   )}
                 </TableCell>
                 <TableCell align="right" className="tnum">
-                  {variant.stock}
+                  <StockFigure
+                    row={stock.figure(product.id, variant.id)}
+                    pending={stock.isPending && stock.fetchStatus !== 'idle'}
+                    failed={stock.isError}
+                  />
                 </TableCell>
                 <TableCell align="right">
                   <RowActions
@@ -298,6 +333,8 @@ function VariantForm({
   valuesByAttribute,
   initialAxes,
   currency,
+  stockLocked = false,
+  stockHint,
   onCancel,
   onSubmit,
 }: {
@@ -307,6 +344,9 @@ function VariantForm({
   valuesByAttribute: Map<string, AttributeValue[]>
   initialAxes: Map<string, string>
   currency: string
+  /** Stock de solo lectura: la tienda lleva almacenes o todavía no se sabe. */
+  stockLocked?: boolean
+  stockHint?: string
   onCancel: () => void
   onSubmit: (values: VariantFormValues, axes: Record<string, string>) => Promise<void>
 }) {
@@ -447,8 +487,10 @@ function VariantForm({
             rule="integer"
             label={t('catalog.field.stock')}
             error={Boolean(errors.stock)}
-            helperText={fieldError('stock')}
-            inputProps={{ inputMode: 'numeric' }}
+            helperText={fieldError('stock') ?? stockHint}
+            // `readOnly` y no `disabled`: react-hook-form manda `undefined` por
+            // un campo deshabilitado y el guardado pisaría la cifra.
+            inputProps={{ inputMode: 'numeric', readOnly: stockLocked }}
             {...register('stock')}
           />
           <Field

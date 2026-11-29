@@ -394,3 +394,31 @@ export function staleInterval(minutes: number | null | undefined): string | null
   if (minutes == null || Number.isNaN(minutes) || minutes <= 0) return null
   return `${Math.round(minutes)} minutes`
 }
+
+// ---------------------------------------------------------------------------
+// Modo de inventario de una tienda (2026-11-29)
+// ---------------------------------------------------------------------------
+
+/**
+ * `warehouse`: la tienda vende contra almacenes y `products.stock` /
+ * `product_variants.stock` no son la verdad. `catalog`: no la abastece ningún
+ * almacén y esas columnas SÍ lo son. `loading`: todavía no se sabe, y quien
+ * pregunta no debe suponer ninguno de los dos.
+ */
+export type StoreInventoryMode = 'loading' | 'warehouse' | 'catalog'
+
+/**
+ * Espejo de `ebim.serving_warehouses` (20260827200100): si la tienda tiene
+ * vínculos ACTIVOS, la abastecen los almacenes ACTIVOS de esos vínculos; si no
+ * tiene ninguno activo, todos los almacenes activos de la sociedad. Un vínculo
+ * inactivo no cuenta, y un vínculo a un almacén inactivo tampoco.
+ */
+export function servesFromWarehouses(
+  warehouses: ReadonlyArray<{ readonly id: string; readonly is_active: boolean }>,
+  links: ReadonlyArray<{ readonly warehouse_id: string; readonly is_active: boolean }>,
+): boolean {
+  const active = new Set(warehouses.filter((w) => w.is_active).map((w) => w.id))
+  const declared = links.filter((link) => link.is_active)
+  if (declared.length > 0) return declared.some((link) => active.has(link.warehouse_id))
+  return active.size > 0
+}

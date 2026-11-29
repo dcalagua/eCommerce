@@ -1169,6 +1169,12 @@ export const es = {
     'catalog.field.taxCategory.default': 'El de la tienda',
     'catalog.field.taxCategory.help': 'Si no eliges, se aplica la categoría por defecto:',
     'catalog.field.stock': 'Stock',
+    'catalog.stock.unknown': 'Sin dato',
+    'catalog.stock.unknownHint': 'El dato del ERP está vencido: la tienda no promete este artículo hasta la próxima sincronización.',
+    'catalog.stock.backorder': 'Bajo pedido',
+    'catalog.stock.error': 'No se pudo calcular el disponible',
+    'catalog.products.stockByWarehouse':
+      'Stock = disponible en {store}: almacenes que la abastecen, menos lo comprometido y el colchón. Ordenar y filtrar por stock no aplica con almacenes.',
     'catalog.field.status': 'Estado',
     'catalog.action.publish': 'Publicar',
     'catalog.action.unpublish': 'Despublicar',

@@ -318,6 +318,10 @@ export const esBackoffice = {
   'pim.bundle.help':
       'Un kit no tiene existencia propia: se calcula por sus componentes al vender.',
   'pim.bundle.assemblable': 'Kits que se pueden armar ahora',
+  'pim.bundle.componentAvailable': 'Disponible',
+  'pim.stock.storeCaption': 'Disponibilidad en {store}',
+  'pim.variants.stockByWarehouse':
+    'Esta tienda lleva almacenes: el stock de cada variante es el disponible de la tienda y se mueve en Inventario.',
   'pim.bundle.noComponents': 'Un kit sin componentes no se puede vender.',
   'pim.bundle.remove': 'Quitar {name} del kit',
   'pim.bundle.removed': 'Componente quitado del kit',
