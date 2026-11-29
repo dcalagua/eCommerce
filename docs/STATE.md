@@ -41,7 +41,7 @@ factor y colchón, y en modo catálogo avisaba 0 kits donde había 50 (reproduci
   fecha efectiva de publicación y con tienda activa, como la vitrina. Un kit mal configurado no oculta a los demás.
 - La vista recorre `stores` con LATERAL para que `where store_id = X` se empuje. Medición PGlite, una tienda:
   5×17 kits 7→33 ms · 10×30 18→68 ms · 20×50 82→192 ms (sin el empuje, 4,6 s).
-- Tests: `supabase/tests/bundle-stock-alerts.test.ts` (27: cifras por tienda, permisos, la función llamada
+- Tests: `supabase/tests/bundle-stock-alerts.test.ts` (29: cifras por tienda, permisos, dos sociedades de la misma organización, la función llamada
   directamente, los roles como en una conexión real y un rol miembro de `service_role` sin `bypassrls`) y un
   caso de UI en `inventory-ui.test.tsx`. Los cinco que prestan la sesión cargan instancia propia (~3 s cada
   uno desde la instantánea de `globalSetup`), por eso llevan `timeout` explícito.

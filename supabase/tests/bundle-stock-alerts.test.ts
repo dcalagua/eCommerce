@@ -584,6 +584,123 @@ describe('la función, llamada directamente', () => {
 })
 
 /**
+ * 2026-11-29 · Dos sociedades de la MISMA organización.
+ *
+ * A y B son organizaciones distintas, así que los casos de arriba no aíslan la
+ * comprobación de `company_id`: aquí la organización coincide y solo cambia la
+ * sociedad. El dueño de A declara las dos en el JWT pero solo es miembro de la
+ * suya; `can_access` exige la membresía del par exacto, no basta el claim.
+ *
+ * Banco propio: añade una sociedad, una tienda y un miembro, y el resto del
+ * archivo cuenta con el escenario de `sembrar` tal cual.
+ */
+const SOCIEDAD_A2 = '0a000000-0000-4000-8000-0000000000c9'
+const MIEMBRO_A2 = '0a000000-0000-4000-8000-0000000000d9'
+
+/** El dueño de A con las DOS sociedades en el JWT, miembro solo de la suya. */
+const duenoConAmbas = () =>
+  claimsFor(TENANT_A, {
+    companies: [
+      { id: TENANT_A.companyId, role: 'admin' },
+      { id: SOCIEDAD_A2, role: 'admin' },
+    ],
+  })
+
+/** Quien SÍ es miembro de la segunda sociedad (y solo de ella). */
+const miembroA2 = (companies: string[] = [SOCIEDAD_A2]) =>
+  claimsFor(TENANT_A, {
+    sub: MIEMBRO_A2,
+    email: 'a2@tenant-a.com',
+    companies: companies.map((company) => ({ id: company, role: 'admin' })),
+    active_company: SOCIEDAD_A2,
+  })
+
+async function conSegundaSociedad(
+  usar: (base: PGlite, datos: Datos, tiendaA2: string) => Promise<void>,
+): Promise<void> {
+  await conBancoPropio(async (base, d) => {
+    const S = [TENANT_A.organizationId, SOCIEDAD_A2]
+    await svc(
+      `insert into public.stores (organization_id, company_id, slug, name, status, currency)
+       values ($1, $2, 'alertas-sociedad-a2', 'Tienda sociedad A2', 'active', 'PEN')`,
+      S,
+      base,
+    )
+    const tienda = await id(`select id from public.stores where slug = 'alertas-sociedad-a2'`, [], base)
+    // Modo catálogo y componente sin stock: el kit queda en 0 → alerta.
+    const producto = `
+      insert into public.products
+        (organization_id, company_id, store_id, sku, slug, name, price, currency, stock, status, published_at, kind)
+      values ($1, $2, $3, $4, $5, $6, '10.00', 'PEN', 0, 'published', now() - interval '1 day', $7::public.product_kind)
+      returning id`
+    const comp = await id(producto, [...S, tienda, 'A2-COMP', 'a2-comp', 'Componente A2', 'simple'], base)
+    const kitA2 = await id(producto, [...S, tienda, 'KIT-A2', 'kit-a2', 'Kit A2', 'bundle'], base)
+    await svc(
+      `insert into public.bundle_items
+         (organization_id, company_id, store_id, bundle_product_id, component_product_id, component_kind, quantity)
+       values ($1, $2, $3, $4, $5, 'simple', 1)`,
+      [...S, tienda, kitA2, comp],
+      base,
+    )
+    await svc(
+      `insert into public.tenant_members (organization_id, company_id, user_id, email, role, status)
+       values ($1, $2, $3, 'a2@tenant-a.com', 'admin', 'active')`,
+      [...S, MIEMBRO_A2],
+      base,
+    )
+    // Premisa: hay alerta en las dos sociedades, así que un `[]` es filtro y no vacío.
+    const tiendas = new Set(
+      (await svc(`select store_id from public.bundle_stock_alerts`, [], base)).map((f) => f.store_id),
+    )
+    expect(tiendas.has(d.a1)).toBe(true)
+    expect(tiendas.has(tienda)).toBe(true)
+    await usar(base, d, tienda)
+  })
+}
+
+describe('dos sociedades de la misma organización', () => {
+  it(
+    'la vista: el JWT con ambas sociedades solo enseña la de la membresía; el miembro de la otra ve la suya',
+    async () => {
+      await conSegundaSociedad(async (base, d, tiendaA2) => {
+        const delDueno = await asRole(base, 'authenticated', duenoConAmbas(), async () =>
+          (await base.query<Row>(`select store_id, company_id from public.bundle_stock_alerts`)).rows,
+        )
+        expect(delDueno.some((f) => f.store_id === d.a1)).toBe(true)
+        expect(delDueno.every((f) => f.company_id === TENANT_A.companyId)).toBe(true)
+        expect(delDueno.some((f) => f.store_id === tiendaA2)).toBe(false)
+
+        // Control positivo: la alerta existe y su miembro la ve.
+        const delMiembro = await asRole(base, 'authenticated', miembroA2(), async () =>
+          (await base.query<Row>(`select store_id, sku from public.bundle_stock_alerts`)).rows,
+        )
+        expect(delMiembro).toEqual([{ store_id: tiendaA2, sku: 'KIT-A2' }])
+      })
+    },
+    240_000,
+  )
+
+  it(
+    'la función llamada directamente: tampoco cruza de sociedad, en ninguno de los dos sentidos',
+    async () => {
+      await conSegundaSociedad(async (base, d, tiendaA2) => {
+        const directa = (claims: JwtClaims, store: string) =>
+          asRole(base, 'authenticated', claims, async () =>
+            (await base.query<Row>(`select sku from ebim.bundle_stock_alert_rows($1)`, [store])).rows,
+          )
+        expect(await directa(duenoConAmbas(), tiendaA2)).toEqual([])
+        // Control positivo: con su membresía sí la recibe.
+        expect((await directa(miembroA2(), tiendaA2)).map((f) => f.sku)).toEqual(['KIT-A2'])
+        // Y el miembro de A2 con las dos en el JWT no recibe la de la sociedad A.
+        expect(await directa(miembroA2([TENANT_A.companyId, SOCIEDAD_A2]), d.a1)).toEqual([])
+        expect(await directa(duenoConAmbas(), d.a1)).not.toEqual([])
+      })
+    },
+    240_000,
+  )
+})
+
+/**
  * Lo que una función SECURITY DEFINER ve del llamador NO es lo mismo según cómo
  * llegó. `asRole` imita PostgREST (`SET ROLE` por petición, GUC `role` con el
  * nombre del rol). Una CONEXIÓN directa —el editor SQL, psql, el pooler,
