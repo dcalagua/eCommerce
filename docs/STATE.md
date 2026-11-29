@@ -11,6 +11,41 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Alertas de kits por tienda (P1-2 de la auditoría, 2026-11-29)
+Migración `20261129100000_bundle_stock_alerts_atp.sql`. `bundle_stock_alerts` conserva nombre, 14 columnas,
+tipos, `security_invoker`, grants y umbral (≤ 5), pero los kits salen de `ebim.atp` POR TIENDA (almacenes que
+la abastecen, colchón, factor de la unidad, variante, modo catálogo). Antes sumaba todos los almacenes, ignoraba
+factor y colchón, y en modo catálogo avisaba 0 kits donde había 50 (reproducido en PGlite).
+- `ebim.bundle_stock_alert_rows(p_store_id)`: SECURITY DEFINER con `ebim.can_access` dentro; `authenticated` sigue
+  SIN ejecutar `ebim.atp`/`expand_stock_lines`; `anon` sin acceso. Visibilidad por rol idéntica antes/después.
+- El «servidor» se reconoce por PRIVILEGIO, no por nombre: rol efectivo = `SET ROLE` si lo hubo (lo que hace
+  PostgREST) y si no `session_user`, y es servidor quien habría saltado la RLS por ATRIBUTO PROPIO
+  (`rolbypassrls`/`rolsuper`, lo mismo que mira `has_bypassrls_privilege`). **Nunca por membresía**: los
+  atributos de rol no se heredan, así que un rol miembro de `service_role` hereda sus grants pero no su
+  `bypassrls` y la vista anterior le aplicaba RLS; reconocerlo con `pg_has_role` le habría abierto todas las
+  sociedades. Con la primera versión (`current_setting('role') = 'service_role'`) una CONEXIÓN
+  directa como `service_role`/`postgres` —editor SQL, psql, pooler, pg_cron, cliente de Postgres en una Edge
+  Function— veía el GUC en `none` y se quedaba SIN FILAS y sin error; los tests no lo detectaban porque
+  `asRole` hace `SET ROLE`. Para ese caso el banco trae `takeOverSessionAs` (`set session authorization`:
+  GUC `role` en `none` y el rol real en `session_user`).
+- **En PGlite prestar la sesión NO tiene vuelta**, medidas las dos vías: `reset session authorization` no la
+  devuelve (`RESET` usa el valor de reinicio del GUC y PGlite no lo deja apuntando al usuario autenticado) y
+  `set LOCAL session authorization` + `rollback` tampoco (la pila de GUCs no repone el usuario de sesión). La
+  sesión se quedaba prestada y contaminaba el archivo entero, reventando mucho más tarde en un
+  `create role`/`set role`. Por eso cada test que presta la sesión usa **su propia instancia**, sembrada por
+  `sembrar()` —única fuente del escenario, compartida con el banco del archivo— y cerrada al salir
+  (`conBancoPropio`); `takeOverSessionAs` exige un banco desechable y no finge restaurar. Los roles que un
+  test necesite los crea `sembrar()`, nunca un `beforeAll` anidado: los de Vitest corren después del último
+  test del bloque anterior, con la sesión ya manoseada.
+- No emite `bundle_low` con dato del ERP vencido (queda el `stale` del componente) ni con bajo pedido. Desde la
+  fecha efectiva de publicación y con tienda activa, como la vitrina. Un kit mal configurado no oculta a los demás.
+- La vista recorre `stores` con LATERAL para que `where store_id = X` se empuje. Medición PGlite, una tienda:
+  5×17 kits 7→33 ms · 10×30 18→68 ms · 20×50 82→192 ms (sin el empuje, 4,6 s).
+- Tests: `supabase/tests/bundle-stock-alerts.test.ts` (27: cifras por tienda, permisos, la función llamada
+  directamente, los roles como en una conexión real y un rol miembro de `service_role` sin `bypassrls`) y un
+  caso de UI en `inventory-ui.test.tsx`. Los cinco que prestan la sesión cargan instancia propia (~3 s cada
+  uno desde la instantánea de `globalSetup`), por eso llevan `timeout` explícito.
+
 ## Integración ERP: los eventos que faltaban (2026-11-26, a pedido del operador)
 Migración `20261126100000_integration_events_complete.sql`, encima del contrato v1 (20261124*), sin redefinir sus
 funciones salvo `ebim.webhook_fanout` (cuerpo literal de 20261124190000 + `schema_version` y `aggregate`).

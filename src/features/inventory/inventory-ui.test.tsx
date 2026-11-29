@@ -440,6 +440,44 @@ describe('Inventario — la pantalla', () => {
     expect(rows[2]?.textContent).toContain('Bajo punto de pedido')
   })
 
+  it('2026-11-29 · el kit casi agotado de ESTA tienda sale con su componente limitante y sin «Reponer»', async () => {
+    // `bundle_stock_alerts` calcula por tienda (`ebim.atp`); la pantalla la
+    // filtra por la tienda activa. Un kit no se repone: se reponen sus
+    // componentes, por eso la fila no ofrece el ingreso.
+    const user = userEvent.setup()
+    const fake = backend()
+    const kitAlert = (store_id: string, sku: string, kits: string) => ({
+      organization_id: ORG,
+      company_id: COMPANY_A,
+      store_id,
+      warehouse_id: null,
+      warehouse_code: null,
+      product_id: '88888888-8888-4888-8888-8888888888b1',
+      variant_id: null,
+      sku,
+      name: `Kit ${sku}`,
+      kind: 'bundle_low',
+      available_qty: kits,
+      reorder_point: '5',
+      synced_at: null,
+      limiting_component: 'Talla M',
+    })
+    fake.state.tables.bundle_stock_alerts = [
+      kitAlert(STORE_A, 'KIT-GU', '2'),
+      kitAlert('99999999-9999-4999-8999-999999999999', 'KIT-OTRA-TIENDA', '0'),
+    ]
+    renderInventory(fake)
+    await screen.findByText('CD Lima')
+    await user.click(screen.getByRole('tab', { name: 'Alertas' }))
+
+    const fila = (await screen.findByText('KIT-GU')).closest('tr') as HTMLElement
+    expect(within(fila).getByText('Kit casi agotado')).toBeInTheDocument()
+    expect(within(fila).getByText('Lo limita: Talla M')).toBeInTheDocument()
+    expect(within(fila).getByText('2')).toBeInTheDocument()
+    expect(within(fila).queryByRole('button', { name: /Reponer/ })).not.toBeInTheDocument()
+    expect(screen.queryByText('KIT-OTRA-TIENDA')).not.toBeInTheDocument()
+  })
+
   it('2026-11-20 · las alertas se filtran por tipo, con su cantidad', async () => {
     const user = userEvent.setup()
     renderInventory(backend())
