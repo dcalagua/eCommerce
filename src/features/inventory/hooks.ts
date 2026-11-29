@@ -4,11 +4,13 @@ import {
   commitReservation,
   deleteWarehouse,
   fetchAlerts,
+  fetchAvailability,
   fetchLevels,
   fetchMovements,
   fetchReservations,
   fetchStockLevel,
   fetchStockVariants,
+  fetchStoreServesFromWarehouses,
   fetchStoreWarehouses,
   fetchWarehouses,
   linkStoreWarehouse,
@@ -24,6 +26,8 @@ import {
   type StoreWarehouseLink,
 } from './api'
 import type {
+  AvailabilityRow,
+  StoreInventoryMode,
   InventoryAlert,
   InventoryMovement,
   LevelRow,
@@ -50,6 +54,10 @@ export const movementsKey = (storeId: string | null, warehouseId: string | null)
   [...INVENTORY_KEY, 'movements', storeId, warehouseId] as const
 export const reservationsKey = (storeId: string | null) =>
   [...INVENTORY_KEY, 'reservations', storeId] as const
+export const stockFiguresKey = (storeId: string | null, refs: readonly string[]) =>
+  [...INVENTORY_KEY, 'stock-figures', storeId, refs] as const
+export const storeInventoryModeKey = (storeId: string | null, companyId: string | null) =>
+  [...INVENTORY_KEY, 'store-mode', storeId, companyId] as const
 export const alertsKey = (storeId: string | null) => [...INVENTORY_KEY, 'alerts', storeId] as const
 export const stockSearchKey = (storeId: string | null, term: string) =>
   [...INVENTORY_KEY, 'product-search', storeId, term] as const
@@ -184,4 +192,73 @@ export function useReleaseReservation() {
 export function useCommitReservation() {
   const invalidate = useInvalidateInventory()
   return useMutation({ mutationFn: commitReservation, onSuccess: invalidate })
+}
+
+// ---------------------------------------------------------------------------
+// Cifra de stock para el backoffice (2026-11-28)
+// ---------------------------------------------------------------------------
+
+/** Referencia que se pregunta: un producto (simple o kit) o una variante. */
+export interface StockRef {
+  readonly productId: string
+  readonly variantId?: string | null
+}
+
+export const stockRefKey = (productId: string, variantId?: string | null): string =>
+  `${productId}:${variantId ?? ''}`
+
+/**
+ * Disponible POR TIENDA tal como lo calcula la base (`ebim.atp`, vía
+ * `inventory_availability`): los almacenes que abastecen la tienda, menos lo
+ * comprometido y el colchón; un kit, lo que dejan armar sus componentes con el
+ * factor de su unidad. Es la MISMA cuenta que decide «hay / no hay» en la
+ * vitrina y la que aparta el checkout.
+ *
+ * Sustituye a `products.stock` / `product_variants.stock` en el backoffice: esas
+ * columnas solo son la verdad cuando la tienda no lleva almacenes (modo
+ * catálogo), y entonces `ebim.atp` devuelve exactamente su valor.
+ */
+export function useStockFigures(storeId: string | null, refs: readonly StockRef[]) {
+  const keys = [...new Set(refs.map((ref) => stockRefKey(ref.productId, ref.variantId)))].sort()
+  const query = useQuery({
+    queryKey: stockFiguresKey(storeId, keys),
+    queryFn: () =>
+      fetchAvailability({
+        storeId: storeId as string,
+        items: keys.map((key) => {
+          const [productId, variantId] = key.split(':')
+          return { product_id: productId as string, variant_id: variantId || null }
+        }),
+      }),
+    enabled: Boolean(storeId) && keys.length > 0,
+  })
+
+  const byRef = new Map<string, AvailabilityRow>()
+  for (const row of query.data ?? []) byRef.set(stockRefKey(row.product_id, row.variant_id), row)
+
+  return {
+    ...query,
+    /** La fila de una referencia, o `undefined` mientras carga o si falló. */
+    figure: (productId: string, variantId?: string | null) => byRef.get(stockRefKey(productId, variantId)),
+  }
+}
+
+/**
+ * ¿Vende la tienda contra almacenes? (2026-11-29). Se decide por la TIENDA, con
+ * la regla de `ebim.serving_warehouses`, y no por la respuesta de
+ * `useStockFigures`: una página solo de maestros de variantes, un listado vacío
+ * o el instante en que una consulta carga no traen filas y harían creer que la
+ * tienda está en modo catálogo.
+ *
+ * `loading` mientras no se sabe (y si falló): quien lo usa NO debe suponer
+ * catálogo, porque eso reabre el stock legacy justo donde no es la verdad.
+ */
+export function useStoreInventoryMode(storeId: string | null, companyId: string | null): StoreInventoryMode {
+  const query = useQuery({
+    queryKey: storeInventoryModeKey(storeId, companyId),
+    queryFn: () => fetchStoreServesFromWarehouses(storeId as string, companyId as string),
+    enabled: Boolean(storeId) && Boolean(companyId),
+  })
+  if (query.data === undefined) return 'loading'
+  return query.data ? 'warehouse' : 'catalog'
 }

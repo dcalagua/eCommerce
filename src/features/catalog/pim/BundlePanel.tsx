@@ -28,7 +28,6 @@ import { CatalogError } from '../api/errors'
 import { PanelHint } from './VariantsPanel'
 import { useAddBundleItem, useBundleItems, useDeleteBundleItem, useUnits, useVariants } from './hooks'
 import {
-  assemblableUnits,
   FACTOR_FIELD_RULE,
   bundleItemFormSchema,
   type BundleItemFormValues,
@@ -36,6 +35,8 @@ import {
 import { Field } from '@/shared/ui/Field'
 import type { PimProduct, ProductCandidate } from '../types'
 import { SelectField } from '@/shared/ui/SelectField'
+import { useStockFigures } from '@/features/inventory/hooks'
+import { StockFigure } from '../StockFigure'
 
 /**
  * Componentes del kit.
@@ -57,6 +58,8 @@ export function BundlePanel({
   organizationId,
   companyId,
   storeId,
+  stockStoreId,
+  stockStoreName,
   canWrite,
 }: {
   product: PimProduct | null
@@ -65,6 +68,9 @@ export function BundlePanel({
   organizationId: string
   companyId: string
   storeId: string
+  /** Tienda cuya disponibilidad se enseña (la del listado). Sin ella, `storeId`. */
+  stockStoreId?: string
+  stockStoreName?: string
   canWrite: boolean
 }) {
   const { t } = useI18n()
@@ -96,6 +102,26 @@ export function BundlePanel({
   // Ver `usePagedRows`.
   const pager = usePagedRows(list)
 
+  // 2026-11-28 · Los kits que salen y lo que hay de cada componente, POR
+  // TIENDA y con la misma cuenta que la vitrina (`ebim.atp`): almacenes que la
+  // abastecen, colchón, factor de la unidad de la receta y la variante exacta.
+  // Antes se calculaba aquí con `products.stock`, que con almacenes no se mueve.
+  const stock = useStockFigures(
+    product?.kind === 'bundle' ? (stockStoreId ?? storeId) : null,
+    // Se espera a la receta: preguntar antes haría una consulta solo por el kit
+    // y otra, enseguida, por el kit y sus componentes.
+    productId && items.isSuccess
+      ? [
+          { productId },
+          ...list.map((item) => ({
+            productId: item.component_product_id,
+            variantId: item.component_variant_id,
+          })),
+        ]
+      : [],
+  )
+  const stockPending = stock.isPending && stock.fetchStatus !== 'idle'
+
   if (!product) {
     return <PanelHint title={t('pim.bundle.title')} body={t('pim.bundle.saveFirst')} />
   }
@@ -106,20 +132,6 @@ export function BundlePanel({
 
   if (items.isPending) return <LoadingState />
 
-
-  // Cuántos kits salen con lo que hay. Se omite el componente que esta pantalla
-  // no puede evaluar: el que no está en la página cargada del listado, y el que
-  // es una variante —su existencia vive en `product_variants`, no en el
-  // producto—. Por eso el número se enseña como estimación de la pantalla; la
-  // cuenta que manda la hace `create_order` con las filas bloqueadas.
-  const evaluable = list.flatMap((item) => {
-    if (item.component_variant_id) return []
-    const component = byId.get(item.component_product_id)
-    if (!component) return []
-    return [{ requiredPerUnit: Number(item.quantity), available: component.stock }]
-  })
-  const assemblable = assemblableUnits(evaluable)
-  const partial = evaluable.length < list.length
 
   async function onSubmit(values: BundleItemFormValues) {
     if (!product) return
@@ -165,9 +177,19 @@ export function BundlePanel({
         <Chip
           color="success"
           variant="outlined"
-          label={`${t('pim.bundle.assemblable')}: ${partial ? `≤ ${assemblable}` : assemblable}`}
+          label={
+            <>
+              {t('pim.bundle.assemblable')}:{' '}
+              <StockFigure row={stock.figure(product.id)} pending={stockPending} failed={stock.isError} />
+            </>
+          }
           sx={{ alignSelf: 'flex-start', fontWeight: 700 }}
         />
+      )}
+      {list.length > 0 && stockStoreName && (
+        <Typography sx={{ color: 'var(--muted)', fontSize: 12 }}>
+          {t('pim.stock.storeCaption').replace('{store}', stockStoreName)}
+        </Typography>
       )}
 
       <Collapse in={open} unmountOnExit>
@@ -188,7 +210,7 @@ export function BundlePanel({
               <TableCell>{t('pim.field.component')}</TableCell>
               <TableCell align="right">{t('pim.field.quantity')}</TableCell>
               <TableCell>{t('pim.tab.units')}</TableCell>
-              <TableCell align="right">{t('catalog.field.stock')}</TableCell>
+              <TableCell align="right">{t('pim.bundle.componentAvailable')}</TableCell>
               {canWrite && <TableCell align="right">{t('common.actions')}</TableCell>}
             </TableRow>
           </TableHead>
@@ -211,7 +233,11 @@ export function BundlePanel({
                     {item.uom_id ? (unitLabel.get(item.uom_id) ?? '') : t('pim.field.base')}
                   </TableCell>
                   <TableCell align="right" className="tnum">
-                    {component && !item.component_variant_id ? component.stock : '—'}
+                    <StockFigure
+                      row={stock.figure(item.component_product_id, item.component_variant_id)}
+                      pending={stockPending}
+                      failed={stock.isError}
+                    />
                   </TableCell>
                   {canWrite && (
                     <TableCell align="right">

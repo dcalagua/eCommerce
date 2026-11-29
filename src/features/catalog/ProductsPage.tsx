@@ -68,6 +68,8 @@ import { useBrands } from './pim/hooks'
 import { useDeleteProduct, useProductUsage, useProducts } from './useProducts'
 import { Field } from '@/shared/ui/Field'
 import { SelectField } from '@/shared/ui/SelectField'
+import { useStockFigures, useStoreInventoryMode } from '@/features/inventory/hooks'
+import { StockFigure } from './StockFigure'
 
 const STATUS_LABEL: Record<ProductStatus, MessageKey> = {
   draft: 'catalog.status.draft',
@@ -302,19 +304,32 @@ export function ProductsPage() {
     setPage(0)
   }
 
+  // 2026-11-29 · La tienda cuya disponibilidad se enseña: la del filtro o, sin
+  // filtro, la activa. El listado y el cajón usan ESTA, no cada uno la suya.
+  const stockStoreId = aplicados.storeId || storeId
+  const stockStoreName =
+    stores.find((store) => store.id === stockStoreId)?.name ?? activeStore?.name ?? ''
+  // El modo se decide por la TIENDA (regla de `ebim.serving_warehouses`), no por
+  // las filas que vuelvan. Solo en modo catálogo `products.stock` es la verdad;
+  // con almacenes —y mientras no se sabe— ni se ordena ni se filtra por él, y un
+  // orden o un mínimo que hubiera quedado aplicado NO viaja a la consulta.
+  const inventoryMode = useStoreInventoryMode(stockStoreId, activeCompanyId ?? null)
+  const legacyStock = inventoryMode === 'catalog'
+  const sortEfectivo: ProductSort = legacyStock || sort.column !== 'stock' ? sort : DEFAULT_PRODUCT_SORT
+
   const products = useProducts({
     companyId: activeCompanyId ?? null,
     search: aplicados.search,
     status,
     page,
-    sort,
+    sort: sortEfectivo,
     categoryIds: familiaElegida,
     brandId: aplicados.brandId || null,
     storeId: aplicados.storeId || null,
     // Vacío no es cero: dejar el campo en blanco significa «no me importa el
     // stock», y un cero significaría «solo los que tienen cero o más», que es
     // todo el catálogo dicho de una forma rara.
-    minStock: aplicados.minStock === '' ? null : Number(aplicados.minStock),
+    minStock: !legacyStock || aplicados.minStock === '' ? null : Number(aplicados.minStock),
   })
   /**
    * Trabajando, pero con datos en pantalla.
@@ -331,6 +346,15 @@ export function ProductsPage() {
     Boolean(deleteTarget) && removeProduct.variables === deleteTarget?.id && !removeProduct.isError
   const usage = useProductUsage(borrandoEste ? null : (deleteTarget?.id ?? null))
 
+  // 2026-11-28 · La columna Stock es el DISPONIBLE de `stockStoreId` (`ebim.atp`).
+  // Simples y kits; el maestro de variantes no lleva existencia propia y su
+  // cifra está por variante, en el cajón.
+  const stock = useStockFigures(
+    stockStoreId,
+    (products.data?.rows ?? [])
+      .filter((row) => row.kind !== 'variant')
+      .map((row) => ({ productId: row.id })),
+  )
   // Mientras el espacio de trabajo se resuelve NO se dice "no tienes tiendas":
   // sería afirmar algo que todavía no se sabe (mismo criterio que la sesión).
   if (tenantStatus === 'loading') {
@@ -595,18 +619,26 @@ export function ProductsPage() {
               </SelectField>
             )}
 
-            <Field
-              size="small"
-              type="number"
-              rule="integer"
-              label={t('catalog.products.filter.minStock')}
-              value={borrador.minStock}
-              onChange={(event) => cambiar('minStock', event.target.value)}
-              inputProps={{ min: 0, step: 1 }}
-              sx={{ width: 130 }}
-            />
+            {legacyStock && (
+              <Field
+                size="small"
+                type="number"
+                rule="integer"
+                label={t('catalog.products.filter.minStock')}
+                value={borrador.minStock}
+                onChange={(event) => cambiar('minStock', event.target.value)}
+                inputProps={{ min: 0, step: 1 }}
+                sx={{ width: 130 }}
+              />
+            )}
           </Box>
         </FilterBar>
+
+        {inventoryMode === 'warehouse' && (
+          <Typography sx={{ color: 'var(--muted)', fontSize: 13 }}>
+            {t('catalog.products.stockByWarehouse').replace('{store}', stockStoreName)}
+          </Typography>
+        )}
 
         {/* El esqueleto es solo para la PRIMERA carga.
             Al filtrar o al refrescar, la tabla se queda con lo que había y se
@@ -659,22 +691,26 @@ export function ProductsPage() {
             <Table size="small">
               <TableHead>
                 <TableRow>
-                  <Ordenable columna="sku" sort={sort} onSort={ordenarPor}>
+                  <Ordenable columna="sku" sort={sortEfectivo} onSort={ordenarPor}>
                     {t('catalog.field.sku')}
                   </Ordenable>
-                  <Ordenable columna="name" sort={sort} onSort={ordenarPor}>
+                  <Ordenable columna="name" sort={sortEfectivo} onSort={ordenarPor}>
                     {t('catalog.field.name')}
                   </Ordenable>
-                  <Ordenable columna="brand_name" sort={sort} onSort={ordenarPor}>
+                  <Ordenable columna="brand_name" sort={sortEfectivo} onSort={ordenarPor}>
                     {t('catalog.field.brand')}
                   </Ordenable>
-                  <Ordenable columna="published_count" sort={sort} onSort={ordenarPor}>
+                  <Ordenable columna="published_count" sort={sortEfectivo} onSort={ordenarPor}>
                     {t('catalog.products.column.stores')}
                   </Ordenable>
-                  <Ordenable columna="stock" sort={sort} onSort={ordenarPor} align="right">
-                    {t('catalog.field.stock')}
-                  </Ordenable>
-                  <Ordenable columna="publication_state" sort={sort} onSort={ordenarPor}>
+                  {legacyStock ? (
+                    <Ordenable columna="stock" sort={sortEfectivo} onSort={ordenarPor} align="right">
+                      {t('catalog.field.stock')}
+                    </Ordenable>
+                  ) : (
+                    <TableCell align="right">{t('catalog.field.stock')}</TableCell>
+                  )}
+                  <Ordenable columna="publication_state" sort={sortEfectivo} onSort={ordenarPor}>
                     {t('common.status')}
                   </Ordenable>
                   <TableCell align="right">{t('common.actions')}</TableCell>
@@ -705,9 +741,18 @@ export function ProductsPage() {
                       <StoresSummary product={product} />
                     </TableCell>
                     <TableCell align="right" className="tnum">
-                      {/* Un maestro de variantes y un kit no llevan existencia
-                          propia: enseñar su cero sería afirmar que no hay. */}
-                      {product.kind === 'simple' ? product.stock : '—'}
+                      {/* Un maestro de variantes no lleva existencia propia: su
+                          cifra está por variante, en el cajón. Simples y kits
+                          enseñan el disponible de la tienda (`ebim.atp`). */}
+                      {product.kind === 'variant' ? (
+                        '—'
+                      ) : (
+                        <StockFigure
+                          row={stock.figure(product.id)}
+                          pending={stock.isPending && stock.fetchStatus !== 'idle'}
+                          failed={stock.isError}
+                        />
+                      )}
                     </TableCell>
                     <TableCell>
                       <StatusChip
@@ -770,6 +815,8 @@ export function ProductsPage() {
         companyId={activeCompanyId}
         storeId={storeId}
         storeName={activeStore?.name ?? ''}
+        stockStoreId={stockStoreId ?? undefined}
+        stockStoreName={stockStoreName}
         currency={activeStore?.currency ?? 'PEN'}
         canWrite={canWrite}
         onClose={cerrarFicha}

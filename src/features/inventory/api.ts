@@ -28,6 +28,7 @@ import {
   publicAvailabilitySchema,
   reservationResultSchema,
   reservationSchema,
+  servesFromWarehouses,
   staleInterval,
   warehouseSchema,
   type InventoryAlert,
@@ -151,6 +152,26 @@ export async function fetchStoreWarehouses(storeId: string | null): Promise<Stor
     .order('priority')
   if (error) throw inventoryErrorFromDb(error)
   return (data ?? []) as StoreWarehouseLink[]
+}
+
+/**
+ * ¿La tienda vende contra almacenes? (2026-11-29). Mismas tablas y políticas que
+ * la pantalla de Inventario, pero ACOTADO a la sociedad de la tienda: la RLS deja
+ * ver los almacenes de todas las sociedades del usuario (`companies[]`) y
+ * `ebim.serving_warehouses` solo cuenta los de la sociedad de la tienda.
+ */
+export async function fetchStoreServesFromWarehouses(storeId: string, companyId: string): Promise<boolean> {
+  const supabase = client()
+  const [warehouses, links] = await Promise.all([
+    supabase.from(WAREHOUSES_TABLE).select('id, is_active').eq('company_id', companyId),
+    supabase.from(STORE_WAREHOUSES_TABLE).select('warehouse_id, is_active').eq('store_id', storeId),
+  ])
+  if (warehouses.error) throw inventoryErrorFromDb(warehouses.error)
+  if (links.error) throw inventoryErrorFromDb(links.error)
+  return servesFromWarehouses(
+    (warehouses.data ?? []) as Array<{ id: string; is_active: boolean }>,
+    (links.data ?? []) as Array<{ warehouse_id: string; is_active: boolean }>,
+  )
 }
 
 export async function linkStoreWarehouse(input: {
