@@ -59,6 +59,19 @@ verify_jwt = false
 [functions.api]
 verify_jwt = false
 
+# Webhooks de terceros (pasarela de pago y operador logistico, P2-1 de la
+# auditoria). Quien llama es el servidor del proveedor: no trae JWT de Supabase
+# y con el flag el gateway lo cortaba (401 UNAUTHORIZED_NO_AUTH_HEADER, medido
+# en QAS el 2026-11-29) antes de llegar a la funcion. La autenticacion es la
+# FIRMA HMAC-SHA256 del cuerpo crudo con el secreto
+# EBIM_{PAYMENT,SHIPPING}_WEBHOOK_SECRET_<CONECTOR>, que `_shared/*/webhook.ts`
+# verifica ANTES de buscar o escribir nada; sin secreto o sin firma, se rechaza.
+[functions.payments-webhook]
+verify_jwt = false
+
+[functions.fulfillment-webhook]
+verify_jwt = false
+
 [functions.catalog-product]
 verify_jwt = true
 
