@@ -9,7 +9,7 @@
 -- dividir el precio en soles y redondear a centavos devuelve el dolar exacto del
 -- que salio, asi que cambiar el tipo de cambio no acumula redondeos.
 -- =============================================================================
-create table public.store_reference_rates (
+create table if not exists public.store_reference_rates (
   store_id        uuid          primary key,
   organization_id uuid          not null,
   company_id      uuid          not null,
@@ -22,8 +22,9 @@ create table public.store_reference_rates (
   constraint store_reference_rates_store_fk foreign key (store_id, organization_id, company_id)
     references public.stores (id, organization_id, company_id) on delete cascade
 );
-create index store_reference_rates_tenant_idx on public.store_reference_rates (organization_id, company_id);
+create index if not exists store_reference_rates_tenant_idx on public.store_reference_rates (organization_id, company_id);
 
+drop trigger if exists store_reference_rates_set_updated_at on public.store_reference_rates;
 create trigger store_reference_rates_set_updated_at
   before update on public.store_reference_rates
   for each row execute function ebim.set_updated_at();
@@ -35,6 +36,7 @@ revoke all on public.store_reference_rates from public, anon, authenticated;
 grant select on public.store_reference_rates to authenticated;
 grant all on public.store_reference_rates to service_role;
 
+drop policy if exists store_reference_rates_select_member on public.store_reference_rates;
 create policy store_reference_rates_select_member on public.store_reference_rates
   for select to authenticated
   using (organization_id = (select ebim.org_id()) and company_id = any ((select ebim.member_companies())::uuid[]));
