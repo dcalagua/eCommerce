@@ -1,7 +1,7 @@
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
 import { Box, Paper, Popper, Stack, Typography } from '@mui/material'
 import type { Locale } from '@/shared/i18n/messages'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { R, TS } from '@/theme/tokens'
 
 /**

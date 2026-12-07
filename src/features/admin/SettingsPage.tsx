@@ -58,6 +58,8 @@ import { StorefrontDesignSection } from './settings/StorefrontDesignSection'
 import { TaxesSection } from './settings/TaxesSection'
 import { StoreIdentitySection } from './settings/StoreIdentitySection'
 import { HelpContactSection } from './settings/HelpContactSection'
+import { ReferenceRateSection } from './settings/ReferenceRateSection'
+import CurrencyExchangeRoundedIcon from '@mui/icons-material/CurrencyExchangeRounded'
 import { InstallmentsSection } from './settings/InstallmentsSection'
 import { LoaderSection } from './settings/LoaderSection'
 import { HomeVideosSection } from './settings/HomeVideosSection'
@@ -592,6 +594,15 @@ export function SettingsPage() {
                       padded
                     >
                       <InstallmentsSection storeId={storeId} canManage={canManage} />
+                    </SectionCard>
+                    {/* 2026-12-07 · Dólares de referencia: su propio guardado. */}
+                    <SectionCard
+                      icon={<CurrencyExchangeRoundedIcon />}
+                      title={t('settings.referenceRate.title')}
+                      subtitle={t('settings.referenceRate.subtitle')}
+                      padded
+                    >
+                      <ReferenceRateSection storeId={storeId} canManage={canManage} />
                     </SectionCard>
                   </Stack>
                 )}

@@ -31,7 +31,7 @@ import { useSessionContext } from '@/features/auth/session-context'
 import { useIsBusinessBuyer } from './commerce/businessBuyer'
 import { StoreNotificationBell } from '@/features/notifications/StoreNotificationBell'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { useDocumentMeta } from '@/shared/seo/useDocumentMeta'
 import { EmptyState, ErrorState, LoadingState } from '@/shared/ui/states'
 import { SkipToContentLink, CONTENT_ANCHOR } from '@/shared/ui/SkipToContentLink'
@@ -68,6 +68,8 @@ import { themeCssVars, themeDataAttributes } from './theme/theme-context'
 import type { PublicStore } from './types'
 import { LoaderMarkContext } from '@/shared/ui/loaderMark'
 import { lazyPage } from '@/app/lazyPage'
+import CurrencyExchangeRoundedIcon from '@mui/icons-material/CurrencyExchangeRounded'
+import { useMoneyView } from './referencePrice'
 // La tipografia de la VITRINA, auto-alojada. Se importa aqui —y no en el
 // arranque de la app— para que viaje en el chunk del storefront: quien entra al
 // backoffice no baja ni un byte de ella.
@@ -79,9 +81,9 @@ import { lazyPage } from '@/app/lazyPage'
 import '@/theme/storefrontFonts'
 import './storefront.css'
 import './departments.css'
+import './custom.css'
 
 const DepartmentsMenu = lazyPage(() =>
-import './custom.css'
   import('./components/DepartmentsMenu').then((modulo) => ({ default: modulo.DepartmentsMenu })),
 )
 
@@ -142,6 +144,8 @@ export function StorefrontLayout() {
   const [asistenteAbierto, setAsistenteAbierto] = useState(false)
   const [asistenteUsado, setAsistenteUsado] = useState(false)
   const enCheckout = /\/checkout\/?$/.test(pathname)
+  // 2026-12-07 · Los productos se miran en dólares o en soles; el pago, en lo que se cobra.
+  const moneda = useMoneyView(storeSlug ?? '', store?.currency, enCheckout)
   // La sesión no cambia NADA de lo que se ve del catálogo —la vitrina se lee
   // siempre con el cliente anónimo— pero sí decide de quién es el carrito: con
   // sesión, el del comprador; sin ella, el del token del navegador.
@@ -182,7 +186,8 @@ export function StorefrontLayout() {
       : null,
   )
 
-  if (isPending) {
+  // Con la moneda sin saber, los precios saldrían en soles y saltarían a dólares.
+  if (isPending || moneda.pending) {
     return (
       <Shell>
         <LoadingState />
@@ -252,7 +257,7 @@ export function StorefrontLayout() {
           {enCheckout ? (
             <CheckoutHeader store={store} storeSlug={storeSlug as string} />
           ) : (
-            <StoreHeader store={store} storeSlug={storeSlug as string} />
+            <StoreHeader store={store} storeSlug={storeSlug as string} moneda={moneda} />
           )}
 
           <StoreMain>
@@ -266,7 +271,8 @@ export function StorefrontLayout() {
                 lectura con el aviso. Carrito y checkout los bloquea el servidor. */}
             <StoreUnavailableNotice storeSlug={storeSlug as string} />
             <ErrorBoundary>
-              <Outlet context={context} />
+              {/* La clave repinta la página entera al cambiar de moneda. */}
+              <Outlet key={moneda.current} context={context} />
             </ErrorBoundary>
           </StoreMain>
 
@@ -465,7 +471,16 @@ function Shell({ children }: { children: ReactNode }) {
  * de buscar en un catálogo de cientos de productos. Baja a su propia fila, y
  * ahí sigue en las tres.
  */
-function StoreHeader({ store, storeSlug }: { store: PublicStore; storeSlug: string }) {
+function StoreHeader({
+  store,
+  storeSlug,
+  moneda,
+}: {
+  store: PublicStore
+  storeSlug: string
+  moneda: ReturnType<typeof useMoneyView>
+}) {
+  const { t } = useI18n()
   /**
    * El buscador se MUEVE, no se duplica.
    *
@@ -503,6 +518,14 @@ function StoreHeader({ store, storeSlug }: { store: PublicStore; storeSlug: stri
           tuyo y ver el carrito; cada enlace que se le añade compite con esos
           tres y ninguno de ellos vende. Se leen una vez, casi siempre
           buscándolas, y su sitio de siempre es el pie. */}
+      {moneda.other ? (
+        <HeaderAction
+          onClick={moneda.toggle}
+          icon={<CurrencyExchangeRoundedIcon />}
+          label={t(moneda.other === 'PEN' ? 'store.money.seeSoles' : 'store.money.seeDollars')}
+          tone="account"
+        />
+      ) : null}
       <NotificationsButton />
       <FavoritesButton storeSlug={storeSlug} storeId={store.store_id} />
       <AccountButton storeSlug={storeSlug} />

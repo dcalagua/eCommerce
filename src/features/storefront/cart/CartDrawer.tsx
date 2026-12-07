@@ -5,7 +5,7 @@ import VerifiedRoundedIcon from '@mui/icons-material/VerifiedRounded'
 import { Alert, Box, Button, Card, Chip, Drawer, IconButton, Stack, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { EmptyState } from '@/shared/ui/states'
 import { TS } from '@/theme/tokens'
 import { useSessionContext } from '@/features/auth/session-context'
@@ -19,6 +19,7 @@ import { useCart } from './cart-context'
 import { themeDataAttributes } from '../theme/theme-context'
 import { useStorefrontTheme } from '../theme/useStorefrontTheme'
 import { useQuotedCart } from './useQuotedCart'
+import { ReferenceTotal } from '../components/ReferencePrice'
 
 /**
  * Panel lateral del carrito: el mismo carrito que la página, y por tanto el
@@ -248,6 +249,7 @@ export function CartDrawer({ storeSlug }: { storeSlug: string }) {
                     {formatMoney(Number(quoted.grossTotal), moneda, locale)}
                   </Typography>
                 </Stack>
+                <ReferenceTotal amount={Number(quoted.grossTotal)} currency={moneda} />
                 <Typography sx={{ fontSize: TS.label, color: 'var(--muted)', mt: 0.25, mb: 1.25 }}>
                   {t('store.cart.shippingNote')}
                 </Typography>

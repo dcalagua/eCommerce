@@ -8,6 +8,7 @@ import { esAcuerdoDelComprador } from '../cart/agreement'
 import { lineKey, type CartLine } from '../cart/cart'
 import { useSignedThumbnails } from '../hooks'
 import { ProductMedia } from './ProductMedia'
+import { ReferenceTotal } from './ReferencePrice'
 
 /** Cómo va la cotización del servidor. Siempre uno de los cuatro, nunca vacío. */
 export type EstadoCotizacion = 'pidiendo' | 'confirmada' | 'fallida' | 'sinPedir'
@@ -303,6 +304,7 @@ export function CheckoutSummary({
           </Typography>
         </Stack>
       )}
+      {total !== null && <ReferenceTotal amount={total} currency={moneda} real />}
 
       <Stack direction="row" sx={{ alignItems: 'center', gap: 0.75, mt: 1, flexWrap: 'wrap' }}>
         <Typography sx={{ fontSize: TS.micro, color: 'var(--muted)' }}>

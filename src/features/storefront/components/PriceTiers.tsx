@@ -1,7 +1,7 @@
 import BusinessRoundedIcon from '@mui/icons-material/BusinessRounded'
 import { Box, ButtonBase, Stack, Typography } from '@mui/material'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { TS } from '@/theme/tokens'
 import type { PriceTier } from '../api'
 

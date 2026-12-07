@@ -28,6 +28,7 @@ import type { HomeSectionData } from './home/types'
 import { campanaQueTerminaAntes } from './feria'
 import { resolveSectionPresentation } from './theme/presentation'
 import type { HomeSectionConfig, HomeSectionId } from './theme/types'
+import { priceToView } from './displayMoney'
 import { useStorefrontTheme } from './theme/useStorefrontTheme'
 
 /**
@@ -856,7 +857,7 @@ export function StoreHomePage() {
     if (priceMin || priceMax) {
       puestos.push({
         id: 'precio',
-        label: `${priceMin ?? '0'} – ${priceMax ?? '∞'}`,
+        label: `${priceToView(priceMin) ?? '0'} – ${priceToView(priceMax) ?? '∞'}`,
         onRemove: () =>
           setParams((prev) => {
             const next = new URLSearchParams(prev)
@@ -1201,9 +1202,9 @@ export function StoreHomePage() {
       ? familias.map((f) => ({ slug: f.slug, name: f.name, imageUrl: f.imageUrl ?? null }))
       : []
 
-  // El banner solo se adelanta si es lo primero que el comercio puso en su portada.
   const fotoDeCabecera = familiaElegida ? (mediaConRespaldo[familiaElegida.category_id]?.imageUrl ?? null) : null
 
+  // El banner solo se adelanta si es lo primero que el comercio puso en su portada.
   const heroPrimero =
     departamentos && !catalogo && !cargandoPortada && layoutAPintar.sections.find((s) => s.enabled)?.id === 'hero'
   const heroAparte = heroPrimero

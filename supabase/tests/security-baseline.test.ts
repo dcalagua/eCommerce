@@ -159,6 +159,7 @@ const ANON_SURFACE: Record<
   newsletter_confirm: { clase: 'secreto', porque: 'secreto de 244 bits que solo viaja en el correo' },
   newsletter_unsubscribe: { clase: 'secreto', porque: 'secreto de baja de 244 bits que solo viaja en el correo' },
   store_slug_for_domain: { clase: 'publicado', porque: 'el slug de la tienda activa con ese dominio VERIFICADO' },
+  store_reference_rate: { clase: 'publicado', porque: 'el tipo de cambio que la tienda activa enseña' },
   store_marketing_for_slug: { clase: 'publicado', porque: 'si hay boletín y los ids públicos de medición' },
   delivery_options_for_slug: { clase: 'publicado', porque: 'métodos de entrega publicados' },
   gift_card_balance_for_slug: { clase: 'secreto', porque: 'código de 96 bits; no distingue "no existe" de "otra tienda"' },
@@ -241,10 +242,10 @@ describe('la superficie anónima es una lista cerrada', () => {
    * publica esta tabla; sin este test, el documento y el código se separan en la
    * primera función nueva y nadie se entera hasta la siguiente auditoría.
    */
-  it('el reparto por clase es 21 publicado · 11 secreto · 4 techo · 1 recogido', () => {
+  it('el reparto por clase es 22 publicado · 11 secreto · 4 techo · 1 recogido', () => {
     const cuenta = { publicado: 0, secreto: 0, techo: 0, recogido: 0 }
     for (const entry of Object.values(ANON_SURFACE)) cuenta[entry.clase] += 1
-    expect(cuenta).toEqual({ publicado: 21, secreto: 11, techo: 4, recogido: 1 })
+    expect(cuenta).toEqual({ publicado: 22, secreto: 11, techo: 4, recogido: 1 })
   })
 
   /**

@@ -1,4 +1,4 @@
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney, toView } from '@/features/storefront/displayMoney'
 import type { Locale, MessageKey } from '@/shared/i18n/messages'
 
 /**
@@ -25,7 +25,8 @@ export interface OfferShape {
  * Los céntimos de un precio son obligatorios; los de un descuento redondo son
  * ruido, y encima alargan el medallón hasta comerse el título.
  */
-export function moneyCorto(amount: number, currency: string, locale: Locale): string {
+export function moneyCorto(real: number, realCurrency: string, locale: Locale): string {
+  const { amount, currency } = toView(real, realCurrency)
   if (!Number.isInteger(amount)) return formatMoney(amount, currency, locale)
   try {
     return new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-PE', {

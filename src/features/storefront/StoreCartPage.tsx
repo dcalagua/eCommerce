@@ -2,7 +2,7 @@ import ShoppingCartRoundedIcon from '@mui/icons-material/ShoppingCartRounded'
 import { Alert, Box, Button, Card, Chip, Divider, Stack, Typography } from '@mui/material'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { useDocumentMeta } from '@/shared/seo/useDocumentMeta'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { EmptyState } from '@/shared/ui/states'
@@ -17,6 +17,7 @@ import { useAssortmentBlocked } from './commerce/assortment'
 import { useQuotedCart } from './cart/useQuotedCart'
 import { useStorefront } from './hooks'
 import { privateMeta } from './seo'
+import { ReferenceTotal } from './components/ReferencePrice'
 
 /**
  * Carrito a página completa: revisar con calma lo que el panel lateral enseña
@@ -144,6 +145,7 @@ export function StoreCartPage() {
                 </Typography>
               </Stack>
             )}
+            {quoted && <ReferenceTotal amount={Number(quoted.grossTotal)} currency={quoted.currency} />}
           </Box>
 
           {discounted && (

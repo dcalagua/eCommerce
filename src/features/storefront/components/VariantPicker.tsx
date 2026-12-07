@@ -2,7 +2,7 @@ import { Box, Stack, Typography } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
 import { useId, useMemo, type ReactNode } from 'react'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { TS } from '@/theme/tokens'
 import type { PublicVariant } from '../types'
 import {
