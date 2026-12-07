@@ -1,6 +1,8 @@
 import {
   DEFAULT_THEME_PRESET,
   THEME_PRESETS,
+  CUSTOM_BASE_PRESET,
+  isCustomStore,
   normalizeHomeLayout,
   normalizeStorefrontStyle,
   normalizeThemePreset,
@@ -34,6 +36,8 @@ import type { HomeLayout, StorefrontStyle, ThemeDefinition, ThemePreset } from '
  */
 export interface ResolvedStoreTheme {
   readonly preset: ThemePreset
+  /** Tienda «Personalizado»: identidad propia (`custom.css`) en toda la vitrina. */
+  readonly custom: boolean
   /** El preset entero, incluidas las columnas de rejilla que el estilo no pisa. */
   readonly definition: ThemeDefinition
   /** Las siete claves, ya con lo que la tienda pisó encima. */
@@ -57,13 +61,17 @@ export interface StoreThemeFields {
 }
 
 export function resolveStoreTheme(fila: StoreThemeFields | null | undefined): ResolvedStoreTheme {
-  const preset = normalizeThemePreset(fila?.theme_preset)
+  const layout = normalizeHomeLayout(fila?.home_layout)
+  const custom = isCustomStore(layout)
+  // «Personalizado» siempre se viste sobre la misma base, venga del tema que venga.
+  const preset = custom ? CUSTOM_BASE_PRESET : normalizeThemePreset(fila?.theme_preset)
 
   return {
     preset,
+    custom,
     definition: THEME_PRESETS[preset],
     style: normalizeStorefrontStyle(fila?.storefront_style, preset),
-    layout: normalizeHomeLayout(fila?.home_layout),
+    layout,
   }
 }
 

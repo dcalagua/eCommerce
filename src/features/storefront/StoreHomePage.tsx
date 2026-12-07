@@ -1202,6 +1202,8 @@ export function StoreHomePage() {
       : []
 
   // El banner solo se adelanta si es lo primero que el comercio puso en su portada.
+  const fotoDeCabecera = familiaElegida ? (mediaConRespaldo[familiaElegida.category_id]?.imageUrl ?? null) : null
+
   const heroPrimero =
     departamentos && !catalogo && !cargandoPortada && layoutAPintar.sections.find((s) => s.enabled)?.id === 'hero'
   const heroAparte = heroPrimero
@@ -1325,7 +1327,8 @@ export function StoreHomePage() {
           se vuelve. Sin esto, «Ver todo» dejaba una rejilla sin título y sin
           camino de vuelta que no fuera el botón de atrás del navegador. */}
       {cargandoPortada ? null : catalogo ? (
-        <Stack sx={{ gap: 0.5 }}>
+        <Stack className="sf-plp-head" {...(paginaOfertas ? { 'data-offers': '' } : {})} sx={{ gap: 0.5 }}>
+          {tema.custom && fotoDeCabecera ? <img className="sf-plp-head-img" src={fotoDeCabecera} alt="" /> : null}
           {/* Rediseño v3 · Retail: migas ARRIBA del título, desde «Inicio»
               (lámina de catálogo). Sustituyen al «Volver a la portada». */}
           {plpMigas ? (

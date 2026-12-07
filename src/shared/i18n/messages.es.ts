@@ -292,7 +292,7 @@ export const es = {
     'settings.design.theme.help':
       'Elige cómo se presenta tu tienda. Todos sirven para cualquier rubro y ninguno cambia precios, stock ni promociones.',
     'settings.design.theme.custom': 'Personalizado',
-    'settings.design.theme.customHelp': 'Arma la portada desde cero, bloque por bloque. La cabecera y las tarjetas son las del tema {theme}.',
+    'settings.design.theme.customHelp': 'Arma la portada desde cero, bloque por bloque. Trae su propio diseño: cabecera oscura, letras grandes y bloques a color.',
     'settings.blocks.add': 'Agregar bloque',
     'settings.blocks.help': 'Agrega bloques y arrástralos para ordenarlos. Pulsa uno para cambiarlo: lo ves al instante a la derecha. Se publica al guardar.',
     'settings.blocks.summary': '{n} bloques',

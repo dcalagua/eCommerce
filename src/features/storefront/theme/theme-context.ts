@@ -204,6 +204,7 @@ export function themeCssVars(theme: ResolvedStoreTheme): CSSProperties {
 export function themeDataAttributes(theme: ResolvedStoreTheme): Record<string, string> {
   return {
     'data-store-theme': theme.preset,
+    ...(theme.custom ? { 'data-store-custom': 'true' } : {}),
     'data-store-header': theme.style.headerVariant,
     'data-store-cards': theme.style.productCardVariant,
     'data-store-spacing': theme.style.sectionSpacing,

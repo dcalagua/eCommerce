@@ -81,6 +81,7 @@ import './storefront.css'
 import './departments.css'
 
 const DepartmentsMenu = lazyPage(() =>
+import './custom.css'
   import('./components/DepartmentsMenu').then((modulo) => ({ default: modulo.DepartmentsMenu })),
 )
 
@@ -220,7 +221,7 @@ export function StorefrontLayout() {
       // defecto vive aquí y no en la fila: una tienda con `font_family` en null
       // es una tienda que no ha elegido, y así cambiar la propuesta de un tema
       // no exige migrar un solo dato.
-      tenantFont={resolveStoreFont(store.font_family, store.theme_preset)}
+      tenantFont={resolveStoreFont(store.font_family, store.theme_preset, store.home_layout)}
       tenantRadius={store.ui_radius}
       tenantDensity={store.ui_density}
     >

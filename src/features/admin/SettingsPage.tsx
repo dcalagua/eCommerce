@@ -63,7 +63,7 @@ import { LoaderSection } from './settings/LoaderSection'
 import { HomeVideosSection } from './settings/HomeVideosSection'
 import { useFeedback } from '@/shared/ui/feedback-context'
 import { EmptyState, ErrorState, LoadingState, UnauthorizedState } from '@/shared/ui/states'
-import { THEME_FONTS, normalizeThemePreset } from '@/features/storefront/theme/presets'
+import { resolveStoreFont } from '@/features/storefront/theme/presets'
 import { useAppearance } from '@/theme/appearance-context'
 import {
   BRAND_FONTS,
@@ -262,7 +262,7 @@ export function SettingsPage() {
   const previewFont = form.watch('font_family')
   // Resumen v2 · La que propone el tema elegido AHORA en el formulario, para
   // que la muestra y la opción «la del tema» digan la verdad antes de guardar.
-  const themeFont = THEME_FONTS[normalizeThemePreset(form.watch('theme_preset'))]
+  const themeFont = resolveStoreFont(null, form.watch('theme_preset'), form.watch('home_layout'))
 
   async function onSubmit(values: StoreFormValues) {
     if (!storeId || !activeCompanyId || !tenant) return

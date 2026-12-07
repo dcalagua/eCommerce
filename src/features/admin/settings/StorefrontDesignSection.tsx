@@ -160,7 +160,7 @@ export function StorefrontDesignSection({
   const { t } = useI18n()
   const preset = form.watch('theme_preset')
   const estilo = form.watch('storefront_style')
-  /** Portada personalizada: se arma por bloques, con la cabecera y las tarjetas del tema. */
+  /** Portada personalizada: se arma por bloques y tiene identidad propia. */
   const personalizada = form.watch('home_layout')?.custom === true
 
   /**
@@ -194,7 +194,7 @@ export function StorefrontDesignSection({
     if (abiertos.has(indice)) setAbiertos(new Set())
     else abrir(indice)
   }
-  const fuenteDelTema = resolveStoreFont(form.watch('font_family'), preset)
+  const fuenteDelTema = resolveStoreFont(form.watch('font_family'), preset, form.watch('home_layout'))
   /** El nombre de la letra, sin el «(Retail)» que lleva en el selector de Marca. */
   const nombreDeLetra = (fuente: string) =>
     t(`settings.font.${fuente}` as MessageKey).replace(/\s*\([^)]*\)\s*$/, '')
@@ -250,7 +250,7 @@ export function StorefrontDesignSection({
     () => (/^#[0-9a-f]{6}$/i.test(acento ?? '') ? tenantAccentVars(acento as string, appearance.mode) : {}),
     [acento, appearance.mode],
   )
-  const letra = brandFontStack(resolveStoreFont(form.watch('font_family'), preset))
+  const letra = brandFontStack(resolveStoreFont(form.watch('font_family'), preset, form.watch('home_layout')))
   const muestra = useCatalogSearch(
     storeSlug ?? undefined,
     { term: '', filters: {}, sort: 'recent', limit: 6, offset: 0 },
@@ -505,7 +505,7 @@ export function StorefrontDesignSection({
                 ) : null}
               </Stack>
               <Typography id="tema-personalizado" sx={{ fontSize: TS.label, color: 'var(--muted)', mt: 0.5 }}>
-                {t('settings.design.theme.customHelp').replace('{theme}', t(ETIQUETA_TEMA[preset]))}
+                {t('settings.design.theme.customHelp')}
               </Typography>
             </Box>
           </Box>

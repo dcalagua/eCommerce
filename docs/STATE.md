@@ -11,6 +11,12 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Tienda «Personalizado» con diseño propio (2026-12-07) — SOLO LOCAL
+Antes heredaba todo del tema base y se veía igual. Ahora, con bloques guardados, `resolveStoreTheme` marca `custom`,
+fija la base en `departments`, propone la letra Archivo y la vitrina se viste con `storefront/custom.css`
+(`data-store-custom`): portada, catálogo, ofertas, tarjetas y páginas del CMS. Sin migraciones ni cambios de datos.
+Los carriles de productos y marcas son carruseles automáticos (`AutoRail`, con pausa) y el amarillo de oferta es el realce.
+
 ## JCH Llantas, fases 1 a 4 (2026-12-07)
 **Base y funciones aplicadas en QAS el 2026-12-07** (7 migraciones en una transacción, sin registro en el historial;
 `checkout` v24, `create-order` v34, `notifications-dispatch` v25). Falta publicar la aplicación. Guía y orden:

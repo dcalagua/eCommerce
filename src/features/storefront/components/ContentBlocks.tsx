@@ -627,6 +627,7 @@ function OfferMedallion({ badge, dense }: { badge: string | null; dense: boolean
   return (
     <Box
       aria-hidden
+      className="sf-cms-medal"
       sx={{
         width: badge ? 'auto' : lado,
         minWidth: lado,
@@ -859,6 +860,7 @@ function CampaignBlock({
   return (
     <Card
       component="section"
+      className={dense ? 'sf-cms-campaign' : undefined}
       aria-label={block.title ?? undefined}
       sx={{
         p: 0,

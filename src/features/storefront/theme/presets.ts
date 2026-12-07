@@ -200,9 +200,23 @@ export const THEME_FONTS: Readonly<Record<ThemePreset, BrandFont>> = {
   departments: 'plus-jakarta',
 }
 
+/** Las piezas sobre las que se viste la tienda «Personalizado». */
+export const CUSTOM_BASE_PRESET: ThemePreset = 'departments'
+export const CUSTOM_FONT: BrandFont = 'archivo'
+
+/** Sin bloques todavía, la tienda conserva su tema: no hay nada personalizado que vestir. */
+export function isCustomStore(layout: Pick<HomeLayout, 'custom' | 'blocks'>): boolean {
+  return layout.custom === true && (layout.blocks?.length ?? 0) > 0
+}
+
 /** La fuente que se pinta: la de la tienda si eligió; si no, la del tema. */
-export function resolveStoreFont(fontFamily: string | null | undefined, themePreset: unknown): string {
-  return fontFamily || THEME_FONTS[normalizeThemePreset(themePreset)]
+export function resolveStoreFont(
+  fontFamily: string | null | undefined,
+  themePreset: unknown,
+  homeLayout?: unknown,
+): string {
+  if (fontFamily) return fontFamily
+  return isCustomStore(normalizeHomeLayout(homeLayout)) ? CUSTOM_FONT : THEME_FONTS[normalizeThemePreset(themePreset)]
 }
 
 /**

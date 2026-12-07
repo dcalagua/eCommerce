@@ -327,7 +327,7 @@ export const en: Readonly<Record<MessageKey, string>> = {
     'settings.design.theme.help':
       'Choose how your store is presented. All four work for any trade, and none of them changes prices, stock or promotions.',
     'settings.design.theme.custom': 'Custom',
-    'settings.design.theme.customHelp': 'Build the home page from scratch, block by block. The header and cards come from the {theme} theme.',
+    'settings.design.theme.customHelp': 'Build the home page from scratch, block by block. It has its own look: dark header, big type and colour blocks.',
     'settings.blocks.add': 'Add block',
     'settings.blocks.help': 'Add blocks and drag them to reorder. Click one to edit it: the preview updates instantly. It goes live when you save.',
     'settings.blocks.summary': '{n} blocks',

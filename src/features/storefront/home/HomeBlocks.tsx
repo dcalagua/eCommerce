@@ -4,9 +4,9 @@ import { Link } from 'react-router-dom'
 import type { SearchQuery } from '@/domain/ports/search'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { visuallyHidden } from '@mui/utils'
-import { CategoryCircles, CategoryDoorGrid, CategoryIconCards, CategoryPills } from '../components/CategoryDoors'
-import { CategoryMosaic } from '../components/CategoryMosaic'
-import { DepartmentsHero } from '../components/DepartmentsHero'
+import { iconoDe } from '../categoryIcon'
+import { AutoRail } from '../components/AutoRail'
+import { CampaignBento } from '../components/CampaignBento'
 import { DepartmentsRail } from '../components/DepartmentsRail'
 import { ProductGrid } from '../components/ProductGrid'
 import { SectionHeading } from '../components/SectionHeading'
@@ -15,15 +15,15 @@ import { StoreValueProps } from '../components/StoreValueProps'
 import { useBestSellers, useCatalogSearch, useSignedStoreAssets, useSignedThumbnails } from '../hooks'
 import { isStorePreview } from '../previewBridge'
 import { hitToPublicProduct } from '../search'
+import { discountPercent } from '../types'
 import { blockHref, inkOver, type BlockSettings, type HomeBlock } from '../theme/blocks'
 import type { HomeSectionData } from './types'
 
 /**
  * La portada personalizada: pinta los bloques del comercio, en su orden.
  *
- * Todo sale de listas cerradas (`theme/blocks.ts`) y de los mismos componentes
- * que usan los demás temas: las tarjetas conservan precio anterior, precio de
- * empresa y favorito.
+ * Todo sale de listas cerradas (`theme/blocks.ts`) y se viste en `custom.css`. Las
+ * tarjetas son las de siempre: conservan precio anterior, precio de empresa y favorito.
  */
 const AIRE = { none: 0, s: 1.5, m: 3, l: 6 } as const
 const ALTO = {
@@ -71,9 +71,9 @@ function Boton({ href, children, claro }: { href: string; children: ReactNode; c
       variant="contained"
       disableElevation
       sx={{
-        px: 3.5,
-        py: 1.25,
-        borderRadius: 'var(--sf-pill)',
+        px: 4,
+        py: 1.75,
+        borderRadius: 0,
         textTransform: 'none',
         fontWeight: 800,
         fontSize: 15,
@@ -96,30 +96,36 @@ interface BlockProps {
 function BloqueBanner({ s, data, assets }: BlockProps) {
   const foto = s.image ? (assets[s.image] ?? null) : null
   const href = blockHref(s.href, data.storeSlug)
-  const { tinta } = colores(s, data.store.accent_color)
+  const { fondo, tinta } = colores(s, data.store.accent_color)
   const align = s.align ?? 'left'
   const hayTexto = Boolean(s.title || s.text || (s.button && href))
   const sobreFoto = Boolean(s.image)
-  const tintaFinal = s.ink ?? (sobreFoto ? '#ffffff' : (tinta ?? 'var(--text)'))
-  const oscuro = !(sobreFoto || tinta === '#ffffff')
-  const velo =
-    align === 'center'
-      ? 'rgba(10,12,18,.5)'
-      : `linear-gradient(${align === 'left' ? 90 : 270}deg, rgba(10,12,18,.72) 0%, rgba(10,12,18,.4) 45%, rgba(10,12,18,0) 80%)`
+  // Con texto a un lado, la foto va al otro en diagonal; al centro, detrás del texto.
+  const partido = Boolean(sobreFoto && hayTexto && align !== 'center')
+  // Sin fondo elegido el banner va sobre la tinta de la tienda, y encima de una foto hay velo: blanco.
+  const tintaFinal = s.ink ?? (!fondo || (sobreFoto && !partido) ? '#ffffff' : (tinta ?? 'var(--text)'))
 
   const cuerpo = (
-    <Box sx={{ position: 'relative', display: 'flex', alignItems: 'center', minHeight: ALTO[s.size ?? 'm'], overflow: 'hidden' }}>
+    <Box
+      className="cx-banner"
+      data-split={partido ? align : undefined}
+      sx={{
+        minHeight: ALTO[s.size ?? 'm'],
+        background: fondo ?? 'var(--cx-ink)',
+      }}
+    >
       {foto ? (
         <Box
           component="img"
           src={foto}
           alt={hayTexto ? '' : (s.title ?? data.store.name)}
-          sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+          className="cx-banner-img"
         />
       ) : null}
-      {foto && hayTexto ? <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: velo }} /> : null}
+      {foto && hayTexto && !partido ? <Box aria-hidden sx={{ position: 'absolute', inset: 0, background: 'rgba(10,12,18,.58)' }} /> : null}
       {hayTexto ? (
         <Stack
+          className="cx-banner-copy"
           sx={{
             position: 'relative',
             width: '100%',
@@ -138,11 +144,11 @@ function BloqueBanner({ s, data, assets }: BlockProps) {
               component="h2"
               sx={{
                 // `!important`: los temas fijan el tamaño de los `h2` de la página.
-                fontSize: 'clamp(30px, 4.6vw, 60px) !important',
+                fontSize: 'clamp(36px, 6vw, 92px) !important',
                 fontWeight: 800,
-                lineHeight: 1.08,
-                letterSpacing: '-0.03em',
-                maxWidth: 760,
+                lineHeight: 0.98,
+                letterSpacing: '-0.035em',
+                maxWidth: 980,
                 textWrap: 'balance',
                 overflowWrap: 'anywhere',
               }}
@@ -156,7 +162,7 @@ function BloqueBanner({ s, data, assets }: BlockProps) {
             </Typography>
           ) : null}
           {s.button && href ? (
-            <Boton href={href} claro={!oscuro}>
+            <Boton href={href} claro={tintaFinal === '#ffffff'}>
               {s.button}
             </Boton>
           ) : null}
@@ -178,20 +184,21 @@ function BloqueCategorias({ s, data }: BlockProps) {
   const familias = data.categorias.slice(0, s.limit ?? 24)
   if (familias.length === 0) return null
   const titulo = s.title ?? data.t('store.categories.shopBy')
-  const comunes = { categories: familias, storeSlug: data.storeSlug, ariaLabel: titulo }
   return (
     <Cuerpo titulo={titulo}>
-      {s.layout === 'tiles' ? (
-        <CategoryDoorGrid {...comunes} />
-      ) : s.layout === 'mosaic' ? (
-        <CategoryMosaic {...comunes} />
-      ) : s.layout === 'icons' ? (
-        <CategoryIconCards {...comunes} />
-      ) : s.layout === 'pills' ? (
-        <CategoryPills {...comunes} />
-      ) : (
-        <CategoryCircles {...comunes} />
-      )}
+      <Box component="nav" aria-label={titulo} className="cx-cats" data-layout={s.layout ?? 'circles'} data-count={familias.length}>
+        {familias.map((familia) => {
+          const Icono = iconoDe(familia.name)
+          return (
+            <Link key={familia.category_id} to={`/s/${data.storeSlug}?c=${encodeURIComponent(familia.slug)}`} className="cx-cat">
+              <span className="cx-cat-media" aria-hidden data-fit={familia.imageFit ?? 'cover'}>
+                {familia.imageUrl && s.layout !== 'icons' ? <img src={familia.imageUrl} alt="" loading="lazy" /> : <Icono />}
+              </span>
+              <span className="cx-cat-name">{familia.name}</span>
+            </Link>
+          )
+        })}
+      </Box>
     </Cuerpo>
   )
 }
@@ -239,62 +246,87 @@ function BloqueProductos({ s, data }: BlockProps) {
         ? `?c=${encodeURIComponent(s.category)}`
         : '?ver=todo'
   const columnas = s.columns ?? 4
+  const carril = s.layout === 'rail'
+  // En carril, o con la foto de su familia, el bloque es un estante: un panel a color y los productos al lado.
+  const estante = carril || fuente === 'category'
+  const foto = data.categorias.find((c) => c.slug === s.category)?.imageUrl
+  const rebaja = fuente === 'offers' ? Math.max(0, ...productos.map((p) => discountPercent(p) ?? 0)) : 0
+  // En rejilla, la primera oferta ocupa cuatro casillas si las demás completan las filas.
+  const destaca = fuente === 'offers' && !estante && columnas >= 3 && productos.length >= columnas
+  const visibles = destaca
+    ? productos.slice(0, Math.floor((productos.length + 3) / columnas) * columnas - 3)
+    : productos
+  const enlace = `/s/${data.storeSlug}${verTodo}`
 
   if (!cargando && productos.length === 0) return null
+
+  const rejilla = cargando ? (
+    <Skeleton variant="rounded" height={280} />
+  ) : (
+    <Box
+      data-block-layout={carril ? 'rail' : 'grid'}
+      {...(destaca ? { 'data-block-lead': '' } : {})}
+      sx={{
+        '--sf-grid-lg': String(columnas),
+        '--sf-grid-sm': String(Math.min(columnas, estante ? 2 : 3)),
+        '--sf-grid-xs': String(Math.min(columnas, 2)),
+        ...(carril
+          ? {
+              '&& > div': {
+                gridTemplateColumns: 'none',
+                gridAutoFlow: 'column',
+                gridAutoColumns: {
+                  xs: columnas === 1 ? '84%' : '58%',
+                  sm: '44%',
+                  lg: `calc((100% - ${Math.max(1, columnas - 2) * 12}px) / ${Math.max(2, columnas - 1)} - 10px)`,
+                },
+              },
+            }
+          : {}),
+      }}
+    >
+      <ProductGrid
+        products={visibles}
+        storeSlug={data.storeSlug}
+        thumbnails={miniaturas}
+        favorites={data.favorites}
+        onToggleFavorite={data.onToggleFavorite}
+        onQuickView={data.onQuickView}
+        onPrefetch={data.onPrefetch}
+      />
+    </Box>
+  )
+
+  if (estante) {
+    return (
+      <Box component="section" aria-label={titulo} className="cx-shelf" data-source={fuente}>
+        <div className="cx-shelf-panel">
+          <Typography component="h2" className="cx-shelf-title">
+            {titulo}
+          </Typography>
+          {rebaja > 0 ? <span className="cx-shelf-pct">{`-${rebaja}%`}</span> : null}
+          {fuente === 'category' && foto ? <img className="cx-shelf-img" src={foto} alt="" loading="lazy" /> : null}
+          <Link to={enlace} className="cx-go">
+            {data.t('store.row.seeAll')}
+          </Link>
+        </div>
+        <Box className="cx-shelf-body" sx={{ color: 'var(--text)' }}>
+          {carril && !cargando ? <AutoRail>{rejilla}</AutoRail> : rejilla}
+        </Box>
+      </Box>
+    )
+  }
+
   return (
     <Cuerpo
       titulo={titulo}
       accion={
-        <Button
-          component={Link}
-          to={`/s/${data.storeSlug}${verTodo}`}
-          size="small"
-          // `!important`: el tema lo pinta con el acento, que no se lee sobre un fondo oscuro.
-          sx={{ ...(s.background && s.background !== 'none' ? { color: 'inherit !important' } : {}), fontWeight: 700, textTransform: 'none' }}
-        >
+        <Link to={enlace} className="cx-go">
           {data.t('store.row.seeAll')}
-        </Button>
+        </Link>
       }
     >
-      {cargando ? (
-        <Skeleton variant="rounded" height={280} />
-      ) : (
-        <Box
-          data-block-layout={s.layout === 'rail' ? 'rail' : 'grid'}
-          sx={{
-            '--sf-grid-lg': String(columnas),
-            '--sf-grid-sm': String(Math.min(columnas, 3)),
-            '--sf-grid-xs': String(Math.min(columnas, 2)),
-            ...(s.layout === 'rail'
-              ? {
-                  '&& > div': {
-                    gridTemplateColumns: 'none',
-                    gridAutoFlow: 'column',
-                    gridAutoColumns: {
-                      xs: columnas === 1 ? '84%' : '46%',
-                      sm: '31%',
-                      lg: `calc((100% - ${(columnas - 1) * 20}px) / ${columnas})`,
-                    },
-                    overflowX: 'auto',
-                    scrollSnapType: 'x proximity',
-                    pb: 1,
-                    '& > *': { scrollSnapAlign: 'start' },
-                  },
-                }
-              : {}),
-          }}
-        >
-          <ProductGrid
-            products={productos}
-            storeSlug={data.storeSlug}
-            thumbnails={miniaturas}
-            favorites={data.favorites}
-            onToggleFavorite={data.onToggleFavorite}
-            onQuickView={data.onQuickView}
-            onPrefetch={data.onPrefetch}
-          />
-        </Box>
-      )}
+      {rejilla}
     </Cuerpo>
   )
 }
@@ -304,17 +336,12 @@ function BloqueMarcas({ s, data }: BlockProps) {
   if (marcas.length === 0) return null
   return (
     <Cuerpo titulo={s.title ?? data.t('store.brands.title')}>
-      <Box
-        sx={
-          s.layout === 'grid'
-            ? { '& .sf-dep-rail > * > *': { flexWrap: 'wrap', overflow: 'visible' } }
-            : undefined
-        }
-      >
+      <Box className="cx-brands" data-layout={s.layout === 'grid' ? 'grid' : 'rail'}>
         <DepartmentsRail
           storeSlug={data.storeSlug}
           categories={[]}
           brands={marcas}
+          auto={s.layout !== 'grid'}
           selectedBrands={[]}
           onBrand={data.onSelectBrand}
         />
@@ -328,11 +355,11 @@ function BloqueTexto({ s, data }: BlockProps) {
   if (!s.title && !s.text) return null
   const align = s.align ?? 'center'
   const { tinta } = colores(s, data.store.accent_color)
-  const titular = { s: 'clamp(20px, 2vw, 24px)', m: 'clamp(24px, 3vw, 34px)', l: 'clamp(30px, 4.4vw, 52px)' }[s.size ?? 'm']
+  const titular = { s: 'clamp(24px, 2.6vw, 34px)', m: 'clamp(32px, 4.8vw, 68px)', l: 'clamp(40px, 7vw, 108px)' }[s.size ?? 'm']
   return (
-    <Stack sx={{ gap: 1.5, textAlign: align, alignItems: JUSTIFICA[align] }}>
+    <Stack className="cx-text" data-align={align} sx={{ gap: 2, textAlign: align, alignItems: JUSTIFICA[align] }}>
       {s.title ? (
-        <Typography component="h2" sx={{ fontSize: `${titular} !important`, fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.025em', overflowWrap: 'anywhere' }}>
+        <Typography component="h2" sx={{ fontSize: `${titular} !important`, fontWeight: 800, lineHeight: 1, letterSpacing: '-0.035em', textWrap: 'balance', overflowWrap: 'anywhere' }}>
           {s.title}
         </Typography>
       ) : null}
@@ -358,9 +385,12 @@ function BloqueImagenes({ s, data, assets }: BlockProps) {
   return (
     <Cuerpo titulo={s.title}>
       <Box
+        className="cx-images"
+        // La primera foto ocupa cuatro casillas si las demás completan las filas.
+        data-lead={columnas >= 3 && (imagenes.length + 3) % columnas === 0 ? '' : undefined}
         sx={{
           display: 'grid',
-          gap: { xs: 1.25, md: 2 },
+          gap: 1,
           gridTemplateColumns: {
             xs: `repeat(${columnas > 2 ? 2 : 1}, minmax(0, 1fr))`,
             md: `repeat(${columnas}, minmax(0, 1fr))`,
@@ -370,7 +400,7 @@ function BloqueImagenes({ s, data, assets }: BlockProps) {
         {imagenes.map((imagen, i) => {
           const href = blockHref(imagen.href, data.storeSlug)
           const foto = (
-            <Box sx={{ aspectRatio: proporcion, borderRadius: 'var(--sf-radius)', overflow: 'hidden', bgcolor: 'var(--neutral-soft)' }}>
+            <Box className="cx-image" sx={{ aspectRatio: proporcion, overflow: 'hidden', bgcolor: 'var(--neutral-soft)' }}>
               {assets[imagen.image] ? (
                 <Box
                   component="img"
@@ -400,7 +430,7 @@ function BloqueVideo({ s, data, assets }: BlockProps) {
   const url = assets[s.video]
   return (
     <Cuerpo titulo={s.title}>
-      <Box sx={{ width: '100%', maxWidth: { s: 480, m: 860, l: 'none' }[s.size ?? 'l'], mx: 'auto' }}>
+      <Box className="cx-video" sx={{ width: '100%', maxWidth: { s: 480, m: 860, l: 'none' }[s.size ?? 'l'], mx: 'auto' }}>
         {url ? (
           <Box
             component="video"
@@ -439,7 +469,7 @@ function contenidoDe(block: HomeBlock, props: BlockProps, sizeFinder: ReactNode)
       return <BloqueBanner {...props} />
     case 'campaigns':
       return data.promociones.length > 0 ? (
-        <DepartmentsHero
+        <CampaignBento
           promotions={data.promociones.slice(0, 6)}
           {...(data.promoAssets ? { assets: data.promoAssets } : {})}
           storeSlug={data.storeSlug}
