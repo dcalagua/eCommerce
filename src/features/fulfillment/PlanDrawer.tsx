@@ -387,7 +387,7 @@ export function PlanDrawer({
         open={firmando !== null}
         fulfillmentId={firmando?.fulfillmentId ?? null}
         stopId={firmando?.stopId ?? null}
-        scope={scope}
+        scope={scope && plan ? { ...scope, storeId: plan.store_id } : scope}
         canWrite={canWrite}
         onClose={() => setFirmando(null)}
       />

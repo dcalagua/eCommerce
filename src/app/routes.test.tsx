@@ -91,6 +91,7 @@ describe('rutas base', () => {
       '/app/fulfillment',
       '/app/integrations',
       '/app/inventory',
+      '/app/mi-reparto',
       '/app/operations',
       '/app/orders',
       '/app/payments',

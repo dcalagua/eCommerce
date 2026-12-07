@@ -278,6 +278,7 @@ describe('Catálogo avanzado — vocabulario de la sociedad', () => {
       'Familias',
       'Atributos',
       'Unidades',
+      'Vehículos',
     ])
     // Importar vive en la barra del listado, junto a actualizar.
     expect(await screen.findByRole('button', { name: /importar/i })).toBeInTheDocument()

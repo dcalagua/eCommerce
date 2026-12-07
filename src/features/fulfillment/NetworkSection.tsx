@@ -60,6 +60,7 @@ const EMPTY_ZONE: ZoneFormValues = {
   name: '',
   country: 'PE',
   regions: '',
+  districts: '',
   postalPrefixes: '',
   priority: 100,
   isActive: true,
@@ -75,6 +76,8 @@ const EMPTY_METHOD: MethodFormValues = {
   leadTimeMinDays: 1,
   leadTimeMaxDays: 3,
   requiresWindow: false,
+  businessDays: false,
+  asksAgency: false,
   isActive: false,
   position: 100,
   instructions: '',
@@ -88,6 +91,8 @@ const EMPTY_RATE: RateFormValues = {
   perItemAmount: '0.00',
   perWeightAmount: '0.00',
   freeOverSubtotal: '',
+  minWeight: '',
+  maxWeight: '',
   priority: 100,
   isActive: true,
 }
@@ -163,6 +168,7 @@ export function NetworkSection() {
             name: zoneDrawer.zone.name,
             country: zoneDrawer.zone.country,
             regions: zoneDrawer.zone.regions.join(', '),
+            districts: zoneDrawer.zone.districts.join(', '),
             postalPrefixes: zoneDrawer.zone.postal_prefixes.join(', '),
             priority: zoneDrawer.zone.priority,
             isActive: zoneDrawer.zone.is_active,
@@ -186,6 +192,8 @@ export function NetworkSection() {
             leadTimeMinDays: methodDrawer.method.lead_time_min_days,
             leadTimeMaxDays: methodDrawer.method.lead_time_max_days,
             requiresWindow: methodDrawer.method.requires_window,
+            businessDays: methodDrawer.method.business_days,
+            asksAgency: methodDrawer.method.asks_agency,
             isActive: methodDrawer.method.is_active,
             position: methodDrawer.method.position,
             instructions: methodDrawer.method.instructions ?? '',
@@ -207,6 +215,8 @@ export function NetworkSection() {
             perItemAmount: rateDrawer.rate.per_item_amount,
             perWeightAmount: rateDrawer.rate.per_weight_amount,
             freeOverSubtotal: rateDrawer.rate.free_over_subtotal ?? '',
+            minWeight: rateDrawer.rate.min_weight ?? '',
+            maxWeight: rateDrawer.rate.max_weight ?? '',
             priority: rateDrawer.rate.priority,
             isActive: rateDrawer.rate.is_active,
           }
@@ -407,6 +417,7 @@ export function NetworkSection() {
                     <TableCell>
                       {zone.country}
                       {zone.regions.length > 0 ? ` · ${zone.regions.join(', ')}` : ''}
+                      {zone.districts.length > 0 ? ` · ${zone.districts.join(', ')}` : ''}
                       {zone.postal_prefixes.length > 0
                         ? ` · ${zone.postal_prefixes.join(', ')}`
                         : ''}
@@ -671,6 +682,30 @@ export function NetworkSection() {
               }
             />
           </Stack>
+          <FormControlLabel
+            control={
+              <Switch
+                checked={methodValues.businessDays}
+                onChange={(event) =>
+                  setMethodValues((v) => ({ ...v, businessDays: event.target.checked }))
+                }
+              />
+            }
+            label={t('fulfillment.field.businessDays')}
+          />
+          {carrierAllowed && (
+            <FormControlLabel
+              control={
+                <Switch
+                  checked={methodValues.asksAgency}
+                  onChange={(event) =>
+                    setMethodValues((v) => ({ ...v, asksAgency: event.target.checked }))
+                  }
+                />
+              }
+              label={t('fulfillment.field.asksAgency')}
+            />
+          )}
           <Field
             rule="longText"
             label={t('fulfillment.field.instructions')}
@@ -754,6 +789,15 @@ export function NetworkSection() {
             value={zoneValues.regions}
             onChange={(event) => setZoneValues((v) => ({ ...v, regions: event.target.value }))}
             helperText={t('fulfillment.field.regionsHelp')}
+          />
+          <Field
+            rule="longText"
+            multiline
+            minRows={2}
+            label={t('fulfillment.field.districts')}
+            value={zoneValues.districts}
+            onChange={(event) => setZoneValues((v) => ({ ...v, districts: event.target.value }))}
+            helperText={t('fulfillment.field.districtsHelp')}
           />
           <Field
             rule="longText"
@@ -870,6 +914,21 @@ export function NetworkSection() {
             }
             helperText={t('fulfillment.field.perWeightHelp')}
           />
+          <Stack direction="row" spacing={2}>
+            <Field
+              rule="money"
+              label={t('fulfillment.field.minWeight')}
+              value={rateValues.minWeight}
+              onChange={(event) => setRateValues((v) => ({ ...v, minWeight: event.target.value }))}
+              helperText={t('fulfillment.field.weightBandHelp')}
+            />
+            <Field
+              rule="money"
+              label={t('fulfillment.field.maxWeight')}
+              value={rateValues.maxWeight}
+              onChange={(event) => setRateValues((v) => ({ ...v, maxWeight: event.target.value }))}
+            />
+          </Stack>
           <Field
             rule="money"
             label={t('fulfillment.field.freeOver')}

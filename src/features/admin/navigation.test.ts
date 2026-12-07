@@ -53,7 +53,7 @@ describe('bloques del menú', () => {
     const sinVentas = visibleNavItems(NAV_ITEMS, {
       can: () => true,
       has: (capability) =>
-        !['orders', 'payments', 'credit.management', 'fulfillment'].includes(capability),
+        !['orders', 'payments', 'credit.management', 'fulfillment', 'fulfillment.routing'].includes(capability),
       capabilitiesReady: true,
     })
 

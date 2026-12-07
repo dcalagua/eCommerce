@@ -177,6 +177,7 @@ export const deliveryZoneSchema = z.object({
   name: z.string(),
   country: z.string(),
   regions: z.array(z.string()).default([]),
+  districts: z.array(z.string()).default([]),
   postal_prefixes: z.array(z.string()).default([]),
   priority: z.number(),
   is_active: z.boolean(),
@@ -198,6 +199,8 @@ export const deliveryMethodSchema = z.object({
   is_active: z.boolean(),
   position: z.number(),
   instructions: z.string().nullable(),
+  business_days: z.boolean().default(false),
+  asks_agency: z.boolean().default(false),
 })
 export type DeliveryMethod = z.infer<typeof deliveryMethodSchema>
 
@@ -212,6 +215,8 @@ export const deliveryRateSchema = z.object({
   free_over_subtotal: z.coerce.string().nullable(),
   min_subtotal: z.coerce.string().nullable(),
   max_subtotal: z.coerce.string().nullable(),
+  min_weight: z.union([z.string(), z.number()]).transform(String).nullish(),
+  max_weight: z.union([z.string(), z.number()]).transform(String).nullish(),
   priority: z.number(),
   is_active: z.boolean(),
 })
@@ -400,6 +405,7 @@ export interface ZoneFormValues {
   country: string
   /** Texto separado por comas. Se parte al guardar; la base valida la forma. */
   regions: string
+  districts: string
   postalPrefixes: string
   priority: number
   isActive: boolean
@@ -416,6 +422,8 @@ export interface MethodFormValues {
   leadTimeMinDays: number
   leadTimeMaxDays: number
   requiresWindow: boolean
+  businessDays: boolean
+  asksAgency: boolean
   isActive: boolean
   position: number
   instructions: string
@@ -430,6 +438,8 @@ export interface RateFormValues {
   perItemAmount: string
   perWeightAmount: string
   freeOverSubtotal: string
+  minWeight: string
+  maxWeight: string
   priority: number
   isActive: boolean
 }

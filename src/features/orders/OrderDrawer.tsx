@@ -518,6 +518,12 @@ export function OrderDrawer({
           label={t('orders.delivery.reference')}
           value={current.shipping_address?.reference || '—'}
         />
+        {current.shipping_address?.city && (
+          <Field label={t('orders.delivery.district')} value={current.shipping_address.city} />
+        )}
+        {current.shipping_address?.agency && (
+          <Field label={t('orders.delivery.agency')} value={current.shipping_address.agency} />
+        )}
         {(() => {
           // El punto exacto que marcó el comprador (o la tienda de recojo).
           const punto = pointOfAddress(current.shipping_address as Record<string, unknown> | null)

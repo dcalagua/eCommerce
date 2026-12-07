@@ -13,6 +13,7 @@ import { useI18n } from '@/shared/i18n/i18n-context'
 import { formatMoney } from '@/shared/lib/format'
 import { TS } from '@/theme/tokens'
 import type { DeliveryOption } from '../delivery'
+import { Field } from '@/shared/ui/Field'
 import { SelectField } from '@/shared/ui/SelectField'
 
 /**
@@ -40,6 +41,8 @@ export function DeliveryPicker({
   onSelectPickupPoint,
   error,
   faltaPais = false,
+  agency = '',
+  onAgencyChange,
 }: {
   options: readonly DeliveryOption[]
   loading: boolean
@@ -51,6 +54,8 @@ export function DeliveryPicker({
   error: string | null
   /** La dirección todavía no dice el país, y la zona lo necesita para decidir. */
   faltaPais?: boolean
+  agency?: string
+  onAgencyChange?: (agency: string) => void
 }) {
   const { t, locale } = useI18n()
   const selected = options.find((option) => option.code === selectedCode) ?? null
@@ -126,6 +131,19 @@ export function DeliveryPicker({
       )}
 
       {selected?.instructions && <Alert severity="info">{selected.instructions}</Alert>}
+
+      {selected?.asks_agency && onAgencyChange && (
+        <Field
+          fullWidth
+          required
+          rule="text"
+          maxLength={160}
+          label={t('store.checkout.agency')}
+          helperText={t('store.checkout.agencyHint')}
+          value={agency}
+          onChange={(event) => onAgencyChange(event.target.value)}
+        />
+      )}
 
       {/* El punto de recojo solo existe cuando la estrategia lo pide. Que la
           base lo exija con un CHECK y aquí aparezca solo entonces es la misma

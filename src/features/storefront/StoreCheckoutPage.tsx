@@ -44,7 +44,7 @@ import { DeliveryLocation } from './components/DeliveryLocation'
 import { currentPosition, geocodeAddress, reverseGeocode, type LatLng } from '@/shared/lib/geo'
 import { CheckoutStepRow } from './components/CheckoutStepRow'
 import { PaymentPicker } from './components/PaymentPicker'
-import { useDeliveryOptions, useStoreDeliveryMethods, type StorePickupPoint } from './delivery'
+import { useDeliveryOptions, useStoreDeliveryMethods, useStoreDistricts, type StorePickupPoint } from './delivery'
 import { defaultPaymentCode, usePaymentMethods } from './payment'
 import { CardFields } from './components/CardFields'
 import {
@@ -251,6 +251,7 @@ export function StoreCheckoutPage() {
       city: '',
       region: '',
       postalCode: '',
+      agency: '',
       // H08 · El país que la tienda configuró al definir su cobertura. Sin
       // él, vacío como siempre: nunca un país escrito en el código.
       country: store.default_country ?? '',
@@ -372,6 +373,17 @@ export function StoreCheckoutPage() {
    * el umbral de envío gratis lo decidiría el navegador.
    */
   const watched = useWatch({ control })
+  /**
+   * Los distritos que la tienda atiende (2026-12-07). Elegir uno de la lista
+   * rellena su región si sigue vacía; si el nombre existe en dos regiones no se
+   * adivina cuál es.
+   */
+  const distritos = useStoreDistricts(storeSlug).data ?? []
+  const elegirDistrito = (nombre: string) => {
+    const iguales = distritos.filter((d) => d.district.toLowerCase() === nombre.trim().toLowerCase())
+    const region = iguales.length === 1 ? iguales[0]?.region : null
+    if (region && !(getValues('region') ?? '').trim()) setValue('region', region, { shouldDirty: true })
+  }
   const deliveryAddress = useMemo(
     () => ({
       address: (watched.address ?? '').trim(),
@@ -470,6 +482,7 @@ export function StoreCheckoutPage() {
     }
     setValue('deliveryMethodCode', '')
     setValue('pickupPointId', '')
+    setValue('agency', '')
     setErrorKey(null)
     setAvisoMapa(null)
     setModoEntrega(modo)
@@ -679,6 +692,9 @@ export function StoreCheckoutPage() {
       }
       if (selectedDelivery?.strategy === 'pickup' && !values.pickupPointId) {
         return 'store.checkout.error.delivery.pickup'
+      }
+      if (selectedDelivery?.asks_agency && (values.agency ?? '').trim().length < 2) {
+        return 'store.checkout.error.agency'
       }
     }
     if (indice === 2) {
@@ -1276,12 +1292,22 @@ export function StoreCheckoutPage() {
                 <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
                   <Field
                     fullWidth
-                    label={t('store.checkout.city')}
+                    label={t(distritos.length > 0 ? 'store.checkout.cityDistrict' : 'store.checkout.city')}
                     autoComplete="address-level2"
                     rule="text"
                     maxLength={120}
-                    {...register('city')}
+                    inputProps={distritos.length > 0 ? { list: 'distritos-atendidos' } : undefined}
+                    {...register('city', { onChange: (evento) => elegirDistrito(String(evento.target.value)) })}
                   />
+                  {distritos.length > 0 && (
+                    <datalist id="distritos-atendidos">
+                      {distritos.map((d) => (
+                        <option key={`${d.district}|${d.region ?? ''}`} value={d.district}>
+                          {d.region ?? ''}
+                        </option>
+                      ))}
+                    </datalist>
+                  )}
                   <Field
                     fullWidth
                     label={t('store.checkout.region')}
@@ -1371,7 +1397,11 @@ export function StoreCheckoutPage() {
                   onSelect={(code) => {
                     setValue('deliveryMethodCode', code)
                     setValue('pickupPointId', '')
+                    // Una agencia escrita para otro método no viaja con este.
+                    setValue('agency', '')
                   }}
+                  agency={watched.agency ?? ''}
+                  onAgencyChange={(agency) => setValue('agency', agency)}
                   selectedPickupPointId={watched.pickupPointId ?? ''}
                   onSelectPickupPoint={(id) => setValue('pickupPointId', id)}
                   error={null}

@@ -617,6 +617,8 @@ describe('Storage: aislamiento por path {organization_id}/{store_id}/', () => {
     // por policy— y ademas sin ninguna policy `to anon`: la foto de una
     // devolucion es un dato personal de un comprador.
     expect(rows).toEqual([
+      // Foto de entrega (2026-12-07): domicilio y firma de un comprador; privada, sin anon.
+      { id: 'pod-evidence', public: false },
       { id: 'product-images', public: false },
       { id: 'return-evidence', public: false },
       { id: 'store-assets', public: false },

@@ -16,6 +16,7 @@ import RequestQuoteRoundedIcon from '@mui/icons-material/RequestQuoteRounded'
 import RateReviewRoundedIcon from '@mui/icons-material/RateReviewRounded'
 import LocalOfferRoundedIcon from '@mui/icons-material/LocalOfferRounded'
 import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded'
+import RouteRoundedIcon from '@mui/icons-material/RouteRounded'
 import PriceChangeRoundedIcon from '@mui/icons-material/PriceChangeRounded'
 import QueryStatsRoundedIcon from '@mui/icons-material/QueryStatsRounded'
 import PaymentsRoundedIcon from '@mui/icons-material/PaymentsRounded'
@@ -237,6 +238,13 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'nav.fulfillment',
     icon: <LocalShippingRoundedIcon fontSize="small" />,
     capability: 'fulfillment',
+    group: 'sales',
+  },
+  {
+    to: '/app/mi-reparto',
+    label: 'nav.driver',
+    icon: <RouteRoundedIcon fontSize="small" />,
+    capability: 'fulfillment.routing',
     group: 'sales',
   },
   {

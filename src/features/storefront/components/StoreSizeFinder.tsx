@@ -1,10 +1,12 @@
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded'
-import { Box, Button, Stack, TextField, Typography } from '@mui/material'
+import { Box, Button, Stack, Tab, Tabs, TextField, Typography } from '@mui/material'
 import { useId, useMemo, useState, type FormEvent } from 'react'
 import type { AttributeFacet, SearchQuery } from '@/domain'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { TS } from '@/theme/tokens'
 import { useCatalogPages } from '../hooks'
+import { useVehicleFitments } from '../vehicleFinder'
+import { StoreVehicleFinder } from './StoreVehicleFinder'
 import { sortSizeValues, type AttributeSelection, type SizeAttributes } from '../sizeFinder'
 
 /** Solo interesan las facetas: una fila es lo mínimo que devuelve el motor. */
@@ -42,6 +44,10 @@ export function StoreSizeFinder({
 }) {
   const { t } = useI18n()
   const titleId = useId()
+  // Sin vehículos cargados (o si la consulta falla) el buscador es el de siempre.
+  const makes = useVehicleFitments(storeSlug).data?.makes ?? []
+  const [mode, setMode] = useState<'size' | 'vehicle'>('size')
+  const byVehicle = mode === 'vehicle' && makes.length > 0
   const { width: widthAttr, profile: profileAttr, rim: rimAttr } = attributes
   const widthCode = widthAttr.code
   const profileCode = profileAttr?.code ?? ''
@@ -90,9 +96,27 @@ export function StoreSizeFinder({
         bgcolor: 'color-mix(in srgb, var(--accent) 6%, var(--card))',
       }}
     >
-      <Typography id={titleId} component="h2" sx={{ fontSize: TS.body, fontWeight: 800, mb: 1.75 }}>
-        {t('store.size.heading')}
+      <Typography
+        id={titleId}
+        component="h2"
+        sx={{ fontSize: TS.body, fontWeight: 800, mb: makes.length > 0 ? 0.5 : 1.75 }}
+      >
+        {t(byVehicle ? 'store.vehicle.heading' : 'store.size.heading')}
       </Typography>
+      {makes.length > 0 ? (
+        <Tabs
+          value={mode}
+          onChange={(_, next: 'size' | 'vehicle') => setMode(next)}
+          aria-label={t('store.vehicle.modes')}
+          sx={{ mb: 2, minHeight: 40 }}
+        >
+          <Tab value="size" label={t('store.vehicle.bySize')} />
+          <Tab value="vehicle" label={t('store.vehicle.byVehicle')} />
+        </Tabs>
+      ) : null}
+      {byVehicle ? (
+        <StoreVehicleFinder storeSlug={storeSlug} makes={makes} attributes={attributes} onSearch={onSearch} />
+      ) : (
       <Box
         component="form"
         onSubmit={submit}
@@ -152,6 +176,7 @@ export function StoreSizeFinder({
           ) : null}
         </Stack>
       </Box>
+      )}
     </Box>
   )
 }

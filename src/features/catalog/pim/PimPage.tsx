@@ -12,6 +12,7 @@ import { CatalogImportAction } from '../import/CatalogImportAction'
 import { AttributesSection } from './AttributesSection'
 import { CatalogEntrySection } from './CatalogEntrySection'
 import { UnitsSection } from './UnitsSection'
+import { VehiclesSection } from './VehiclesSection'
 
 /**
  * Catálogo avanzado: el vocabulario que comparten todos los productos de la
@@ -50,6 +51,7 @@ export function PimPage() {
       },
       { id: 'atributos', label: t('pim.tab.attributes'), content: <AttributesSection tools={tools} /> },
       { id: 'unidades', label: t('pim.tab.units'), content: <UnitsSection tools={tools} /> },
+      { id: 'vehiculos', label: t('pim.tab.vehicles'), content: <VehiclesSection /> },
     ]
   }, [t, canWrite])
 

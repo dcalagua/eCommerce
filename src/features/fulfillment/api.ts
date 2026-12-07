@@ -95,7 +95,7 @@ export interface StoreScope {
 // ---------------------------------------------------------------------------
 
 const ZONE_SELECT =
-  'id, store_id, code, name, country, regions, postal_prefixes, priority, is_active'
+  'id, store_id, code, name, country, regions, districts, postal_prefixes, priority, is_active'
 
 export async function fetchZones(storeId: string | null): Promise<DeliveryZone[]> {
   if (!storeId) return []
@@ -123,6 +123,7 @@ export async function saveZone(scope: StoreScope, values: ZoneFormValues): Promi
     name: values.name.trim(),
     country: values.country.trim().toUpperCase(),
     regions: toList(values.regions),
+    districts: toList(values.districts),
     postal_prefixes: toList(values.postalPrefixes),
     priority: values.priority,
     is_active: values.isActive,
@@ -152,7 +153,7 @@ export async function deleteZone(id: string): Promise<void> {
 
 const METHOD_SELECT =
   'id, store_id, code, strategy, display_name, description, provider_code, sourcing, ' +
-  'lead_time_min_days, lead_time_max_days, requires_window, is_active, position, instructions'
+  'lead_time_min_days, lead_time_max_days, requires_window, is_active, position, instructions, business_days, asks_agency'
 
 export async function fetchMethods(storeId: string | null): Promise<DeliveryMethod[]> {
   if (!storeId) return []
@@ -180,6 +181,9 @@ export async function saveMethod(scope: StoreScope, values: MethodFormValues): P
     lead_time_min_days: values.leadTimeMinDays,
     lead_time_max_days: values.leadTimeMaxDays,
     requires_window: values.strategy === 'digital' ? false : values.requiresWindow,
+    business_days: values.businessDays,
+    // Solo un envío va por agencia; la base lo exige con un CHECK.
+    asks_agency: values.strategy === 'ship' && values.asksAgency,
     is_active: values.isActive,
     position: values.position,
     instructions: values.instructions.trim() === '' ? null : values.instructions.trim(),
@@ -210,7 +214,7 @@ export async function deleteMethod(id: string): Promise<void> {
 
 const RATE_SELECT =
   'id, delivery_method_id, zone_id, currency, base_amount, per_item_amount, ' +
-  'per_weight_amount, free_over_subtotal, min_subtotal, max_subtotal, priority, is_active'
+  'per_weight_amount, free_over_subtotal, min_subtotal, max_subtotal, min_weight, max_weight, priority, is_active'
 
 export async function fetchRates(storeId: string | null): Promise<DeliveryRate[]> {
   if (!storeId) return []
@@ -239,6 +243,8 @@ export async function saveRate(scope: StoreScope, values: RateFormValues): Promi
     per_weight_amount: amount(values.perWeightAmount),
     free_over_subtotal:
       values.freeOverSubtotal.trim() === '' ? null : values.freeOverSubtotal.trim(),
+    min_weight: values.minWeight.trim() === '' ? null : values.minWeight.trim(),
+    max_weight: values.maxWeight.trim() === '' ? null : values.maxWeight.trim(),
     priority: values.priority,
     is_active: values.isActive,
   }
@@ -399,6 +405,15 @@ export async function fetchFulfillments(filter: QueueFilter): Promise<Fulfillmen
   }
 
   const { data, error } = await query
+  if (error) throw fulfillmentErrorFromDb(error)
+  return (data ?? []).map((row) => fulfillmentSchema.parse(row))
+}
+
+export async function fetchFulfillmentsByIds(ids: readonly string[]): Promise<FulfillmentRow[]> {
+  const { data, error } = await client()
+    .from(FULFILLMENT_OVERVIEW_VIEW)
+    .select(FULFILLMENT_SELECT)
+    .in('fulfillment_id', [...ids])
   if (error) throw fulfillmentErrorFromDb(error)
   return (data ?? []).map((row) => fulfillmentSchema.parse(row))
 }

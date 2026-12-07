@@ -102,6 +102,9 @@ const DepartmentsRail = lazyPage(() =>
 const StoreSizeFinder = lazyPage(() =>
   import('./components/StoreSizeFinder').then((m) => ({ default: m.StoreSizeFinder })),
 )
+const RecentlyViewedRow = lazyPage(() =>
+  import('./components/RecentlyViewedRow').then((m) => ({ default: m.RecentlyViewedRow })),
+)
 const StoreSortMenu = lazyPage(() =>
   import('./components/StoreSortMenu').then((m) => ({ default: m.StoreSortMenu })),
 )
@@ -1418,6 +1421,12 @@ export function StoreHomePage() {
       ) : null}
 
       <HomeComposer layout={restoDePortada} data={datosPortada} />
+
+      {!cargandoPortada && !catalogo ? (
+        <Suspense fallback={null}>
+          <RecentlyViewedRow storeId={store.store_id} storeSlug={storeSlug} />
+        </Suspense>
+      ) : null}
 
       {departamentos && catalogo && !directorioMarcas ? (
         <Suspense fallback={null}>

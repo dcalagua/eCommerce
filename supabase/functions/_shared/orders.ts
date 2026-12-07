@@ -269,6 +269,8 @@ export type ShippingAddress = {
   city?: string
   region?: string
   postal_code?: string
+  /** Agencia de transporte que eligió el comprador (2026-12-07). */
+  agency?: string
   /** ISO 3166-1 alpha-2, en mayúsculas. */
   country?: string
   /**
@@ -280,14 +282,15 @@ export type ShippingAddress = {
   longitude?: number
 }
 
-const SHIPPING_FIELDS = ['address', 'reference', 'city', 'region', 'postal_code', 'country', 'latitude', 'longitude']
+const SHIPPING_FIELDS = ['address', 'reference', 'city', 'region', 'postal_code', 'agency', 'country', 'latitude', 'longitude']
 
 /** Los cuatro opcionales, con su tope. `country` se valida aparte por su forma. */
-const SHIPPING_OPTIONAL: ReadonlyArray<{ key: 'reference' | 'city' | 'region' | 'postal_code'; max: number }> = [
+const SHIPPING_OPTIONAL: ReadonlyArray<{ key: 'reference' | 'city' | 'region' | 'postal_code' | 'agency'; max: number }> = [
   { key: 'reference', max: 200 },
   { key: 'city', max: 120 },
   { key: 'region', max: 120 },
   { key: 'postal_code', max: 12 },
+  { key: 'agency', max: 160 },
 ]
 
 /**

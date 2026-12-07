@@ -45,6 +45,7 @@ import {
 import { installmentFor, readInstallments, useProductDetail } from './productDetail'
 import { ProductGallery } from './components/ProductGallery'
 import { ProductRow } from './components/ProductRow'
+import { rememberViewed } from './recentlyViewed'
 import { StoreProductDetails } from './components/StoreProductDetails'
 import { StoreProductPurchaseBar } from './components/StoreProductPurchaseBar'
 import { QuantityStepper } from './components/QuantityStepper'
@@ -192,7 +193,8 @@ export function StoreProductPage() {
   useEffect(() => {
     if (!storeSlug || !viewedProductId) return
     track(storeSlug, { type: 'product_view', product_id: viewedProductId })
-  }, [storeSlug, viewedProductId])
+    rememberViewed(store.store_id, viewedProductId)
+  }, [storeSlug, viewedProductId, store.store_id])
 
   /**
    * SEO de la ficha (P15-SaaS).

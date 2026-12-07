@@ -3,7 +3,9 @@ import {
   addPlanStop,
   fetchPlanStops,
   fetchPlans,
+  fetchDeliveryProofs,
   fetchPods,
+  fetchRoute,
   fetchVehicles,
   recordPod,
   removePlanStop,
@@ -60,6 +62,20 @@ export function usePods(): UseQueryResult<Pod[]> {
   return useQuery({ queryKey: podsKey(), queryFn: fetchPods, retry: false })
 }
 
+export function useRoute() {
+  return useQuery({ queryKey: [...ROUTING_KEY, 'route'] as const, queryFn: fetchRoute, retry: 1 })
+}
+
+export function useDeliveryProofs(fulfillmentId: string) {
+  return useQuery({
+    queryKey: [...ROUTING_KEY, 'proofs', fulfillmentId] as const,
+    queryFn: () => fetchDeliveryProofs(fulfillmentId),
+    // Los enlaces de las fotos caducan a los diez minutos.
+    staleTime: 5 * 60_000,
+    retry: false,
+  })
+}
+
 export function useSavePlan() {
   const invalidate = useInvalidateRouting()
   return useMutation({ mutationFn: savePlan, onSuccess: invalidate })
@@ -82,5 +98,13 @@ export function useRemovePlanStop() {
 
 export function useRecordPod() {
   const invalidate = useInvalidateRouting()
-  return useMutation({ mutationFn: recordPod, onSuccess: invalidate })
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: recordPod,
+    // Firmar también mueve el despacho, que se ve fuera de la hoja de ruta.
+    onSuccess: async () => {
+      await invalidate()
+      await queryClient.invalidateQueries({ queryKey: ['fulfillment'] })
+    },
+  })
 }

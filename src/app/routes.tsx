@@ -105,6 +105,9 @@ const PaymentsPage = lazyPage(() =>
 const FulfillmentPage = lazyPage(() =>
   import('@/features/fulfillment/FulfillmentPage').then((m) => ({ default: m.FulfillmentPage })),
 )
+const DriverPage = lazyPage(() =>
+  import('@/features/fulfillment/DriverPage').then((m) => ({ default: m.DriverPage })),
+)
 const PromotionsPage = lazyPage(() =>
   import('@/features/promotions/PromotionsPage').then((m) => ({ default: m.PromotionsPage })),
 )
@@ -278,6 +281,8 @@ export const routes: RouteObject[] = [
           // transporte cero y sin promesa de entrega, que es exactamente lo que
           // hacian antes de esta fase. Se degrada, no se rompe.
           { path: 'fulfillment', element: gated('fulfillment', <FulfillmentPage />) },
+          // Lo que el chofer abre en el teléfono: sus paradas y la firma con foto.
+          { path: 'mi-reparto', element: gated('fulfillment.routing', <DriverPage />) },
           // P10: campanas, cupones y tarjetas regalo. Gateado por la capacidad
           // `promotions`: sin el addon los pedidos cuestan el precio de lista,
           // que es exactamente lo que costaban antes de esta fase.
