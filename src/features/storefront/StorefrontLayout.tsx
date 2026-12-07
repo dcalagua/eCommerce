@@ -69,7 +69,7 @@ import type { PublicStore } from './types'
 import { LoaderMarkContext } from '@/shared/ui/loaderMark'
 import { lazyPage } from '@/app/lazyPage'
 import CurrencyExchangeRoundedIcon from '@mui/icons-material/CurrencyExchangeRounded'
-import { useMoneyView } from './referencePrice'
+import { useMoneyView, useReferenceRate } from './referencePrice'
 // La tipografia de la VITRINA, auto-alojada. Se importa aqui —y no en el
 // arranque de la app— para que viaje en el chunk del storefront: quien entra al
 // backoffice no baja ni un byte de ella.
@@ -671,11 +671,14 @@ function HeaderLinks({ storeSlug }: { storeSlug: string }) {
   const { t } = useI18n()
   const { pathname } = useLocation()
   const { data } = useStoreNavigation(storeSlug)
+  const conMoneda = useReferenceRate() !== null
   const paginas = (data ?? []).filter((item) => item.kind !== 'legal').slice(0, 3)
   const enlaces = [
     ...paginas.map((item) => ({ to: `/s/${storeSlug}/p/${item.slug}`, label: item.title })),
-    { to: `/s/${storeSlug}/account#pedidos`, label: t('store.hdr.myOrder') },
+    // Con el botón de moneda en la fila no cabe; los pedidos siguen en la cuenta.
+    ...(conMoneda ? [] : [{ to: `/s/${storeSlug}/account#pedidos`, label: t('store.hdr.myOrder') }]),
   ]
+  if (enlaces.length === 0) return null
   return (
     <Box component="nav" aria-label={t('store.hdr.links')} className="sf-hdr-links" sx={{ display: 'none' }}>
       {enlaces.map((enlace) => {

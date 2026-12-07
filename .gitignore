@@ -55,3 +55,76 @@ catalog-ingest.html
 # Diseño local (Pencil: láminas e imágenes generadas) y borradores sueltos
 design/
 taller.html
+
+# --- Todo lo que no es código ---
+
+# Material de clientes y configuración personal de herramientas.
+JCH_Llantas_Implementacion/
+.codex/
+
+# Secretos: claves, certificados y credenciales.
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+
+# Comprimidos.
+*.rar
+*.zip
+*.7z
+*.tar
+*.gz
+*.tgz
+
+# Scripts sueltos de Python (la app no usa Python).
+*.py
+*.pyc
+__pycache__/
+
+# Documentos, hojas de cálculo y registros.
+*.pdf
+*.doc
+*.docx
+*.xls
+*.xlsx
+*.csv
+*.ppt
+*.pptx
+*.log
+
+# Imágenes y videos, salvo los que la app necesita (src/ y public/).
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.avif
+*.bmp
+*.ico
+*.svg
+*.psd
+*.mp4
+*.mov
+*.webm
+!/src/**/*.png
+!/src/**/*.jpg
+!/src/**/*.jpeg
+!/src/**/*.webp
+!/src/**/*.gif
+!/src/**/*.avif
+!/src/**/*.ico
+!/src/**/*.svg
+!/public/**/*.png
+!/public/**/*.jpg
+!/public/**/*.jpeg
+!/public/**/*.webp
+!/public/**/*.gif
+!/public/**/*.avif
+!/public/**/*.ico
+!/public/**/*.svg
