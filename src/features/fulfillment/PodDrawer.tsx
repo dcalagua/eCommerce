@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Alert, Box, Button, MenuItem, Stack } from '@mui/material'
+import PhotoCameraRoundedIcon from '@mui/icons-material/PhotoCameraRounded'
+import { Alert, Box, Button, MenuItem, Stack, Typography } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { useI18n } from '@/shared/i18n/i18n-context'
@@ -55,6 +56,7 @@ export function PodDrawer({
   const [serverError, setServerError] = useState<MessageKey | null>(null)
 
   const record = useRecordPod()
+  const [photo, setPhoto] = useState<File | null>(null)
 
   const {
     control,
@@ -71,6 +73,7 @@ export function PodDrawer({
   useEffect(() => {
     if (!open) return
     reset(emptyPodForm())
+    setPhoto(null)
     setServerError(null)
   }, [open, reset])
 
@@ -80,7 +83,7 @@ export function PodDrawer({
     if (!scope || !fulfillmentId) return
     setServerError(null)
     try {
-      await record.mutateAsync({ scope, fulfillmentId, stopId, values })
+      await record.mutateAsync({ scope, fulfillmentId, stopId, values, photo })
       notify(t('fulfillment.toast.podRecorded'), 'success')
       onClose()
     } catch (error) {
@@ -172,6 +175,30 @@ export function PodDrawer({
               {...register('document_id')}
             />
           </FieldRow>
+
+          {/* `capture` abre la cámara en el teléfono; en el escritorio, el selector. */}
+          <Stack direction="row" spacing={1.5} alignItems="center">
+            <Button
+              component="label"
+              variant="outlined"
+              disabled={!canWrite || isSubmitting}
+              startIcon={<PhotoCameraRoundedIcon />}
+              sx={{ flexShrink: 0 }}
+            >
+              {t(photo ? 'fulfillment.pod.photoChange' : 'fulfillment.pod.photo')}
+              <input
+                hidden
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                capture="environment"
+                data-pod-photo
+                onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
+              />
+            </Button>
+            <Typography noWrap aria-live="polite" sx={{ fontSize: 13, color: 'var(--muted)', minWidth: 0 }}>
+              {photo ? photo.name : t('fulfillment.pod.photoHint')}
+            </Typography>
+          </Stack>
 
           {/* El motivo solo cuando NO se entregó: en una entrega correcta
               sería una casilla que invita a rellenar ruido. */}

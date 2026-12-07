@@ -102,6 +102,7 @@ function securityHeadersPlugin(env: Record<string, string>): Plugin {
           'https://api.culqi.com',
           'https://3ds.culqi.com',
         ]
+  const trackingPixels = env.VITE_STOREFRONT_PIXELS === 'true'
   const inlineScriptHashes: string[] = []
   let outDir = 'dist'
 
@@ -132,6 +133,7 @@ function securityHeadersPlugin(env: Record<string, string>): Plugin {
           hubOrigin,
           inlineScriptHashes,
           paymentGatewayOrigins,
+          trackingPixels,
           includeFrameAncestors: false,
         })
 
@@ -176,6 +178,7 @@ function securityHeadersPlugin(env: Record<string, string>): Plugin {
             hubOrigin,
             inlineScriptHashes,
             paymentGatewayOrigins,
+            trackingPixels,
           }),
         ),
         'utf8',

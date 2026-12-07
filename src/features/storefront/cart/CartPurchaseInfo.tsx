@@ -7,6 +7,7 @@ import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded'
 import { Box, Stack, Typography } from '@mui/material'
 import type { ReactNode } from 'react'
 import { useI18n } from '@/shared/i18n/i18n-context'
+import { PaymentLogos } from '@/shared/ui/PaymentLogos'
 import { TS } from '@/theme/tokens'
 import { useStoreDeliveryMethods, type StoreDeliveryMethod } from '../delivery'
 import { usePaymentMethods } from '../payment'
@@ -73,10 +74,11 @@ export function CartPurchaseInfo({ storeId, storeSlug }: { storeId: string; stor
                 sx={{
                   display: 'inline-flex',
                   alignItems: 'center',
+                  flexWrap: 'wrap',
                   gap: 0.6,
                   px: 1.1,
                   py: 0.45,
-                  borderRadius: 'var(--sf-pill, 999px)',
+                  borderRadius: 'min(var(--sf-pill, 999px), 14px)',
                   border: '1px solid var(--sf-line, var(--border))',
                   bgcolor: 'var(--card)',
                   fontSize: 12.5,
@@ -84,7 +86,12 @@ export function CartPurchaseInfo({ storeId, storeSlug }: { storeId: string; stor
                   '& svg': { fontSize: 16, color: 'var(--muted)' },
                 }}
               >
-                {ICONO_PAGO[medio.kind] ?? <PaymentsRoundedIcon fontSize="inherit" />}
+                <PaymentLogos
+                  method={medio}
+                  height={16}
+                  decorative
+                  fallback={ICONO_PAGO[medio.kind] ?? <PaymentsRoundedIcon fontSize="inherit" />}
+                />
                 {medio.display_name}
               </Box>
             ))}

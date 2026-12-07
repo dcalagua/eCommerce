@@ -40,12 +40,15 @@ export function BrandLogo({
   name,
   url,
   size,
+  ancho = size,
   marco = 'tarjeta',
 }: {
   name: string
   /** URL ya firmada, o `null` si la marca no tiene logo. */
   url: string | null
   size: number
+  /** Ancho del hueco del logo; por defecto, cuadrado. Casi todos los logos son apaisados. */
+  ancho?: number
   /**
    * Cómo se enmarca el logo (Storefront V3 · P07).
    *
@@ -74,7 +77,8 @@ export function BrandLogo({
       <Box
         aria-hidden
         sx={{
-          width: size,
+          width: ancho,
+          maxWidth: '100%',
           height: size,
           flexShrink: 0,
           display: 'grid',
@@ -101,7 +105,7 @@ export function BrandLogo({
           // compiten con la imagen del hero por el ancho de banda.
           loading="lazy"
           decoding="async"
-          width={size}
+          width={ancho}
           height={size}
           style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}
           onError={() => setRoto(true)}

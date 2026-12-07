@@ -79,6 +79,8 @@ export const checkoutSchema = z.object({
    */
   city: z.string().trim().max(120, 'store.checkout.error.address').optional(),
   region: z.string().trim().max(120, 'store.checkout.error.address').optional(),
+  /** La agencia de transporte, si el método la pregunta (2026-12-07). */
+  agency: z.string().trim().max(160, 'store.checkout.error.agency').optional(),
   postalCode: z
     .string()
     .trim()
@@ -376,6 +378,8 @@ export function mapCheckoutCode(code: string): MessageKey {
       return 'store.checkout.error.delivery.pickup'
     case 'PRODUCTO_FUERA_DE_SURTIDO':
       return 'store.checkout.error.assortment'
+    case 'AGENCIA_REQUERIDA':
+      return 'store.checkout.error.agency'
     case 'PUNTO_SIN_STOCK':
       return 'store.checkout.error.delivery.pickupStock'
     case 'LIMITE_DE_PEDIDOS':
@@ -508,6 +512,7 @@ export function shippingAddressOf(
   if (values.region) address.region = values.region
   if (values.postalCode) address.postal_code = values.postalCode
   if (values.country) address.country = values.country
+  if (values.agency) address.agency = values.agency
   if (withPoint && values.latitude !== undefined && values.longitude !== undefined) {
     address.latitude = Number(values.latitude.toFixed(6))
     address.longitude = Number(values.longitude.toFixed(6))
@@ -535,7 +540,7 @@ export function billingAddressOf(
   // del mapa (eso es de la entrega, no del comprobante).
   const billing: Record<string, string | number> = factura
     ? { address: (values.fiscalAddress ?? '').trim(), ...(values.country ? { country: values.country } : {}) }
-    : { ...shippingAddressOf(values, false) }
+    : { ...shippingAddressOf({ ...values, agency: undefined }, false) }
   billing.document_type = factura ? 'invoice' : 'receipt'
   if ((factura || boleta) && values.taxId) billing.tax_id = values.taxId.trim().toUpperCase()
   if ((factura || boleta) && values.legalName) billing.legal_name = values.legalName.trim()

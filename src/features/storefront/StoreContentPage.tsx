@@ -80,8 +80,8 @@ export function StoreContentPage() {
   }
 
   return (
-    <Stack sx={{ gap: { xs: 2, md: 3 } }}>
-      <Stack sx={{ gap: 0.5 }}>
+    <Stack className="sf-page" sx={{ gap: { xs: 2, md: 3 } }}>
+      <Stack className="sf-page-head" sx={{ gap: 0.5 }}>
         <Typography component="h1" sx={{ fontSize: { xs: 26, md: 34 }, fontWeight: 800 }}>
           {page.title}
         </Typography>

@@ -1,5 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { optimizeImageFile } from '@/shared/lib/imageOptimizer'
 import { tryGetSupabaseClient } from '@/shared/lib/supabase'
+import { fetchFulfillmentsByIds } from './api'
+import type { FulfillmentRow } from './types'
 import { FulfillmentError, fulfillmentErrorFromDb } from './errors'
 import {
   DELIVERY_PLANS_TABLE,
@@ -196,16 +199,99 @@ export async function recordPod(input: {
   fulfillmentId: string
   stopId: string | null
   values: PodFormValues
+  photo?: File | null
 }): Promise<void> {
-  const { error } = await client().from(PROOF_OF_DELIVERY_TABLE).insert({
-    organization_id: input.scope.organizationId,
-    company_id: input.scope.companyId,
-    fulfillment_id: input.fulfillmentId,
-    stop_id: input.stopId,
-    outcome: input.values.outcome,
-    received_by: nullable(input.values.received_by),
-    document_id: nullable(input.values.document_id),
-    reason: nullable(input.values.reason),
+  const supabase = client()
+  let photoPath: string | null = null
+  // La foto sube ANTES: la firma no se edita, así que no puede quedar esperándola.
+  if (input.photo) {
+    const { file } = await optimizeImageFile(input.photo, 'category')
+    const ext = POD_PHOTO_TYPES[file.type]
+    if (!ext || file.size > 8 * 1024 * 1024) {
+      throw new FulfillmentError('fulfillment.error.photo', 'ARCHIVO_INVALIDO')
+    }
+    const { organizationId, storeId } = input.scope
+    photoPath = `${organizationId}/${storeId}/${input.fulfillmentId}/${crypto.randomUUID()}.${ext}`
+    const { error } = await supabase.storage
+      .from(POD_BUCKET)
+      .upload(photoPath, file, { contentType: file.type, upsert: false })
+    if (error) throw new FulfillmentError('fulfillment.error.photoUpload', 'SUBIDA_FALLIDA')
+  }
+  const { error } = await supabase.rpc('record_delivery', {
+    p_fulfillment_id: input.fulfillmentId,
+    p_stop_id: input.stopId,
+    p_outcome: input.values.outcome,
+    p_received_by: nullable(input.values.received_by),
+    p_document_id: nullable(input.values.document_id),
+    p_reason: nullable(input.values.reason),
+    p_photo_path: photoPath,
   })
   if (error) throw fulfillmentErrorFromDb(error)
+}
+
+const POD_BUCKET = 'pod-evidence'
+const POD_PHOTO_TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }
+
+/** Las pruebas de UNA entrega, con enlaces temporales a sus fotos. */
+export async function fetchDeliveryProofs(fulfillmentId: string): Promise<Array<Pod & { photos: string[] }>> {
+  const supabase = client()
+  const { data, error } = await supabase
+    .from(PROOF_OF_DELIVERY_TABLE)
+    .select('id, fulfillment_id, stop_id, outcome, received_by, document_id, reason, created_at, pod_evidence(storage_path)')
+    .eq('fulfillment_id', fulfillmentId)
+    .order('created_at', { ascending: false })
+  if (error) throw fulfillmentErrorFromDb(error)
+  return Promise.all(
+    (data ?? []).map(async (row) => {
+      const paths = ((row as { pod_evidence?: Array<{ storage_path: string }> | null }).pod_evidence ?? []).map(
+        (item) => item.storage_path,
+      )
+      const signed = paths.length > 0 ? await supabase.storage.from(POD_BUCKET).createSignedUrls(paths, 600) : null
+      return {
+        ...podSchema.parse(row),
+        photos: (signed?.data ?? []).flatMap((item) => (item.signedUrl ? [item.signedUrl] : [])),
+      }
+    }),
+  )
+}
+
+/** Lo que el chofer tiene por entregar: las paradas de las hojas ya despachadas. */
+export async function fetchRoute(): Promise<RouteStop[]> {
+  const plans = (await fetchPlans()).filter((plan) => plan.status === 'dispatched')
+  if (plans.length === 0) return []
+  const supabase = client()
+  const stops = await supabase
+    .from(DELIVERY_PLAN_STOPS_TABLE)
+    .select('id, plan_id, fulfillment_id, sequence, eta')
+    .in('plan_id', plans.map((plan) => plan.id))
+    .order('sequence')
+  if (stops.error) throw fulfillmentErrorFromDb(stops.error)
+  const list = planStopSchema.array().parse(stops.data ?? [])
+  if (list.length === 0) return []
+  const ids = list.map((stop) => stop.fulfillment_id)
+  const [overview, pods] = await Promise.all([fetchFulfillmentsByIds(ids), fetchPodsOf(ids)])
+  return list.flatMap((stop) => {
+    const plan = plans.find((item) => item.id === stop.plan_id)
+    const delivery = overview.find((item) => item.fulfillment_id === stop.fulfillment_id)
+    if (!plan || !delivery) return []
+    return [{ stop, plan, delivery, pod: pods.find((item) => item.fulfillment_id === stop.fulfillment_id) ?? null }]
+  })
+}
+
+export interface RouteStop {
+  stop: PlanStop
+  plan: Plan
+  delivery: FulfillmentRow
+  /** La última prueba registrada, si la hay. */
+  pod: Pod | null
+}
+
+async function fetchPodsOf(ids: readonly string[]): Promise<Pod[]> {
+  const { data, error } = await client()
+    .from(PROOF_OF_DELIVERY_TABLE)
+    .select('id, fulfillment_id, stop_id, outcome, received_by, document_id, reason, created_at')
+    .in('fulfillment_id', [...ids])
+    .order('created_at', { ascending: false })
+  if (error) throw fulfillmentErrorFromDb(error)
+  return podSchema.array().parse(data ?? [])
 }

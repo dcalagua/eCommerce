@@ -11,6 +11,24 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Tienda «Personalizado» con diseño propio (2026-12-07) — SOLO LOCAL
+Antes heredaba todo del tema base y se veía igual. Ahora, con bloques guardados, `resolveStoreTheme` marca `custom`,
+fija la base en `departments`, propone la letra Archivo y la vitrina se viste con `storefront/custom.css`
+(`data-store-custom`): portada, catálogo, ofertas, tarjetas y páginas del CMS. Sin migraciones ni cambios de datos.
+Los carriles de productos y marcas son carruseles automáticos (`AutoRail`, con pausa) y el amarillo de oferta es el realce.
+
+## JCH Llantas, fases 1 a 4 (2026-12-07)
+**Base y funciones aplicadas en QAS el 2026-12-07** (7 migraciones en una transacción, sin registro en el historial;
+`checkout` v24, `create-order` v34, `notifications-dispatch` v25). Falta publicar la aplicación. Guía y orden:
+`docs/operacion/SALIDA_EN_VIVO_JCH.md`.
+- **1–2:** distritos, agencia y días hábiles; buscador por vehículo; vistos recientemente; foto de entrega y
+  `/app/mi-reparto`; búsqueda por conjunto (10 000 productos); conector ERP; dominio propio verificado.
+- **3 · Marketing** (`20261207150000`): doble confirmación, segmentos, campañas escalonadas (20/min) por
+  `notification_emails`, baja inmediata. Píxeles solo con consentimiento, nunca en rutas con secretos, y la CSP
+  solo se abre con `VITE_STOREFRONT_PIXELS=true`. Pantalla `/app/marketing` (owner/admin).
+- **4:** compartir campañas por enlace `wa.me` y guía manual de courier. **Sin endpoint de WhatsApp**: `ecommerce-002`
+  sigue sin respuesta. Courier integrado pendiente de que JCH elija operador.
+
 ## Alertas de kits por tienda (P1-2 de la auditoría, 2026-11-29)
 Migración `20261129100000_bundle_stock_alerts_atp.sql`. `bundle_stock_alerts` conserva nombre, 14 columnas,
 tipos, `security_invoker`, grants y umbral (≤ 5), pero los kits salen de `ebim.atp` POR TIENDA (almacenes que

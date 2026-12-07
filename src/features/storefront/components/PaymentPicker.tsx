@@ -16,6 +16,7 @@ import {
 } from '@mui/material'
 import type { SvgIconComponent } from '@mui/icons-material'
 import { useI18n } from '@/shared/i18n/i18n-context'
+import { PaymentLogos } from '@/shared/ui/PaymentLogos'
 import { TS } from '@/theme/tokens'
 import type { StorePaymentMethod } from '../payment'
 
@@ -184,21 +185,28 @@ export function PaymentPicker({
                   sx={{ position: 'absolute', top: 6, right: 6 }}
                 />
                 {/* Decorativo: el nombre que va al lado ya lo dice todo. */}
-                <Box
-                  aria-hidden
-                  sx={{
-                    width: 36,
-                    height: 36,
-                    display: 'grid',
-                    placeItems: 'center',
-                    borderRadius: 'var(--sf-radius-sm)',
-                    bgcolor: activo ? 'var(--accent)' : 'var(--neutral-soft)',
-                    color: activo ? '#fff' : 'var(--muted)',
-                    mb: 0.5,
-                  }}
-                >
-                  <Icono sx={{ fontSize: 20 }} />
-                </Box>
+                <Stack aria-hidden direction="row" sx={{ flexWrap: 'wrap', gap: 0.5, mb: 0.5, minHeight: 36, alignItems: 'center' }}>
+                  <PaymentLogos
+                    method={method}
+                    height={24}
+                    decorative
+                    fallback={
+                      <Box
+                        sx={{
+                          width: 36,
+                          height: 36,
+                          display: 'grid',
+                          placeItems: 'center',
+                          borderRadius: 'var(--sf-radius-sm)',
+                          bgcolor: activo ? 'var(--accent)' : 'var(--neutral-soft)',
+                          color: activo ? '#fff' : 'var(--muted)',
+                        }}
+                      >
+                        <Icono sx={{ fontSize: 20 }} />
+                      </Box>
+                    }
+                  />
+                </Stack>
                 <Typography sx={{ fontSize: TS.body, fontWeight: 800, lineHeight: 1.25 }}>
                   {method.display_name}
                 </Typography>

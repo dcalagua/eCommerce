@@ -58,12 +58,14 @@ import { StorefrontDesignSection } from './settings/StorefrontDesignSection'
 import { TaxesSection } from './settings/TaxesSection'
 import { StoreIdentitySection } from './settings/StoreIdentitySection'
 import { HelpContactSection } from './settings/HelpContactSection'
+import { ReferenceRateSection } from './settings/ReferenceRateSection'
+import CurrencyExchangeRoundedIcon from '@mui/icons-material/CurrencyExchangeRounded'
 import { InstallmentsSection } from './settings/InstallmentsSection'
 import { LoaderSection } from './settings/LoaderSection'
 import { HomeVideosSection } from './settings/HomeVideosSection'
 import { useFeedback } from '@/shared/ui/feedback-context'
 import { EmptyState, ErrorState, LoadingState, UnauthorizedState } from '@/shared/ui/states'
-import { THEME_FONTS, normalizeThemePreset } from '@/features/storefront/theme/presets'
+import { resolveStoreFont } from '@/features/storefront/theme/presets'
 import { useAppearance } from '@/theme/appearance-context'
 import {
   BRAND_FONTS,
@@ -262,7 +264,7 @@ export function SettingsPage() {
   const previewFont = form.watch('font_family')
   // Resumen v2 · La que propone el tema elegido AHORA en el formulario, para
   // que la muestra y la opción «la del tema» digan la verdad antes de guardar.
-  const themeFont = THEME_FONTS[normalizeThemePreset(form.watch('theme_preset'))]
+  const themeFont = resolveStoreFont(null, form.watch('theme_preset'), form.watch('home_layout'))
 
   async function onSubmit(values: StoreFormValues) {
     if (!storeId || !activeCompanyId || !tenant) return
@@ -592,6 +594,15 @@ export function SettingsPage() {
                       padded
                     >
                       <InstallmentsSection storeId={storeId} canManage={canManage} />
+                    </SectionCard>
+                    {/* 2026-12-07 · Dólares de referencia: su propio guardado. */}
+                    <SectionCard
+                      icon={<CurrencyExchangeRoundedIcon />}
+                      title={t('settings.referenceRate.title')}
+                      subtitle={t('settings.referenceRate.subtitle')}
+                      padded
+                    >
+                      <ReferenceRateSection storeId={storeId} canManage={canManage} />
                     </SectionCard>
                   </Stack>
                 )}
@@ -1116,6 +1127,7 @@ export function SettingsPage() {
                         busy={busy}
                         storeId={storeId}
                         storeSlug={activeStore?.slug ?? null}
+                        organizationId={tenant?.organization_id ?? null}
                       />
                     </CardContent>
                   </Card>

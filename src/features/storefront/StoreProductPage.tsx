@@ -23,7 +23,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useAgreementPrice } from '@/features/pricing/useAgreementPrice'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { useDocumentMeta } from '@/shared/seo/useDocumentMeta'
 import { AppBreadcrumbs } from '@/shared/ui/AppBreadcrumbs'
 import { EmptyState, ErrorState } from '@/shared/ui/states'
@@ -45,6 +45,7 @@ import {
 import { installmentFor, readInstallments, useProductDetail } from './productDetail'
 import { ProductGallery } from './components/ProductGallery'
 import { ProductRow } from './components/ProductRow'
+import { rememberViewed } from './recentlyViewed'
 import { StoreProductDetails } from './components/StoreProductDetails'
 import { StoreProductPurchaseBar } from './components/StoreProductPurchaseBar'
 import { QuantityStepper } from './components/QuantityStepper'
@@ -100,7 +101,7 @@ export function StoreProductPage() {
   /** Rediseño v3 · la ficha retail con la composición de su lámina. */
   const retail = preset === 'retail'
   /** Rediseño v3 · la ficha universal: tres columnas (lámina de ficha). */
-  const universal = preset === 'universal'
+  const universal = preset === 'universal' || preset === 'departments'
   const { store, storeSlug } = useStorefront()
   const { productSlug } = useParams<{ productSlug: string }>()
 
@@ -192,7 +193,8 @@ export function StoreProductPage() {
   useEffect(() => {
     if (!storeSlug || !viewedProductId) return
     track(storeSlug, { type: 'product_view', product_id: viewedProductId })
-  }, [storeSlug, viewedProductId])
+    rememberViewed(store.store_id, viewedProductId)
+  }, [storeSlug, viewedProductId, store.store_id])
 
   /**
    * SEO de la ficha (P15-SaaS).
@@ -1076,7 +1078,7 @@ function AddToCart({
       </Stack>
       {/* Rediseño v3 · Universal: «Comprar ahora» (lámina). Es el mismo añadir
           y, si sale bien, directo al pago: no hay flujo nuevo. */}
-      {preset === 'universal' ? (
+      {preset === 'universal' || preset === 'departments' ? (
         <Button
           variant="outlined"
           fullWidth

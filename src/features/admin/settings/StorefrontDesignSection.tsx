@@ -1,4 +1,5 @@
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded'
+import DashboardCustomizeRoundedIcon from '@mui/icons-material/DashboardCustomizeRounded'
 import { Alert, Box, Link as MuiLink, Stack, Typography } from '@mui/material'
 import { useMemo, useState } from 'react'
 import type { UseFormReturn } from 'react-hook-form'
@@ -12,7 +13,6 @@ import '@/theme/storefrontFonts'
 import { R, TS, brandFontStack } from '@/theme/tokens'
 import {
   THEME_PRESET_IDS,
-  type HomeSectionId,
   type StorefrontStyle,
   type ThemePreset,
 } from '@/features/storefront/theme/types'
@@ -20,6 +20,7 @@ import { THEME_FONTS, THEME_PRESETS, normalizeHomeLayout, resolveStoreFont } fro
 import { AdvancedStyleSettings } from './AdvancedStyleSettings'
 import { themeColumnsReady } from './api'
 import { DesignStep } from './DesignStep'
+import { HomeBlocksEditor } from './HomeBlocksEditor'
 import { HomeLayoutEditor } from './HomeLayoutEditor'
 import { LiveStorePreview } from './LiveStorePreview'
 import { StoreReadiness } from './StoreReadiness'
@@ -79,6 +80,7 @@ const ETIQUETA_TEMA: Record<ThemePreset, MessageKey> = {
   retail: 'settings.design.theme.retail',
   premium: 'settings.design.theme.premium',
   catalog: 'settings.design.theme.catalog',
+  departments: 'settings.design.theme.departments',
 }
 
 const AYUDA_TEMA: Record<ThemePreset, MessageKey> = {
@@ -86,6 +88,7 @@ const AYUDA_TEMA: Record<ThemePreset, MessageKey> = {
   retail: 'settings.design.theme.retailHelp',
   premium: 'settings.design.theme.premiumHelp',
   catalog: 'settings.design.theme.catalogHelp',
+  departments: 'settings.design.theme.departmentsHelp',
 }
 
 /**
@@ -134,6 +137,7 @@ export function StorefrontDesignSection({
   busy = false,
   storeId = null,
   storeSlug = null,
+  organizationId = null,
   pasosAbiertos = [0],
 }: {
   form: UseFormReturn<StoreFormValues>
@@ -148,12 +152,16 @@ export function StorefrontDesignSection({
    */
   storeId?: string | null
   storeSlug?: string | null
+  /** Para subir las fotos de los bloques de la portada personalizada. */
+  organizationId?: string | null
   /** Resumen v2 · Qué pasos empiezan abiertos (por índice). En la app, el primero. */
   pasosAbiertos?: readonly number[]
 }) {
   const { t } = useI18n()
   const preset = form.watch('theme_preset')
   const estilo = form.watch('storefront_style')
+  /** Portada personalizada: se arma por bloques y tiene identidad propia. */
+  const personalizada = form.watch('home_layout')?.custom === true
 
   /**
    * El estilo EFECTIVO: lo que el tema dice, con lo pisado encima (V3 · P12).
@@ -173,7 +181,7 @@ export function StorefrontDesignSection({
   const [abiertos, setAbiertos] = useState<ReadonlySet<number>>(() => new Set(pasosAbiertos))
   const [visto, setVisto] = useState(() => Math.max(0, ...pasosAbiertos))
   /** Resumen v2 · La sección de la portada que se está tocando. */
-  const [resaltada, setResaltada] = useState<{ id: HomeSectionId; nombre: string } | null>(null)
+  const [resaltada, setResaltada] = useState<{ id: string; nombre: string } | null>(null)
   function abrir(indice: number) {
     setAbiertos(new Set([indice]))
     setVisto((previo) => Math.max(previo, indice))
@@ -186,7 +194,7 @@ export function StorefrontDesignSection({
     if (abiertos.has(indice)) setAbiertos(new Set())
     else abrir(indice)
   }
-  const fuenteDelTema = resolveStoreFont(form.watch('font_family'), preset)
+  const fuenteDelTema = resolveStoreFont(form.watch('font_family'), preset, form.watch('home_layout'))
   /** El nombre de la letra, sin el «(Retail)» que lleva en el selector de Marca. */
   const nombreDeLetra = (fuente: string) =>
     t(`settings.font.${fuente}` as MessageKey).replace(/\s*\([^)]*\)\s*$/, '')
@@ -242,7 +250,7 @@ export function StorefrontDesignSection({
     () => (/^#[0-9a-f]{6}$/i.test(acento ?? '') ? tenantAccentVars(acento as string, appearance.mode) : {}),
     [acento, appearance.mode],
   )
-  const letra = brandFontStack(resolveStoreFont(form.watch('font_family'), preset))
+  const letra = brandFontStack(resolveStoreFont(form.watch('font_family'), preset, form.watch('home_layout')))
   const muestra = useCatalogSearch(
     storeSlug ?? undefined,
     { term: '', filters: {}, sort: 'recent', limit: 6, offset: 0 },
@@ -287,6 +295,12 @@ export function StorefrontDesignSection({
 
   function elegirTema(nuevo: ThemePreset) {
     form.setValue('theme_preset', nuevo, { shouldDirty: true })
+    if (personalizada) ponerPersonalizada(false)
+  }
+
+  function ponerPersonalizada(custom: boolean) {
+    const actual = form.getValues('home_layout')
+    form.setValue('home_layout', { ...actual, version: 3, custom, blocks: actual.blocks ?? [] }, { shouldDirty: true })
   }
 
   function pisar(clave: keyof StorefrontStyle, valor: string) {
@@ -336,7 +350,7 @@ export function StorefrontDesignSection({
           id="tema"
           numero={1}
           titulo={t('settings.design.step.theme')}
-          resumen={`${t(ETIQUETA_TEMA[preset])} · ${nombreDeLetra(fuenteDelTema)}`}
+          resumen={`${t(personalizada ? 'settings.design.theme.custom' : ETIQUETA_TEMA[preset])} · ${nombreDeLetra(fuenteDelTema)}`}
           abierto={abiertos.has(0)}
           hecho={visto > 0}
           onAlternar={() => alternar(0)}
@@ -360,7 +374,7 @@ export function StorefrontDesignSection({
             }}
           >
             {THEME_PRESET_IDS.map((id) => {
-              const elegido = preset === id
+              const elegido = preset === id && !personalizada
               return (
                 <Box
                   key={id}
@@ -449,6 +463,51 @@ export function StorefrontDesignSection({
                 </Box>
               )
             })}
+            <Box
+              role="radio"
+              tabIndex={0}
+              aria-checked={personalizada}
+              aria-label={t('settings.design.theme.custom')}
+              aria-describedby="tema-personalizado"
+              aria-disabled={busy || undefined}
+              data-theme-custom
+              onClick={() => !busy && ponerPersonalizada(true)}
+              onKeyDown={(event) => {
+                if (busy || (event.key !== ' ' && event.key !== 'Enter')) return
+                event.preventDefault()
+                ponerPersonalizada(true)
+              }}
+              sx={{
+                cursor: busy ? 'default' : 'pointer',
+                p: 1.5,
+                borderRadius: `${R.lg}px`,
+                border: '2px solid',
+                borderColor: personalizada ? 'var(--accent)' : 'var(--border)',
+                bgcolor: personalizada ? 'var(--accent-soft)' : 'var(--card)',
+                opacity: busy ? 0.6 : 1,
+                '&:focus-visible': { outline: '2px solid var(--accent)', outlineOffset: 2 },
+              }}
+            >
+              <Box
+                aria-hidden
+                sx={{ display: 'grid', placeItems: 'center', height: 120, border: '2px dashed var(--border)', borderRadius: 1, color: 'var(--muted)' }}
+              >
+                <DashboardCustomizeRoundedIcon sx={{ fontSize: 40 }} />
+              </Box>
+              <Stack direction="row" sx={{ alignItems: 'center', justifyContent: 'space-between', gap: 1, mt: 1 }}>
+                <Typography sx={{ fontSize: TS.bodyStrong, fontWeight: 800, color: personalizada ? 'var(--accent-deep)' : 'var(--text)' }}>
+                  {t('settings.design.theme.custom')}
+                </Typography>
+                {personalizada ? (
+                  <Typography aria-hidden component="span" sx={{ px: 1, borderRadius: 999, bgcolor: 'var(--accent)', color: '#fff', fontSize: 11, fontWeight: 800 }}>
+                    {t('settings.design.theme.inUse')}
+                  </Typography>
+                ) : null}
+              </Stack>
+              <Typography id="tema-personalizado" sx={{ fontSize: TS.label, color: 'var(--muted)', mt: 0.5 }}>
+                {t('settings.design.theme.customHelp')}
+              </Typography>
+            </Box>
           </Box>
         </DesignStep>
 
@@ -456,7 +515,10 @@ export function StorefrontDesignSection({
           id="portada"
           numero={2}
           titulo={t('settings.design.step.home')}
-          resumen={t('settings.design.step.homeSummary').replace('{n}', String(encendidas))}
+          resumen={t(personalizada ? 'settings.blocks.summary' : 'settings.design.step.homeSummary').replace(
+            '{n}',
+            String(personalizada ? (form.watch('home_layout').blocks?.length ?? 0) : encendidas),
+          )}
           abierto={abiertos.has(1)}
           hecho={visto > 1}
           onAlternar={() => alternar(1)}
@@ -465,7 +527,17 @@ export function StorefrontDesignSection({
           {/* El tema efectivo baja al editor: el panel de presentación por
               sección necesita saber qué significa `auto` hoy para poder
               escribirlo en el desplegable (V3 · P12). */}
-          <HomeLayoutEditor form={form} busy={busy} preset={preset} style={estiloEfectivo} onEnfocar={(id, nombre) => setResaltada(id ? { id, nombre } : null)} />
+          {personalizada ? (
+            <HomeBlocksEditor
+              form={form}
+              busy={busy}
+              organizationId={organizationId}
+              storeId={storeId}
+              onEnfocar={(id, nombre) => setResaltada(id ? { id, nombre } : null)}
+            />
+          ) : (
+            <HomeLayoutEditor form={form} busy={busy} preset={preset} style={estiloEfectivo} onEnfocar={(id, nombre) => setResaltada(id ? { id, nombre } : null)} />
+          )}
         </DesignStep>
 
         <DesignStep

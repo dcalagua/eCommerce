@@ -3,6 +3,7 @@ import BoltRoundedIcon from '@mui/icons-material/BoltRounded'
 import RequestQuoteRoundedIcon from '@mui/icons-material/RequestQuoteRounded'
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded'
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded'
 import LoginRoundedIcon from '@mui/icons-material/LoginRounded'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded'
@@ -30,7 +31,7 @@ import { useSessionContext } from '@/features/auth/session-context'
 import { useIsBusinessBuyer } from './commerce/businessBuyer'
 import { StoreNotificationBell } from '@/features/notifications/StoreNotificationBell'
 import { useI18n } from '@/shared/i18n/i18n-context'
-import { formatMoney } from '@/shared/lib/format'
+import { formatMoney } from '@/features/storefront/displayMoney'
 import { useDocumentMeta } from '@/shared/seo/useDocumentMeta'
 import { EmptyState, ErrorState, LoadingState } from '@/shared/ui/states'
 import { SkipToContentLink, CONTENT_ANCHOR } from '@/shared/ui/SkipToContentLink'
@@ -67,6 +68,8 @@ import { themeCssVars, themeDataAttributes } from './theme/theme-context'
 import type { PublicStore } from './types'
 import { LoaderMarkContext } from '@/shared/ui/loaderMark'
 import { lazyPage } from '@/app/lazyPage'
+import CurrencyExchangeRoundedIcon from '@mui/icons-material/CurrencyExchangeRounded'
+import { useMoneyView } from './referencePrice'
 // La tipografia de la VITRINA, auto-alojada. Se importa aqui —y no en el
 // arranque de la app— para que viaje en el chunk del storefront: quien entra al
 // backoffice no baja ni un byte de ella.
@@ -77,6 +80,13 @@ import { lazyPage } from '@/app/lazyPage'
 // multiplicados por cada peso.
 import '@/theme/storefrontFonts'
 import './storefront.css'
+import './departments.css'
+import './custom.css'
+
+const DepartmentsMenu = lazyPage(() =>
+  import('./components/DepartmentsMenu').then((modulo) => ({ default: modulo.DepartmentsMenu })),
+)
+
 
 /**
  * El asistente, por `lazy` y montado solo cuando se abre (P14).
@@ -90,6 +100,9 @@ import './storefront.css'
  * vez abierto, el cajón se queda montado y se cierra como siempre. Desmontarlo
  * al cerrar lo haría desaparecer de golpe.
  */
+const StoreMarketing = lazyPage(() =>
+  import('./components/StoreMarketing').then((m) => ({ default: m.StoreMarketing })),
+)
 const AssistantDrawer = lazyPage(() =>
   import('./components/AssistantDrawer').then((modulo) => ({ default: modulo.AssistantDrawer })),
 )
@@ -131,6 +144,8 @@ export function StorefrontLayout() {
   const [asistenteAbierto, setAsistenteAbierto] = useState(false)
   const [asistenteUsado, setAsistenteUsado] = useState(false)
   const enCheckout = /\/checkout\/?$/.test(pathname)
+  // 2026-12-07 · Los productos se miran en dólares o en soles; el pago, en lo que se cobra.
+  const moneda = useMoneyView(storeSlug ?? '', store?.currency, enCheckout)
   // La sesión no cambia NADA de lo que se ve del catálogo —la vitrina se lee
   // siempre con el cliente anónimo— pero sí decide de quién es el carrito: con
   // sesión, el del comprador; sin ella, el del token del navegador.
@@ -171,7 +186,8 @@ export function StorefrontLayout() {
       : null,
   )
 
-  if (isPending) {
+  // Con la moneda sin saber, los precios saldrían en soles y saltarían a dólares.
+  if (isPending || moneda.pending) {
     return (
       <Shell>
         <LoadingState />
@@ -210,7 +226,7 @@ export function StorefrontLayout() {
       // defecto vive aquí y no en la fila: una tienda con `font_family` en null
       // es una tienda que no ha elegido, y así cambiar la propuesta de un tema
       // no exige migrar un solo dato.
-      tenantFont={resolveStoreFont(store.font_family, store.theme_preset)}
+      tenantFont={resolveStoreFont(store.font_family, store.theme_preset, store.home_layout)}
       tenantRadius={store.ui_radius}
       tenantDensity={store.ui_density}
     >
@@ -241,7 +257,7 @@ export function StorefrontLayout() {
           {enCheckout ? (
             <CheckoutHeader store={store} storeSlug={storeSlug as string} />
           ) : (
-            <StoreHeader store={store} storeSlug={storeSlug as string} />
+            <StoreHeader store={store} storeSlug={storeSlug as string} moneda={moneda} />
           )}
 
           <StoreMain>
@@ -255,7 +271,8 @@ export function StorefrontLayout() {
                 lectura con el aviso. Carrito y checkout los bloquea el servidor. */}
             <StoreUnavailableNotice storeSlug={storeSlug as string} />
             <ErrorBoundary>
-              <Outlet context={context} />
+              {/* La clave repinta la página entera al cambiar de moneda. */}
+              <Outlet key={moneda.current} context={context} />
             </ErrorBoundary>
           </StoreMain>
 
@@ -268,6 +285,9 @@ export function StorefrontLayout() {
               Aquí van, en una línea al pie del contenido, dentro del mismo
               contenedor que el catálogo: sin banda de fondo propia y sin ancho
               propio, que es lo que arrastraba la página en horizontal. */}
+          <Suspense fallback={null}>
+            <StoreMarketing storeId={store.store_id} storeSlug={storeSlug as string} inCheckout={enCheckout} />
+          </Suspense>
           <StoreFooter store={store} storeSlug={storeSlug as string} />
           {/* N07 · Holgura bajo el pie en el teléfono: al final del scroll, lo
               último de la página tiene que poder quedar POR ENCIMA de los dos
@@ -451,7 +471,16 @@ function Shell({ children }: { children: ReactNode }) {
  * de buscar en un catálogo de cientos de productos. Baja a su propia fila, y
  * ahí sigue en las tres.
  */
-function StoreHeader({ store, storeSlug }: { store: PublicStore; storeSlug: string }) {
+function StoreHeader({
+  store,
+  storeSlug,
+  moneda,
+}: {
+  store: PublicStore
+  storeSlug: string
+  moneda: ReturnType<typeof useMoneyView>
+}) {
+  const { t } = useI18n()
   /**
    * El buscador se MUEVE, no se duplica.
    *
@@ -489,6 +518,14 @@ function StoreHeader({ store, storeSlug }: { store: PublicStore; storeSlug: stri
           tuyo y ver el carrito; cada enlace que se le añade compite con esos
           tres y ninguno de ellos vende. Se leen una vez, casi siempre
           buscándolas, y su sitio de siempre es el pie. */}
+      {moneda.other ? (
+        <HeaderAction
+          onClick={moneda.toggle}
+          icon={<CurrencyExchangeRoundedIcon />}
+          label={t(moneda.other === 'PEN' ? 'store.money.seeSoles' : 'store.money.seeDollars')}
+          tone="account"
+        />
+      ) : null}
       <NotificationsButton />
       <FavoritesButton storeSlug={storeSlug} storeId={store.store_id} />
       <AccountButton storeSlug={storeSlug} />
@@ -583,6 +620,9 @@ function StoreHeader({ store, storeSlug }: { store: PublicStore; storeSlug: stri
             {/* Las páginas de la tienda y «Mi pedido»: solo los pinta el estilo
                 que los pide (universal, lámina 2026-10-13), con `sf-hdr-links`.
                 El buscador sigue en la fila: ningún estilo esconde la búsqueda. */}
+            {preset === 'departments' ? (
+              <DepartmentsMenuButton storeSlug={storeSlug} storeId={store.store_id} />
+            ) : null}
             <HeaderLinks storeSlug={storeSlug} />
 
             {!enMovil && (
@@ -611,7 +651,10 @@ function StoreHeader({ store, storeSlug }: { store: PublicStore; storeSlug: stri
       {/* Las familias, bajo la barra y en TODAS las pantallas de la tienda.
           Estaban a media portada: para cambiar de familia habia que volver
           arriba, y desde una ficha de producto no habia forma de llegar. */}
-      <StoreCategories storeSlug={storeSlug} storeId={store.store_id} />
+      {/* En «Departamentos» las familias viven en el menú ☰: una sola fila. */}
+      {preset === 'departments' && !deMarca ? null : (
+        <StoreCategories storeSlug={storeSlug} storeId={store.store_id} />
+      )}
     </Box>
   )
 }
@@ -692,6 +735,36 @@ function HeaderTools({ storeSlug }: { storeSlug: string }) {
         </Box>
       ))}
     </Box>
+  )
+}
+
+/** El botón ☰ de «Departamentos». El panel se descarga al abrirlo por primera vez. */
+function DepartmentsMenuButton({ storeSlug, storeId }: { storeSlug: string; storeId: string }) {
+  const { t } = useI18n()
+  const [abierto, setAbierto] = useState(false)
+  const [usado, setUsado] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className="sf-dep-menu-btn"
+        aria-haspopup="dialog"
+        aria-expanded={abierto}
+        aria-label={t('store.departments.menu')}
+        onClick={() => {
+          setUsado(true)
+          setAbierto(true)
+        }}
+      >
+        <MenuRoundedIcon aria-hidden />
+        <span>{t('store.departments.menu')}</span>
+      </button>
+      {usado ? (
+        <Suspense fallback={null}>
+          <DepartmentsMenu open={abierto} onClose={() => setAbierto(false)} storeSlug={storeSlug} storeId={storeId} />
+        </Suspense>
+      ) : null}
+    </>
   )
 }
 

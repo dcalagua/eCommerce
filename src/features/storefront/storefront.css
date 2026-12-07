@@ -573,6 +573,24 @@
   --sf-band: #07090c;
 }
 
+/* ---- DEPARTAMENTOS · blanco (el resto, en departments.css) -------------- */
+:root:not([data-theme='dark']) .sf-scope[data-store-theme='departments'] {
+  --bg: #ffffff;
+  --card: #ffffff;
+  --border: #e4e6ea;
+  --text: #1b1e24;
+  --muted: #5f6570;
+  --neutral-soft: #f4f5f7;
+}
+:root[data-theme='dark'] .sf-scope[data-store-theme='departments'] {
+  --bg: #0f1217;
+  --card: #171b22;
+  --border: #262c35;
+  --text: #e9ecf1;
+  --muted: #9aa3ae;
+  --neutral-soft: #1e232b;
+}
+
 /* ---- CATÁLOGO · técnico: blanco, líneas firmes, gris de ficha ------------ */
 :root:not([data-theme='dark']) .sf-scope[data-store-theme='catalog'] {
   --bg: #f4f5f7;
@@ -1703,7 +1721,7 @@
 
 /* ---- Retail: el catalogo segun su lamina ------------------------------- */
 /* El total ya va junto al titulo: en la barra solo lo oye el lector. */
-.sf-scope[data-store-theme='universal'] .sf-plp-toolbar-count,
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-plp-toolbar-count,
 .sf-scope[data-store-theme='retail'] .sf-plp-toolbar-count {
   position: absolute;
   clip-path: inset(50%);
@@ -2203,18 +2221,18 @@
 }
 
 /* ---- Universal · títulos de sección: el título y «Ver más ›» en el acento -- */
-.sf-scope[data-store-theme='universal'] .sf-heading-eyebrow,
-.sf-scope[data-store-theme='universal'] .sf-heading-rule {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-heading-eyebrow,
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-heading-rule {
   display: none;
 }
-.sf-scope[data-store-theme='universal'] .sf-heading-rule + * {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-heading-rule + * {
   margin-left: auto;
 }
-.sf-scope[data-store-theme='universal'] main h2 {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) main h2 {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.sf-scope[data-store-theme='universal'] .sf-heading-action .MuiButton-root {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-heading-action .MuiButton-root {
   padding: 0;
   border: 0;
   background: transparent;
@@ -2222,7 +2240,7 @@
   font-size: 13.5px;
   font-weight: 700;
 }
-.sf-scope[data-store-theme='universal'] .sf-heading-action .MuiButton-root::after {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-heading-action .MuiButton-root::after {
   content: '\203A';
   margin-left: 6px;
   font-size: 18px;
@@ -2230,12 +2248,12 @@
 }
 
 /* ---- Universal · beneficios en cuatro tarjetas blancas ------------------ */
-.sf-scope[data-store-theme='universal'] .sf-value-props {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-value-props {
   gap: 16px;
   padding: 0;
   background: transparent;
 }
-.sf-scope[data-store-theme='universal'] .sf-value-props > * {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-value-props > * {
   padding: 16px 18px;
   border: 1px solid var(--sf-line);
   border-radius: var(--sf-radius);
@@ -2243,28 +2261,28 @@
 }
 
 /* ---- Universal · las piezas con fondo propio, sobre el lienzo gris ------- */
-.sf-scope[data-store-theme='universal'] [data-own-surface]:not(.sf-value-props) {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-own-surface]:not(.sf-value-props) {
   background: transparent;
   border: 0;
   padding-inline: 0;
 }
 
 /* ---- Universal · «Ofertas del día»: fila con reloj en pastilla amarilla --- */
-.sf-scope[data-store-theme='universal'] [data-offers-presentation='flash'] {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-offers-presentation='flash'] {
   padding: 0;
   border-radius: 0;
   background: transparent;
   color: var(--text);
 }
-.sf-scope[data-store-theme='universal'] [data-offers-presentation='flash'] [data-countdown] {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-offers-presentation='flash'] [data-countdown] {
   color: var(--sf-deal-fg);
 }
-.sf-scope[data-store-theme='universal'] [data-offers-presentation='flash'] :has(> [data-countdown]),
-.sf-scope[data-store-theme='universal'] [data-offers-presentation='flash'] :has(> svg + [data-countdown]) {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-offers-presentation='flash'] :has(> [data-countdown]),
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-offers-presentation='flash'] :has(> svg + [data-countdown]) {
   background: var(--sf-deal);
   color: var(--sf-deal-fg);
 }
-.sf-scope[data-store-theme='universal'] [data-offers-presentation='flash'] > :first-child > :first-child {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-offers-presentation='flash'] > :first-child > :first-child {
   display: none;
 }
 
@@ -2330,7 +2348,7 @@
 }
 
 /* ---- Universal · pie oscuro --------------------------------------------- */
-.sf-scope[data-store-theme='universal'] .sf-footer {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-footer {
   --text: #e9ecf1;
   --muted: #9aa3ae;
   --sf-line: rgba(255, 255, 255, 0.12);
@@ -2340,7 +2358,7 @@
   background: var(--sf-band);
   color: var(--text);
 }
-.sf-scope[data-store-theme='universal'] .sf-footer > :first-child {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-footer > :first-child {
   border-top: 0;
 }
 
@@ -2367,37 +2385,37 @@
 }
 
 /* ---- Universal · ficha: galeria y columna de entrega en tarjetas blancas -- */
-.sf-scope[data-store-theme='universal'] [data-pdp-gallery] {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-pdp-gallery] {
   padding: 16px;
   border: 1px solid var(--sf-line);
   border-radius: var(--sf-radius);
   background: var(--card);
 }
-.sf-scope[data-store-theme='universal'] .sf-pdp-aside [data-pdp-trust] {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-pdp-aside [data-pdp-trust] {
   margin-top: 0;
   border-radius: var(--sf-radius);
 }
-.sf-scope[data-store-theme='universal'] .sf-pdp-title {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-pdp-title {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-.sf-scope[data-store-theme='universal'] [data-pdp-eyebrow] {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-pdp-eyebrow] {
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
-.sf-scope[data-store-theme='universal'] [data-pdp-savings] {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-pdp-savings] {
   background: color-mix(in srgb, var(--sf-ok) 12%, var(--card));
   color: var(--sf-ok);
   border-radius: 6px;
 }
-.sf-scope[data-store-theme='universal'] .sf-reviews {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-reviews {
   border: 1px solid var(--sf-line);
   box-shadow: none;
 }
-.sf-scope[data-store-theme='universal'] .sf-pdp-back {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-pdp-back {
   display: none;
 }
-.sf-scope[data-store-theme='universal'] main > * > [data-product-details] {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) main > * > [data-product-details] {
   padding: 8px 20px 16px;
   border: 1px solid var(--sf-line);
   border-radius: var(--sf-radius);
@@ -2405,35 +2423,35 @@
 }
 
 /* ---- Universal · carrito: titulo grande y total destacado ---------------- */
-.sf-scope[data-store-theme='universal'] .sf-cart-head h1 {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-cart-head h1 {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 @media (min-width: 900px) {
-  .sf-scope[data-store-theme='universal'] .sf-cart-head h1 {
+  .sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-cart-head h1 {
     font-size: 30px;
   }
 }
-.sf-scope[data-store-theme='universal'] .sf-cart-summary,
-.sf-scope[data-store-theme='universal'] .sf-cart-lines {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-cart-summary,
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-cart-lines {
   border: 1px solid var(--sf-line);
   box-shadow: none;
 }
-.sf-scope[data-store-theme='universal'] .sf-cart-total p:last-child {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-cart-total p:last-child {
   font-size: 26px;
   letter-spacing: -0.02em;
 }
-.sf-scope[data-store-theme='universal'] .sf-cart-checkout {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-cart-checkout {
   min-block-size: 48px;
   font-weight: 700;
 }
 
 /* ---- Universal · ficha, segun su lamina --------------------------------- */
-.sf-scope[data-store-theme='universal'] [data-pdp-price] {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-pdp-price] {
   padding-block: 14px;
   border-block: 1px solid var(--sf-line);
 }
-.sf-scope[data-store-theme='universal'] .sf-pdp-buynow {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-pdp-buynow {
   border-color: var(--accent-deep);
   color: var(--accent-deep);
   border-radius: var(--sf-btn-radius);
@@ -2441,36 +2459,36 @@
 /* La columna derecha: UNA tarjeta con filas separadas y el vendedor al pie. */
 /* La columna de la derecha son tarjetas sueltas (entrega, quién vende, envío
    gratis): cada una lleva su borde, la columna no. */
-.sf-scope[data-store-theme='universal'] .sf-pdp-aside {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-pdp-aside {
   align-self: start;
 }
-.sf-scope[data-store-theme='universal'] .sf-pdp-aside [data-pdp-trust] {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-pdp-aside [data-pdp-trust] {
   border: 0;
   border-radius: 0;
 }
-.sf-scope[data-store-theme='universal'] .sf-pdp-aside [data-pdp-trust] li {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-pdp-aside [data-pdp-trust] li {
   padding-block: 14px;
 }
-.sf-scope[data-store-theme='universal'] .sf-pdp-aside [data-pdp-trust] li > [aria-hidden] {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) .sf-pdp-aside [data-pdp-trust] li > [aria-hidden] {
   background: transparent;
   color: var(--accent-deep);
 }
 /* Especificaciones: tabla a lo ancho con filas alternas. */
-.sf-scope[data-store-theme='universal'] [data-product-details] .sf-sheet-row {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-product-details] .sf-sheet-row {
   justify-content: flex-start;
   gap: 0;
   padding: 10px 14px;
   border-bottom: 0;
 }
-.sf-scope[data-store-theme='universal'] [data-product-details] .sf-sheet-row:nth-child(odd) {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-product-details] .sf-sheet-row:nth-child(odd) {
   background: var(--neutral-soft);
 }
-.sf-scope[data-store-theme='universal'] [data-product-details] .sf-sheet-row > :first-child {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-product-details] .sf-sheet-row > :first-child {
   flex: 0 0 min(260px, 40%);
   color: var(--text);
   font-weight: 700;
 }
-.sf-scope[data-store-theme='universal'] [data-product-details] .sf-sheet-row > :last-child {
+.sf-scope:is([data-store-theme='universal'], [data-store-theme='departments']) [data-product-details] .sf-sheet-row > :last-child {
   text-align: left;
   font-weight: 400;
 }

@@ -16,6 +16,7 @@ import { useContext, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
+import { formatMoneyOrDash as formatPrice } from '../displayMoney'
 import { formatDate, formatMoneyOrDash } from '@/shared/lib/format'
 import { Field } from '@/shared/ui/Field'
 import { TS } from '@/theme/tokens'
@@ -311,7 +312,7 @@ function ChatMyCart({ lines, currency, storeSlug }: { lines: readonly ChatMyCart
                       variant="outlined"
                       label={t(c === 'down' ? 'store.chat.myCart.down' : 'store.chat.myCart.up').replace(
                         '{before}',
-                        formatMoneyOrDash(l.precio_antes, currency, locale),
+                        formatPrice(l.precio_antes, currency, locale),
                       )}
                     />
                   )}
@@ -319,7 +320,7 @@ function ChatMyCart({ lines, currency, storeSlug }: { lines: readonly ChatMyCart
                 </Stack>
               </Box>
               <Typography sx={{ fontSize: TS.body, fontWeight: 700, flexShrink: 0 }}>
-                {formatMoneyOrDash(l.precio_hoy ?? l.precio_antes, currency, locale)}
+                {formatPrice(l.precio_hoy ?? l.precio_antes, currency, locale)}
               </Typography>
             </Stack>
           )
@@ -372,10 +373,10 @@ function ChatCompareCard({ rows }: { rows: readonly ChatCompareRow[] }) {
               </Stack>
             </Box>
             <Box sx={{ textAlign: 'right', flexShrink: 0 }}>
-              <Typography sx={{ fontSize: TS.body, fontWeight: 700 }}>{formatMoneyOrDash(r.precio, r.moneda, locale)}</Typography>
+              <Typography sx={{ fontSize: TS.body, fontWeight: 700 }}>{formatPrice(r.precio, r.moneda, locale)}</Typography>
               {r.por_unidad !== null && r.contenido && (
                 <Typography sx={{ fontSize: TS.label, color: 'var(--muted)' }}>
-                  {t(POR_UNIDAD[r.contenido.unidad])}: {formatMoneyOrDash(r.por_unidad, r.moneda, locale)}
+                  {t(POR_UNIDAD[r.contenido.unidad])}: {formatPrice(r.por_unidad, r.moneda, locale)}
                 </Typography>
               )}
             </Box>

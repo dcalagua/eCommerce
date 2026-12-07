@@ -1,0 +1,1144 @@
+/* Tienda «Personalizado»: cartel. Cabecera oscura, bloques a color que llegan al
+   borde, letras enormes y ni una esquina redonda. Se viste sobre «Departamentos».
+
+   --cx-ink    casi negro teñido con el color del comercio: siempre lleva blanco.
+   --cx-pop    el amarillo de oferta de la vitrina, aquí también de realce.
+   --cx-panel  el fondo de las fotos: claro también de noche, para fundir el blanco. */
+
+.sf-scope[data-store-custom] {
+  --sf-radius: 0px;
+  --sf-radius-sm: 0px;
+  --sf-pill: 0px;
+  --sf-btn-radius: 0px;
+  --sf-card-price: clamp(20px, 1.7vw, 27px);
+  --sf-heading: 30px;
+  --sf-heading-md: clamp(34px, 3.6vw, 58px);
+  --cx-ink: color-mix(in srgb, var(--accent) 7%, #0b0c0f);
+  --cx-panel: color-mix(in srgb, var(--accent) 8%, #fff);
+  --cx-pop: var(--sf-deal);
+  --cx-pop-fg: var(--sf-deal-fg);
+  --cx-deep: color-mix(in srgb, var(--accent) 72%, #0a0c10);
+}
+
+/* ---- Cabecera ------------------------------------------------------------- */
+.sf-scope[data-store-custom] .sf-header {
+  border-bottom: 0;
+  background: var(--cx-ink);
+  backdrop-filter: none;
+  color: #fff;
+}
+.sf-scope[data-store-custom] .sf-brand-name {
+  font-size: clamp(17px, 1.7vw, 24px);
+  letter-spacing: -0.03em;
+}
+.sf-scope[data-store-custom] .sf-header .sf-brand-initials {
+  background: var(--cx-pop);
+  color: var(--cx-pop-fg);
+}
+/* El logotipo puede ser oscuro: lleva su placa blanca. */
+.sf-scope[data-store-custom] .sf-header [data-brand-lockup] > img {
+  box-sizing: content-box;
+  padding: 6px 8px;
+  background: #fff;
+}
+.sf-scope[data-store-custom] .sf-header :is(.sf-dep-menu-btn, .sf-hdr-action, .sf-hdr-link),
+.sf-scope[data-store-custom] .sf-hdr-action :is(.sf-hdr-icon, .sf-hdr-label, .sf-hdr-kicker) {
+  color: #fff;
+}
+.sf-scope[data-store-custom] .sf-dep-menu-btn {
+  border-radius: 0;
+}
+.sf-scope[data-store-custom] .sf-header :is(.sf-dep-menu-btn, .sf-hdr-action):hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.sf-scope[data-store-custom] .sf-header :is(a, button):focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.sf-scope[data-store-custom] .sf-hdr-action .sf-hdr-icon {
+  border-radius: 0;
+}
+.sf-scope[data-store-custom] .sf-hdr-action[data-tone='cart'] .sf-hdr-icon {
+  background: var(--cx-pop);
+  color: var(--cx-pop-fg);
+}
+.sf-scope[data-store-custom] .sf-search {
+  border: 0;
+  border-radius: 0;
+  background: var(--card);
+}
+.sf-scope[data-store-custom] .sf-search .sf-search-submit {
+  background: var(--cx-pop);
+  color: var(--cx-pop-fg);
+}
+
+/* ---- Títulos: filete grueso y letra de cartel ----------------------------- */
+.sf-scope[data-store-custom] main .MuiStack-root:has(> .sf-heading-rule) {
+  align-items: baseline;
+  padding-top: 14px;
+  border-top: 8px solid var(--cx-pop);
+}
+.sf-scope[data-store-custom] main :is(h1, h2) {
+  letter-spacing: -0.035em;
+  word-spacing: 0.06em;
+}
+.sf-scope[data-store-custom] .MuiInputBase-root,
+.sf-scope[data-store-custom] .sf-brand-initials {
+  border-radius: 0;
+}
+.sf-scope[data-store-custom] main .MuiStack-root:has(> .sf-heading-rule) h2 {
+  line-height: 1;
+}
+.sf-scope[data-store-custom] .cx-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.sf-scope[data-store-custom] .cx-go::after {
+  content: '\2192';
+  font-size: 1.35em;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.sf-scope[data-store-custom] :is(a:hover > .cx-go, .cx-go:hover, a:hover .cx-go)::after {
+  transform: translateX(6px);
+}
+.sf-scope[data-store-custom] a:is(.cx-go, .cx-cat, .cx-campaign):focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 2px;
+}
+.sf-scope[data-store-custom] .cx-campaign:focus-visible,
+.sf-scope[data-store-custom] .cx-shelf-panel .cx-go:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -6px;
+}
+
+/* ---- Campañas: mural ------------------------------------------------------ */
+.cx-campaigns {
+  display: grid;
+  gap: 6px;
+}
+.cx-campaign {
+  position: relative;
+  display: flex;
+  min-height: 250px;
+  overflow: hidden;
+  background: var(--cx-deep);
+  color: #fff;
+  text-decoration: none;
+}
+.cx-campaign:nth-child(3n + 2) {
+  background: var(--cx-ink);
+}
+.cx-campaign > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 50%;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cx-campaign:hover > img {
+  transform: scale(1.05);
+}
+.cx-campaign > img + .cx-campaign-copy {
+  background: linear-gradient(90deg, rgba(8, 10, 14, 0.88) 0%, rgba(8, 10, 14, 0.74) 56%, rgba(8, 10, 14, 0) 88%);
+}
+.cx-campaign-copy {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: clamp(18px, 1.8vw, 34px);
+}
+.cx-campaign-badge {
+  font-size: clamp(34px, 3.2vw, 56px);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  color: var(--sf-deal);
+}
+/* «Por volumen» no es una cifra: va en etiqueta. */
+.cx-campaign-badge[data-word] {
+  padding: 7px 10px;
+  background: var(--sf-deal);
+  color: var(--sf-deal-fg);
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.sf-scope .cx-campaign .cx-campaign-title {
+  max-width: 13ch;
+  margin-top: 8px;
+  font-size: clamp(22px, 1.75vw, 32px);
+  font-weight: 800;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.cx-campaign-text {
+  display: none;
+}
+/* Sobre una foto, el texto se queda donde está el velo. */
+.cx-campaign > img + .cx-campaign-copy > :is(.cx-campaign-text, .cx-campaign-foot) {
+  max-width: 58%;
+}
+.sf-scope[data-store-custom] .cx-campaign-foot .cx-go {
+  padding: 0 16px;
+  background: var(--cx-pop);
+  color: var(--cx-pop-fg);
+}
+.cx-campaign-foot {
+  display: flex;
+  row-gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 18px;
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 13px;
+}
+.cx-campaign:first-child {
+  min-height: 420px;
+}
+.cx-campaign:first-child .cx-campaign-badge:not([data-word]) {
+  font-size: clamp(72px, 10.5vw, 190px);
+  line-height: 0.82;
+}
+.sf-scope .cx-campaign:first-child .cx-campaign-title {
+  max-width: 12ch;
+  margin-top: 18px;
+  font-size: clamp(32px, 3.6vw, 62px);
+}
+.cx-campaign:first-child .cx-campaign-text {
+  display: block;
+  max-width: 34ch;
+  margin-top: 12px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+@media (min-width: 600px) {
+  .cx-campaigns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .cx-campaign:first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 900px) {
+  .sf-scope .cx-campaign:first-child .cx-campaign-badge[data-word] + .cx-campaign-title {
+    font-size: clamp(48px, 5.6vw, 100px);
+    line-height: 0.95;
+  }
+  .cx-campaigns {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: minmax(clamp(230px, 19vw, 330px), auto);
+  }
+  .cx-campaign,
+  .cx-campaign:first-child {
+    grid-column: span 3;
+    min-height: 0;
+  }
+  .cx-campaigns:not([data-count='1']) .cx-campaign:first-child {
+    grid-column: span 6;
+    grid-row: span 2;
+  }
+  .cx-campaigns[data-count='1'] .cx-campaign {
+    grid-column: 1 / -1;
+    min-height: clamp(400px, 34vw, 600px);
+  }
+  .cx-campaigns[data-count='2'] .cx-campaign + .cx-campaign {
+    grid-column: span 6;
+    grid-row: span 2;
+  }
+  .cx-campaigns[data-count='3'] .cx-campaign + .cx-campaign,
+  .cx-campaigns[data-count='4'] .cx-campaign:nth-child(2) {
+    grid-column: span 6;
+  }
+  .cx-campaigns[data-count='6'] .cx-campaign:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- Banner: color a un lado, foto en diagonal al otro -------------------- */
+.cx-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.cx-banner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cx-banner[data-split] {
+  flex-direction: column-reverse;
+  align-items: stretch;
+}
+.cx-banner[data-split] .cx-banner-img {
+  position: static;
+  height: 240px;
+}
+@media (min-width: 900px) {
+  .cx-banner[data-split] {
+    flex-direction: row;
+    align-items: center;
+  }
+  .cx-banner[data-split] .cx-banner-img {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 54%;
+    height: 100%;
+    clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .cx-banner[data-split='right'] .cx-banner-img {
+    inset: 0 auto 0 0;
+    clip-path: polygon(0 0, 84% 0, 100% 100%, 0 100%);
+  }
+  .cx-banner[data-split] .cx-banner-copy > * {
+    max-width: 46%;
+  }
+}
+
+/* ---- Categorías ----------------------------------------------------------- */
+.cx-cats {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cx-cat {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+.cx-cat-media {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--cx-panel);
+  color: var(--cx-deep);
+  transition: background-color 0.25s ease;
+}
+.cx-cat-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: multiply;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.cx-cat-media[data-fit='contain'] img {
+  object-fit: contain;
+}
+.cx-cat-media svg {
+  font-size: 54px;
+}
+.cx-cat:hover .cx-cat-media img {
+  transform: scale(1.08) translateX(3%);
+}
+.cx-cat-name {
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+/* Círculos: discos grandes; la foto se sale del disco. */
+.cx-cats[data-layout='circles'] {
+  grid-template-columns: repeat(auto-fit, minmax(min(128px, 40%), 1fr));
+  gap: 30px 14px;
+  padding-top: 8px;
+}
+.cx-cats[data-layout='circles'] .cx-cat {
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.cx-cats[data-layout='circles'] .cx-cat-media {
+  position: relative;
+  width: min(100%, 158px);
+  box-shadow: 0 0 0 5px var(--cx-pop);
+  aspect-ratio: 1;
+  overflow: visible;
+  border-radius: 50%;
+}
+.cx-cats[data-layout='circles'] .cx-cat-media img {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: contain;
+}
+.cx-cats[data-layout='circles'] .cx-cat:hover .cx-cat-media {
+  background: color-mix(in srgb, var(--accent) 26%, #fff);
+}
+.cx-cats[data-layout='circles'] .cx-cat-name {
+  font-size: 15.5px;
+}
+
+/* Puertas y mosaico: carteles con el nombre arriba y la foto al pie. */
+.cx-cats:is([data-layout='tiles'], [data-layout='mosaic']) .cx-cat {
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  aspect-ratio: 4 / 5;
+  background: var(--cx-panel);
+  color: #14171c;
+}
+.cx-cats:is([data-layout='tiles'], [data-layout='mosaic']) .cx-cat-media {
+  flex: 1;
+  min-height: 0;
+}
+.cx-cats:is([data-layout='tiles'], [data-layout='mosaic']) .cx-cat-name {
+  padding: 16px 16px 6px;
+  font-size: clamp(18px, 1.7vw, 28px);
+}
+.cx-cats:is([data-layout='tiles'], [data-layout='mosaic']) .cx-cat:hover {
+  box-shadow: inset 0 -6px 0 var(--cx-deep);
+}
+@media (min-width: 900px) {
+  .cx-cats[data-layout='tiles'] {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+  .cx-cats[data-layout='mosaic'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: dense;
+  }
+  .cx-cats[data-layout='mosaic'] .cx-cat {
+    aspect-ratio: 1;
+  }
+  .cx-cats[data-layout='mosaic'] .cx-cat:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .cx-cats[data-layout='mosaic'] .cx-cat:first-child .cx-cat-name {
+    padding: 28px 28px 0;
+    font-size: clamp(32px, 3.6vw, 60px);
+  }
+}
+
+/* Iconos: índice a dos columnas, con filetes. */
+.cx-cats[data-layout='icons'] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 0 24px;
+}
+.cx-cats[data-layout='icons'] .cx-cat {
+  align-items: center;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 2px solid var(--text);
+}
+.cx-cats[data-layout='icons'] .cx-cat-media {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+}
+.cx-cats[data-layout='icons'] .cx-cat-media svg {
+  font-size: 30px;
+}
+.cx-cats[data-layout='icons'] .cx-cat-name {
+  font-size: 20px;
+}
+.cx-cats[data-layout='icons'] .cx-cat:hover .cx-cat-media {
+  background: var(--cx-deep);
+  color: #fff;
+}
+
+/* Píldoras: solo letra, en fila. */
+.cx-cats[data-layout='pills'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cx-cats[data-layout='pills'] .cx-cat-media {
+  display: none;
+}
+.cx-cats[data-layout='pills'] .cx-cat {
+  padding: 12px 18px;
+  border: 2px solid var(--text);
+  font-size: 17px;
+}
+.cx-cats[data-layout='pills'] .cx-cat:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* ---- Estante: un panel a color y los productos al lado -------------------- */
+.cx-shelf {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.cx-shelf-body {
+  min-width: 0;
+}
+.cx-shelf-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: 24px;
+  background: var(--cx-ink);
+  color: #fff;
+}
+.cx-shelf[data-source='category'] .cx-shelf-panel {
+  background: var(--cx-panel);
+  color: #14171c;
+}
+.cx-shelf[data-source='offers'] .cx-shelf-panel {
+  background: var(--sf-deal);
+  color: var(--sf-deal-fg);
+}
+.sf-scope .cx-shelf .cx-shelf-title {
+  max-width: 9ch;
+  font-size: clamp(32px, 2.9vw, 48px);
+  font-weight: 800;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.cx-shelf-pct {
+  margin: auto 0;
+  padding-block: 12px;
+  font-size: clamp(76px, 6.4vw, 108px);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.075em;
+}
+.cx-shelf-img {
+  width: 100%;
+  min-height: 0;
+  max-height: 170px;
+  margin: auto 0;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+}
+.cx-shelf-panel .cx-go {
+  margin-top: auto;
+}
+@media (min-width: 900px) {
+  .cx-shelf {
+    grid-template-columns: clamp(220px, 20vw, 320px) minmax(0, 1fr);
+  }
+  .cx-shelf-img {
+    max-height: none;
+    width: 118%;
+  }
+}
+
+/* La primera oferta de una rejilla ocupa cuatro casillas. */
+.sf-scope [data-block-lead] > div > .eb-card:first-child {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.sf-scope [data-block-lead] > div > .eb-card:first-child .eb-card-media {
+  flex: 1;
+  min-height: 0;
+}
+.sf-scope [data-block-lead] > div > .eb-card:first-child > .MuiStack-root {
+  flex: none;
+}
+@media (min-width: 900px) {
+  .sf-scope [data-block-lead] > div > .eb-card:first-child .eb-card-media > [data-media] {
+    position: absolute;
+    inset: 24px;
+    width: auto;
+    height: auto;
+    aspect-ratio: auto;
+  }
+}
+.sf-scope [data-block-lead] > div > .eb-card:first-child h3 {
+  font-size: clamp(18px, 2vw, 30px);
+}
+.sf-scope [data-block-lead] > div > .eb-card:first-child {
+  --sf-card-price: clamp(30px, 3.4vw, 54px);
+}
+
+/* ---- Carrusel automático -------------------------------------------------- */
+.cx-rail-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.cx-rail-track::-webkit-scrollbar {
+  display: none;
+}
+.cx-rail-track > :not(.sf-dep-brand) {
+  flex: 1;
+  min-width: 0;
+  padding: 2px;
+}
+.cx-rail-track :is(.eb-card, .sf-dep-brand) {
+  scroll-snap-align: start;
+}
+.cx-rail-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+.cx-rail-nav[hidden] {
+  display: none;
+}
+.cx-rail-nav button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--text);
+  color: var(--bg);
+  cursor: pointer;
+}
+.cx-rail-nav button:hover {
+  background: var(--sf-deal);
+  color: var(--sf-deal-fg);
+}
+.cx-rail-nav button:focus-visible {
+  outline: 3px solid var(--accent-deep);
+  outline-offset: 2px;
+}
+.cx-rail-bar {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  margin-right: 16px;
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+.cx-rail-bar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--sf-deal);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+/* ---- Marcas: un muro sin huecos ------------------------------------------- */
+.sf-scope[data-store-custom] .sf-dep-brand {
+  width: 184px;
+  height: 108px;
+  border: 2px solid #14171c;
+}
+.sf-scope[data-store-custom] .sf-dep-brand + .sf-dep-brand {
+  margin-left: -14px;
+}
+.sf-scope[data-store-custom] .cx-rail .sf-dep-brand + .sf-dep-brand {
+  margin-left: -2px;
+}
+.sf-scope[data-store-custom] .sf-dep-brand:is(:hover, [aria-pressed='true']) {
+  background: var(--cx-pop);
+  color: var(--cx-pop-fg);
+}
+.sf-scope[data-store-custom] .sf-dep-brand:is(:hover, [aria-pressed='true']) .sf-dep-brand-name {
+  color: inherit;
+}
+.sf-scope[data-store-custom] .sf-dep-brand-name {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.sf-scope[data-store-custom] .cx-brands[data-layout='grid'] :has(> .sf-dep-brand) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0;
+  overflow: visible;
+  padding: 0 2px 2px 0;
+}
+.sf-scope[data-store-custom] .cx-brands[data-layout='grid'] .sf-dep-brand {
+  width: auto;
+  margin: 0 -2px -2px 0;
+}
+
+/* ---- Texto, fotos y video ------------------------------------------------- */
+.sf-scope[data-store-custom] .cx-text > .MuiButton-root {
+  background: var(--cx-pop);
+  color: var(--cx-pop-fg);
+}
+@media (min-width: 900px) {
+  .cx-text[data-align='left']:has(> h2 + *) {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: 6vw;
+  }
+  .cx-text[data-align='left'] > h2 {
+    grid-row: span 2;
+  }
+  .cx-text[data-align='left'] > .MuiButton-root {
+    justify-self: start;
+  }
+  .cx-images[data-lead] > :first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .cx-images[data-lead] > :first-child .cx-image {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+}
+.cx-image img {
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+a:hover > .cx-image img {
+  transform: scale(1.04);
+}
+.cx-video {
+  padding: clamp(8px, 1.2vw, 20px);
+  background: var(--cx-ink);
+}
+
+/* ---- Beneficios: franja oscura -------------------------------------------- */
+.sf-scope[data-store-custom] .sf-value-props {
+  gap: 0;
+  background: var(--cx-ink);
+}
+.sf-scope[data-store-custom] .sf-value-props > * {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: clamp(18px, 2vw, 34px);
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: #fff;
+}
+.sf-scope[data-store-custom] .sf-value-props .sf-value-icon {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--cx-pop);
+}
+.sf-scope[data-store-custom] .sf-value-props .sf-value-icon svg {
+  font-size: 42px;
+}
+.sf-scope[data-store-custom] .sf-value-props p {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+}
+.sf-scope[data-store-custom] .sf-value-props p:first-child {
+  color: #fff;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+/* ---- Buscar por medida: panel del color del comercio ---------------------- */
+.sf-scope[data-store-custom] [data-size-finder] {
+  display: grid;
+  gap: 4px 48px;
+  padding: clamp(20px, 2.4vw, 40px);
+  border: 0;
+  background: var(--cx-pop);
+  color: var(--cx-pop-fg);
+}
+.sf-scope[data-store-custom] [data-size-finder] > h2 {
+  margin: 0 0 14px;
+  font-size: clamp(28px, 2.8vw, 46px);
+  line-height: 1;
+}
+.sf-scope[data-store-custom] [data-size-finder] .MuiTab-root {
+  color: inherit;
+  opacity: 1;
+}
+.sf-scope[data-store-custom] [data-size-finder] .MuiTab-root.Mui-selected {
+  color: inherit;
+}
+.sf-scope[data-store-custom] [data-size-finder] .MuiTabs-indicator {
+  background: currentColor;
+}
+.sf-scope[data-store-custom] [data-size-finder] .MuiInputLabel-root {
+  position: static;
+  transform: none;
+  margin-bottom: 6px;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 700;
+}
+.sf-scope[data-store-custom] [data-size-finder] .MuiInputBase-root {
+  min-height: 50px;
+}
+.sf-scope[data-store-custom] [data-size-finder] .MuiInputBase-root.Mui-disabled {
+  background: color-mix(in srgb, var(--card) 70%, var(--cx-pop));
+}
+.sf-scope[data-store-custom] [data-size-finder] fieldset {
+  top: 0;
+  border-color: transparent;
+}
+.sf-scope[data-store-custom] [data-size-finder] legend {
+  display: none;
+}
+.sf-scope[data-store-custom] [data-size-finder] form {
+  align-items: end;
+}
+.sf-scope[data-store-custom] [data-size-finder] .MuiButton-root {
+  min-height: 50px;
+  color: inherit;
+}
+.sf-scope[data-store-custom] [data-size-finder] .MuiButton-contained {
+  padding-inline: 26px;
+  background: var(--cx-ink);
+  color: #fff;
+  font-weight: 800;
+}
+.sf-scope[data-store-custom] [data-size-finder] .MuiButton-contained.Mui-disabled {
+  background: color-mix(in srgb, var(--cx-ink) 14%, var(--cx-pop));
+  color: var(--cx-pop-fg);
+}
+@media (min-width: 1200px) {
+  .sf-scope[data-store-custom] [data-size-finder]:not(:has(.MuiTabs-root)) {
+    grid-template-columns: minmax(180px, 1fr) 3fr;
+    align-items: end;
+  }
+  .sf-scope[data-store-custom] [data-size-finder]:not(:has(.MuiTabs-root)) > h2 {
+    max-width: 8ch;
+    margin: 0;
+  }
+}
+
+/* ---- Tarjeta de producto: foto sobre color, precio grande y botón al pie --- */
+.sf-scope[data-store-custom] .eb-card {
+  --sf-grid-gap-md: 12px;
+  gap: 0;
+  padding: 0;
+  border: 0;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--border);
+}
+.sf-scope[data-store-custom] .eb-card:hover {
+  transform: none;
+  box-shadow: 0 0 0 2px var(--text);
+}
+.sf-scope[data-store-custom] .eb-card > .eb-card-media {
+  padding: 18px;
+  background: var(--cx-panel);
+}
+.sf-scope[data-store-custom] .eb-card-media [data-media='photo'] {
+  background: transparent;
+}
+.sf-scope[data-store-custom] .eb-card-media img {
+  mix-blend-mode: multiply;
+}
+.sf-scope[data-store-custom] .eb-card > :not(.eb-card-media) {
+  padding: 12px 14px 0;
+}
+/* El descuento, pegado a la esquina; el corazón, en la otra. */
+.sf-scope[data-store-custom] .eb-card-media > .MuiStack-root {
+  top: 0;
+  left: 0;
+  right: 48px;
+}
+.sf-scope[data-store-custom] .eb-card-badge {
+  padding: 8px 12px;
+  border-radius: 0;
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.sf-scope[data-store-custom] .eb-card-media > .MuiIconButton-root[aria-pressed] {
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  color: #14171c;
+}
+.sf-scope[data-store-custom] .eb-card-media > .MuiIconButton-root[aria-pressed='true'] {
+  color: var(--sf-heart);
+}
+.sf-scope[data-store-custom] .eb-card-eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.sf-scope[data-store-custom] .eb-card:not([data-card-reduced]) > :last-child {
+  padding: 14px 0 0;
+}
+.sf-scope[data-store-custom] .eb-card:not([data-card-reduced]) > :last-child .MuiButton-root {
+  justify-content: flex-end;
+  flex-direction: row-reverse;
+  min-height: 50px;
+  margin: 0;
+  padding: 0 14px;
+  border-radius: 0;
+  font-size: 14.5px;
+}
+.sf-scope[data-store-custom] .eb-card:not([data-card-reduced]) > :last-child .MuiButton-contained:not(.Mui-disabled) {
+  background: var(--cx-ink);
+  color: #fff;
+}
+.sf-scope[data-store-custom] .eb-card:not([data-card-reduced]) > :last-child .MuiButton-contained:not(.Mui-disabled):hover {
+  background: var(--cx-pop);
+  color: var(--cx-pop-fg);
+}
+.sf-scope[data-store-custom] .eb-card p.tnum {
+  color: var(--text);
+}
+.sf-scope[data-store-custom] .eb-card:not([data-card-reduced]) > :last-child .MuiButton-startIcon {
+  margin: 0 0 0 auto;
+}
+.sf-scope[data-store-custom] .eb-card[data-card-reduced] > :last-child {
+  padding-bottom: 14px;
+}
+.sf-scope[data-store-custom] main {
+  --sf-grid-gap-md: 12px;
+}
+
+/* ---- Catálogo: cabecera de cartel ----------------------------------------- */
+.sf-scope[data-store-custom] .sf-plp-head {
+  position: relative;
+  justify-content: flex-end;
+  min-height: clamp(130px, 11vw, 190px);
+  margin-inline: calc(50% - 50vw);
+  margin-top: calc(-1 * var(--sf-main-pad));
+  padding: 24px calc(50vw - 50%) clamp(20px, 2.4vw, 38px);
+  overflow: hidden;
+  background: var(--cx-ink);
+  color: #fff;
+}
+@media (min-width: 900px) {
+  .sf-scope[data-store-custom] .sf-plp-head {
+    margin-top: calc(-1 * var(--sf-main-pad-md));
+  }
+}
+.sf-scope[data-store-custom] .sf-plp-head > :not(img) {
+  position: relative;
+}
+.sf-scope[data-store-custom] .sf-plp-crumbs :is(a, button, span, li),
+.sf-scope[data-store-custom] .sf-plp-head [aria-hidden].tnum {
+  color: inherit;
+}
+.sf-scope[data-store-custom] .sf-plp-head:not([data-offers]) [aria-hidden].tnum,
+.sf-scope[data-store-custom] .sf-page-head h1 {
+  color: var(--cx-pop);
+}
+.sf-scope[data-store-custom] .sf-plp-crumbs {
+  margin-bottom: 12px;
+  color: inherit;
+}
+.sf-scope[data-store-custom] .sf-plp-head h1 {
+  font-size: clamp(40px, 5.4vw, 92px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.055em;
+}
+.sf-scope[data-store-custom] .sf-plp-head-img {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 46%;
+  height: 100%;
+  padding: 10px 4% 10px 12%;
+  object-fit: contain;
+  background: #fff;
+  clip-path: polygon(22% 0, 100% 0, 100% 100%, 0 100%);
+}
+@media (max-width: 899.95px) {
+  .sf-scope[data-store-custom] .sf-plp-head-img {
+    display: none;
+  }
+}
+
+/* Ofertas: todo el cartel en el color de la rebaja. */
+.sf-scope[data-store-custom] .sf-plp-head[data-offers] {
+  background: var(--sf-deal);
+  color: var(--sf-deal-fg);
+}
+.sf-scope[data-store-custom] .sf-plp-head[data-offers] h1 {
+  font-size: clamp(64px, 9.5vw, 170px);
+  line-height: 0.82;
+  letter-spacing: -0.07em;
+}
+.sf-scope[data-store-custom] [data-catalog-band='offers'] {
+  overflow: visible;
+  padding: 0;
+  background: none;
+  color: inherit;
+}
+.sf-scope[data-store-custom] [data-catalog-band='offers']::after,
+.sf-scope[data-store-custom] [data-catalog-band='offers'] > * > [aria-hidden]:first-child {
+  display: none;
+}
+.sf-scope[data-store-custom] [data-catalog-band='offers'] > * {
+  align-items: flex-end;
+}
+.sf-scope[data-store-custom] [data-catalog-band='offers'] h1 + p {
+  margin-top: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  opacity: 1;
+}
+
+/* En el catálogo el buscador por medida se encoge: lo primero son los productos. */
+.sf-scope[data-store-custom] main:has(.sf-plp-head) [data-size-finder] {
+  padding: 18px 20px;
+}
+.sf-scope[data-store-custom] main:has(.sf-plp-head) [data-size-finder] > h2 {
+  align-self: center;
+  max-width: none;
+  font-size: 24px;
+}
+
+/* Familias, filtros y barra. */
+.sf-scope[data-store-custom] .sf-dep-chip {
+  width: 116px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.sf-scope[data-store-custom] .sf-dep-chip-disc {
+  width: 92px;
+  height: 92px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cx-panel);
+}
+.sf-scope[data-store-custom] .sf-dep-chip-disc img {
+  mix-blend-mode: multiply;
+}
+@media (min-width: 900px) {
+  .sf-scope[data-store-custom] .sf-plp-toolbar,
+  .sf-scope[data-store-custom] .sf-plp-filters {
+    padding-top: 14px;
+    border-top: 8px solid var(--cx-pop);
+  }
+}
+.sf-scope[data-store-custom] .sf-plp-toolbar [data-active-filter] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* ---- Páginas de la tienda (Promociones, Empresas…) ------------------------ */
+.sf-scope[data-store-custom] .sf-page-head {
+  margin: calc(-1 * var(--sf-main-pad)) calc(50% - 50vw) 0;
+  padding: clamp(32px, 5vw, 84px) calc(50vw - 50%) clamp(20px, 2.4vw, 38px);
+  background: var(--cx-ink);
+  color: #fff;
+}
+.sf-scope[data-store-custom] .sf-page-head p {
+  color: inherit;
+}
+@media (min-width: 900px) {
+  .sf-scope[data-store-custom] .sf-page-head {
+    margin-top: calc(-1 * var(--sf-main-pad-md));
+  }
+}
+.sf-scope[data-store-custom] .sf-page .MuiCard-root {
+  border-radius: 0;
+}
+.sf-scope[data-store-custom] .sf-page-head h1 {
+  font-size: clamp(44px, 8vw, 136px);
+  line-height: 0.9;
+  letter-spacing: -0.06em;
+}
+.sf-scope[data-store-custom] .sf-page section:has(> img) {
+  min-height: clamp(320px, 34vw, 560px);
+  box-shadow: none;
+}
+.sf-scope[data-store-custom] .sf-page section:has(> img) > .MuiStack-root > h2 {
+  font-size: clamp(34px, 4.6vw, 76px);
+  line-height: 0.98;
+}
+/* El mural de campañas: el descuento, pegado a la esquina. */
+.sf-scope[data-store-custom] .sf-cms-campaign {
+  border: 0;
+  background: #fff;
+  box-shadow: none;
+  color: #14171c;
+}
+.sf-scope[data-store-custom] .sf-cms-campaign > [aria-hidden]:first-child {
+  display: none;
+}
+.sf-scope[data-store-custom] .sf-cms-campaign :is(p, span, a, button) {
+  color: #14171c;
+}
+.sf-scope[data-store-custom] .sf-cms-campaign:hover {
+  transform: none;
+  box-shadow: inset 0 -8px 0 var(--cx-deep);
+}
+.sf-scope[data-store-custom] .sf-cms-campaign img {
+  height: 200px;
+  max-height: none;
+}
+.sf-scope[data-store-custom] .sf-cms-campaign h2 {
+  font-size: clamp(24px, 2.1vw, 36px);
+  line-height: 1;
+}
+.sf-scope[data-store-custom] .sf-cms-campaign > :has(> .sf-cms-medal) {
+  top: 0;
+  left: 0;
+}
+.sf-scope[data-store-custom] .sf-cms-campaign .sf-cms-medal {
+  border: 0;
+  background: var(--sf-deal);
+}
+.sf-scope[data-store-custom] .sf-cms-campaign .sf-cms-medal p {
+  color: var(--sf-deal-fg);
+  font-size: 26px;
+  letter-spacing: -0.05em;
+}
+
+/* ---- De noche: precio y botón con el contraste que la tinta ya no da ------- */
+.sf-scope[data-store-custom] [data-announcement-bar] {
+  background: var(--cx-pop);
+  color: var(--cx-pop-fg);
+}
+:root[data-theme='dark'] .sf-scope[data-store-custom] .eb-card:not([data-card-reduced]) > :last-child .MuiButton-contained:not(.Mui-disabled) {
+  background: var(--text);
+  color: var(--bg);
+}
+:root[data-theme='dark'] .sf-scope[data-store-custom] .cx-cat-media {
+  overflow: hidden;
+}
+
+/* ---- Teléfono ------------------------------------------------------------- */
+@media (max-width: 599.95px) {
+  .cx-campaign {
+    min-height: 190px;
+  }
+  .cx-campaign:first-child {
+    min-height: 360px;
+  }
+  .sf-scope .cx-campaign:first-child .cx-campaign-badge[data-word] + .cx-campaign-title {
+    font-size: 50px;
+    line-height: 0.95;
+  }
+  .cx-cats[data-layout='circles'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 8px;
+  }
+  .cx-cats[data-layout='circles'] .cx-cat-name {
+    font-size: 13.5px;
+  }
+  .sf-scope[data-store-custom] [data-size-finder] form:not(:has(> :nth-child(5))) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .sf-scope[data-store-custom] [data-size-finder] form:not(:has(> :nth-child(5))) > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-campaign > img,
+  .cx-cat-media img,
+  .cx-image img,
+  .sf-scope[data-store-custom] .cx-go::after {
+    transition: none;
+  }
+  .sf-scope :is(.cx-campaign:hover > img, .cx-cat:hover .cx-cat-media img, a:hover > .cx-image img),
+  .sf-scope[data-store-custom] :is(.cx-go:hover, a:hover .cx-go)::after {
+    transform: none;
+  }
+}

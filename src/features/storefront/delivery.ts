@@ -70,6 +70,8 @@ export const deliveryOptionSchema = z.object({
   promised_from: z.string().nullable(),
   promised_to: z.string().nullable(),
   requires_window: z.boolean().default(false),
+  /** Envío por la agencia que elige el comprador: hay que preguntarle cuál. */
+  asks_agency: z.boolean().default(false),
   pickup_points: z.array(pickupPointSchema).default([]),
 })
 export type DeliveryOption = z.infer<typeof deliveryOptionSchema>
@@ -119,6 +121,30 @@ export async function fetchDeliveryOptions(input: {
   // lo que decide qué se pinta, y aquí solo se corta la cadena.
   if (error) throw new Error('DELIVERY_QUOTE_FAILED')
   return deliveryQuoteSchema.parse(data ?? {})
+}
+
+const districtSchema = z.object({
+  district: z.string(),
+  region: z.string().nullable(),
+  country: z.string().nullable(),
+})
+export type StoreDistrict = z.infer<typeof districtSchema>
+
+/** Los distritos que la tienda atiende, para sugerirlos. Si falla, se escribe a mano. */
+export function useStoreDistricts(storeSlug: string) {
+  return useQuery({
+    queryKey: ['storefront', 'delivery-districts', storeSlug] as const,
+    staleTime: 10 * 60 * 1000,
+    retry: false,
+    enabled: storeSlug !== '',
+    queryFn: async (): Promise<StoreDistrict[]> => {
+      const { data, error } = await storefrontClient().rpc('delivery_districts_for_slug', {
+        p_store_slug: storeSlug,
+      })
+      if (error) return []
+      return z.array(districtSchema).catch([]).parse(data ?? [])
+    },
+  })
 }
 
 export const deliveryOptionsKey = (

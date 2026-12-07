@@ -1,3 +1,4 @@
+import { sanitizeHomeBlocks } from './blocks'
 import { sanitizeSectionPresentation } from './presentation'
 import {
   CATEGORY_VARIANTS,
@@ -269,7 +270,7 @@ function seccionesReconocidas(valor: unknown, porDefecto: HomeLayout): HomeSecti
  */
 export function sanitizeHomeLayout(valor: unknown, porDefecto: HomeLayout): HomeLayout {
   const sections = seccionesReconocidas(valor, porDefecto)
-  return { version: versionDe(sections), sections }
+  return componer(valor, sections)
 }
 
 /**
@@ -284,6 +285,15 @@ export function versionDe(sections: readonly HomeSectionConfig[]): 1 | 2 {
   return sections.some((s) => s.presentation !== undefined) ? 2 : 1
 }
 
+/** Las secciones, con los bloques de la portada personalizada si los hay (V3). */
+export function componer(valor: unknown, sections: readonly HomeSectionConfig[]): HomeLayout {
+  const crudo = esObjetoPlano(valor) ? valor : {}
+  const blocks = sanitizeHomeBlocks(crudo.blocks)
+  const custom = crudo.custom === true
+  if (!custom && blocks.length === 0) return { version: versionDe(sections), sections }
+  return { version: 3, sections, custom, blocks }
+}
+
 export function normalizeHomeLayout(
   valor: unknown,
   porDefecto: HomeLayout,
@@ -295,5 +305,5 @@ export function normalizeHomeLayout(
     if (!vistas.has(seccion.id)) salida.push(seccion)
   }
 
-  return { version: versionDe(salida), sections: salida }
+  return componer(valor, salida)
 }

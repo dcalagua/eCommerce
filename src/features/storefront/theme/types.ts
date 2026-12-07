@@ -1,3 +1,5 @@
+import type { HomeBlock } from './blocks'
+
 /**
  * Los contratos del Theme Engine de la vitrina. Tipos y nada más.
  *
@@ -32,14 +34,14 @@
 // ---------------------------------------------------------------------------
 
 /**
- * Los cuatro presets, y no hay más.
+ * Los cinco presets, y no hay más.
  *
  * NO son rubros. No existe `pharmacy` ni `fashion`: una farmacia se ve como una
  * farmacia porque elige `retail` y tiene su catálogo, no porque el código
  * pregunte a qué se dedica. En cuanto una condición mire el rubro, el mismo
  * código deja de servir para el rubro siguiente.
  */
-export const THEME_PRESET_IDS = ['universal', 'retail', 'premium', 'catalog'] as const
+export const THEME_PRESET_IDS = ['universal', 'retail', 'premium', 'catalog', 'departments'] as const
 export type ThemePreset = (typeof THEME_PRESET_IDS)[number]
 
 // ---------------------------------------------------------------------------
@@ -276,6 +278,10 @@ export interface HomeLayout {
    * Existe justamente para esto: poder crecer sin adivinar qué significa una
    * fila antigua.
    */
-  readonly version: 1 | 2
+  readonly version: 1 | 2 | 3
   readonly sections: readonly HomeSectionConfig[]
+  /** Portada personalizada encendida: se pintan `blocks` en vez de `sections`. */
+  readonly custom?: boolean
+  /** Se conservan aunque esté apagada: volver a ella no obliga a rearmarla. */
+  readonly blocks?: readonly HomeBlock[]
 }

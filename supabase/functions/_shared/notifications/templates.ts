@@ -342,6 +342,43 @@ const COPY: Record<string, Record<Locale, CopyBuilder>> = {
       note: 'You receive this because the daily summary is on in this store’s Settings.',
     }),
   },
+  /**
+   * 2026-12-07 · Boletín. La confirmación es lo que convierte «alguien escribió
+   * este correo» en «esta persona quiere recibirnos».
+   */
+  'marketing.confirm': {
+    es: (p, _l, e) => ({
+      subject: text(p, 'store_name') ? `Confirma tu suscripción a ${text(p, 'store_name')}` : 'Confirma tu suscripción',
+      title: 'Confirma tu suscripción',
+      body: `Pediste recibir las novedades y ofertas${text(p, 'store_name') ? ` de <strong>${e('store_name')}</strong>` : ''} en este correo. Para empezar a recibirlas, confirma que es tuyo.`,
+      action: 'Confirmar suscripción',
+      note: 'Si no lo pediste, ignora este correo y no recibirás nada más.',
+    }),
+    en: (p, _l, e) => ({
+      subject: text(p, 'store_name') ? `Confirm your ${text(p, 'store_name')} subscription` : 'Confirm your subscription',
+      title: 'Confirm your subscription',
+      body: `You asked to receive news and offers${text(p, 'store_name') ? ` from <strong>${e('store_name')}</strong>` : ''} at this address. Confirm it is yours to start receiving them.`,
+      action: 'Confirm subscription',
+      note: 'If you did not ask for this, ignore this email and you will not hear from us again.',
+    }),
+  },
+  /** Todo el texto lo escribe la tienda, y todo sale escapado: no admite HTML. */
+  'marketing.campaign': {
+    es: (p, _l, e) => ({
+      subject: text(p, 'subject'),
+      title: text(p, 'title'),
+      body: e('message').replace(/\r?\n/g, '<br />'),
+      action: text(p, 'action_label'),
+      note: 'Recibes este correo porque te suscribiste a las novedades de esta tienda.',
+    }),
+    en: (p, _l, e) => ({
+      subject: text(p, 'subject'),
+      title: text(p, 'title'),
+      body: e('message').replace(/\r?\n/g, '<br />'),
+      action: text(p, 'action_label'),
+      note: 'You receive this email because you subscribed to news from this store.',
+    }),
+  },
   'mail.test': {
     es: () => ({
       subject: 'Prueba de correo de eCommerce',
@@ -453,7 +490,7 @@ const STORE_SLUG = /^[a-z0-9][a-z0-9-]*$/
 const UNSUBSCRIBE_TOKEN = /^[0-9a-f]{64}$/
 
 /** Plantillas que NO son transaccionales: sin enlace de baja válido no salen. */
-const NEEDS_UNSUBSCRIBE = new Set(['cart.recovery'])
+const NEEDS_UNSUBSCRIBE = new Set(['cart.recovery', 'marketing.campaign'])
 
 /**
  * Enlace de baja de un clic.
@@ -469,7 +506,9 @@ export function unsubscribeUrl(kind: string, params: Params, baseUrl: string): s
   const slug = text(params, 'store_slug')
   const token = text(params, 'unsubscribe_token')
   if (!isSafeAbsoluteUrl(base) || !STORE_SLUG.test(slug) || !UNSUBSCRIBE_TOKEN.test(token)) return null
-  return `${base}/s/${slug}/unsubscribe?token=${token}`
+  return kind === 'marketing.campaign'
+    ? `${base}/s/${slug}/newsletter?action=unsubscribe&token=${token}`
+    : `${base}/s/${slug}/unsubscribe?token=${token}`
 }
 
 /**
@@ -492,6 +531,21 @@ export function actionUrl(kind: string, params: Params, baseUrl: string): string
     return pdf.startsWith('https://') && isSafeAbsoluteUrl(pdf) ? pdf : null
   }
   if (!isSafeAbsoluteUrl(base)) return null
+  if (kind === 'marketing.confirm') {
+    const slug = text(params, 'store_slug')
+    const token = text(params, 'confirm_token')
+    return STORE_SLUG.test(slug) && UNSUBSCRIBE_TOKEN.test(token)
+      ? `${base}/s/${slug}/newsletter?action=confirm&token=${token}`
+      : null
+  }
+  if (kind === 'marketing.campaign') {
+    // Siempre dentro de la tienda: la ruta se pega detrás de `/s/<slug>`.
+    const slug = text(params, 'store_slug')
+    const path = text(params, 'action_path')
+    return STORE_SLUG.test(slug) && /^$|^[/?][A-Za-z0-9/_?=&.%:,-]*$/.test(path) && !path.startsWith('//')
+      ? `${base}/s/${slug}${path}`
+      : null
+  }
   if (kind === 'cart.recovery') {
     const slug = text(params, 'store_slug')
     return STORE_SLUG.test(slug) ? `${base}/s/${slug}/cart` : null
@@ -538,6 +592,8 @@ export function renderEmail(
   // Un recordatorio sin enlace de baja, o sin a dónde volver, no se envía roto:
   // no se renderiza, y el worker lo cierra sin reintento.
   if (NEEDS_UNSUBSCRIBE.has(kind) && (!unsubscribe || !href)) return null
+  // Pedir que confirmen sin dar con qué confirmar no sirve de nada.
+  if (kind === 'marketing.confirm' && !href) return null
 
   const storeName = text(params, 'store_name')
   const logo = text(params, 'store_logo')
@@ -571,9 +627,13 @@ export function renderEmail(
 
   const unsubscribeBlock = unsubscribe
     ? `<p style="margin:16px 0 0 0;font-size:12px;line-height:1.6;color:#55615c;">${
-        lang === 'es'
-          ? '¿No quieres más recordatorios de carrito de esta tienda?'
-          : 'Do not want cart reminders from this store?'
+        kind === 'marketing.campaign'
+          ? lang === 'es'
+            ? '¿No quieres más correos de novedades de esta tienda?'
+            : 'Do not want news from this store?'
+          : lang === 'es'
+            ? '¿No quieres más recordatorios de carrito de esta tienda?'
+            : 'Do not want cart reminders from this store?'
       } <a href="${escapeHtml(unsubscribe)}" style="color:#056769;">${
         lang === 'es' ? 'Darme de baja' : 'Unsubscribe'
       }</a></p>`

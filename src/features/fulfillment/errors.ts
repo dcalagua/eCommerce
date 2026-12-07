@@ -81,6 +81,8 @@ export function mapFulfillmentCode(code: string): MessageKey {
     case 'ENVIO_NO_APLICA':
     case 'PEDIDO_CANCELADO':
       return 'fulfillment.error.closed'
+    case 'ENTREGA_YA_FIRMADA':
+      return 'fulfillment.error.alreadySigned'
     case 'EVIDENCIA_RUTA_INVALIDA':
       return 'fulfillment.error.evidencePath'
     // Recorrido B2B, fase 09. Una prueba de entrega no se edita ni se borra:

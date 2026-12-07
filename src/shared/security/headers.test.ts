@@ -62,6 +62,12 @@ describe('contentSecurityPolicy', () => {
     expect(parsed.get('default-src')).toEqual(["'none'"])
   })
 
+  it('los píxeles solo entran si el despliegue los enciende', () => {
+    const base = { supabaseOrigin: null, inlineScriptHashes: [] }
+    expect(contentSecurityPolicy(base)).not.toMatch(/facebook|google-analytics|googletagmanager/)
+    expect(contentSecurityPolicy({ ...base, trackingPixels: true })).toContain('https://connect.facebook.net')
+  })
+
   it('`script-src` NO lleva `unsafe-inline` ni `unsafe-eval`', () => {
     const scripts = parsed.get('script-src')?.join(' ') ?? ''
     expect(scripts).not.toContain('unsafe-inline')

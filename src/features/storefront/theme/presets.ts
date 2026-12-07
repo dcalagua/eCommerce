@@ -160,6 +160,19 @@ export const THEME_PRESETS: Readonly<Record<ThemePreset, ThemeDefinition>> = {
     productMediaFit: 'contain',
     gridColumns: { xs: 2, sm: 4, lg: 6 },
   },
+  // Gran tienda por departamentos: portada a sangre, círculos y cuatro columnas.
+  departments: {
+    id: 'departments',
+    headerVariant: 'standard',
+    heroVariant: 'product',
+    productCardVariant: 'comfortable',
+    categoryVariant: 'circles',
+    contentWidth: 'xl',
+    imageRatio: 'square',
+    sectionSpacing: 'comfortable',
+    productMediaFit: 'contain',
+    gridColumns: { xs: 2, sm: 3, lg: 4 },
+  },
 } as const
 
 export const DEFAULT_THEME_PRESET: ThemePreset = 'universal'
@@ -184,11 +197,26 @@ export const THEME_FONTS: Readonly<Record<ThemePreset, BrandFont>> = {
   retail: 'archivo',
   premium: 'jost',
   catalog: 'plex',
+  departments: 'plus-jakarta',
+}
+
+/** Las piezas sobre las que se viste la tienda «Personalizado». */
+export const CUSTOM_BASE_PRESET: ThemePreset = 'departments'
+export const CUSTOM_FONT: BrandFont = 'archivo'
+
+/** Sin bloques todavía, la tienda conserva su tema: no hay nada personalizado que vestir. */
+export function isCustomStore(layout: Pick<HomeLayout, 'custom' | 'blocks'>): boolean {
+  return layout.custom === true && (layout.blocks?.length ?? 0) > 0
 }
 
 /** La fuente que se pinta: la de la tienda si eligió; si no, la del tema. */
-export function resolveStoreFont(fontFamily: string | null | undefined, themePreset: unknown): string {
-  return fontFamily || THEME_FONTS[normalizeThemePreset(themePreset)]
+export function resolveStoreFont(
+  fontFamily: string | null | undefined,
+  themePreset: unknown,
+  homeLayout?: unknown,
+): string {
+  if (fontFamily) return fontFamily
+  return isCustomStore(normalizeHomeLayout(homeLayout)) ? CUSTOM_FONT : THEME_FONTS[normalizeThemePreset(themePreset)]
 }
 
 /**

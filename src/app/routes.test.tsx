@@ -91,6 +91,8 @@ describe('rutas base', () => {
       '/app/fulfillment',
       '/app/integrations',
       '/app/inventory',
+      '/app/marketing',
+      '/app/mi-reparto',
       '/app/operations',
       '/app/orders',
       '/app/payments',
@@ -127,6 +129,7 @@ describe('rutas base', () => {
       '/s/:storeSlug/favoritos',
       // 2026-10-02 · Libro de Reclamaciones: público, sin sesión.
       '/s/:storeSlug/libro-de-reclamaciones',
+      '/s/:storeSlug/newsletter',
       '/s/:storeSlug/order/:orderNumber',
       '/s/:storeSlug/p/:pageSlug',
       '/s/:storeSlug/pedido-rapido',

@@ -9,6 +9,8 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
+import { PaymentLogos } from '@/shared/ui/PaymentLogos'
+import { paymentBrands } from '@/shared/ui/paymentBrands'
 import { R, TS } from '@/theme/tokens'
 import { initials } from '../branding'
 import type { StoreNavigationItem } from '../content'
@@ -137,6 +139,7 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
   if (preset === 'catalog') {
     return (
       <PieCatalogo
+        storeId={store.store_id}
         storeSlug={storeSlug}
         paginas={[...empresa, ...legales]}
         contactos={contactos}
@@ -150,7 +153,7 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
 
   // Universal (lámina 2026-10-13): marca a la izquierda y cuatro columnas de
   // tienda grande. Las mismas piezas que el pie organizado, en su orden.
-  if (organizado && preset === 'universal') {
+  if (organizado && (preset === 'universal' || preset === 'departments')) {
     return (
       <PieUniversal
         store={store}
@@ -316,6 +319,7 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
 
         <Box aria-hidden className="sf-footer-mark" data-mark={nombre} sx={{ display: 'none' }} />
 
+        <MediosDePago storeId={store.store_id} mt="var(--sf-section-gap-md)" />
         <Typography
           sx={{
             fontSize: TS.label,
@@ -479,6 +483,7 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
           defecto; la enciende el estilo. */}
       <Box aria-hidden className="sf-footer-mark" data-mark={nombre} sx={{ display: 'none' }} />
 
+      <MediosDePago storeId={store.store_id} mt="var(--sf-section-gap-md)" />
       <Typography
         sx={{
           fontSize: TS.label,
@@ -539,8 +544,6 @@ function PieUniversal({
 }) {
   const { t } = useI18n()
   const { style } = useStorefrontTheme()
-  const pagos = usePaymentMethods(store.store_id)
-  const medios = (pagos.data ?? []).map((medio) => medio.display_name)
 
   return (
     <Container
@@ -682,13 +685,45 @@ function PieUniversal({
             .filter(Boolean)
             .join(' · ')}
         </Typography>
-        {medios.length > 0 ? (
-          <Typography sx={{ fontSize: 'inherit', color: 'inherit' }} aria-label={t('store.cart.info.payments')}>
-            {medios.join(' · ')}
-          </Typography>
-        ) : null}
+        <MediosDePago storeId={store.store_id} />
       </Stack>
     </Container>
+  )
+}
+
+/**
+ * Con qué se paga en ESTA tienda: el logo de lo que nombró el comercio, y el
+ * nombre escrito de lo que no tiene marca («Efectivo contra entrega»).
+ */
+function MediosDePago({ storeId, mt = 0 }: { storeId: string; mt?: number | string }) {
+  const { t } = useI18n()
+  const medios = usePaymentMethods(storeId).data ?? []
+  if (medios.length === 0) return null
+  return (
+    <Stack
+      component="ul"
+      direction="row"
+      aria-label={t('store.cart.info.payments')}
+      data-footer-payments
+      sx={{ listStyle: 'none', p: 0, m: 0, mt, flexWrap: 'wrap', alignItems: 'center', gap: 1 }}
+    >
+      {/* Primero los que llevan logo; los nombres sueltos, al final. */}
+      {[...medios]
+        .sort((a, b) => Number(paymentBrands(b).length > 0) - Number(paymentBrands(a).length > 0))
+        .map((medio) => (
+          <Stack key={medio.payment_method_id} component="li" direction="row" sx={{ flexWrap: 'wrap', alignItems: 'center', gap: 1 }}>
+            <PaymentLogos
+              method={medio}
+              height={20}
+              fallback={
+                <Box component="span" sx={{ fontSize: TS.label }}>
+                  {medio.display_name}
+                </Box>
+              }
+            />
+          </Stack>
+        ))}
+    </Stack>
   )
 }
 
@@ -791,6 +826,7 @@ function IconoRed({ network }: { network: SocialNetwork }) {
  * una ruta que existe; lo que el comercio no escribió no aparece.
  */
 function PieCatalogo({
+  storeId,
   storeSlug,
   paginas,
   contactos,
@@ -799,6 +835,7 @@ function PieCatalogo({
   firmaLegal,
   reclamos,
 }: {
+  storeId: string
   storeSlug: string
   paginas: readonly StoreNavigationItem[]
   contactos: readonly { clave: MessageKey; valor: string; href: string | null }[]
@@ -903,6 +940,7 @@ function PieCatalogo({
             {t('store.complaints.book')}
           </MuiLink>
         </Box>
+        <MediosDePago storeId={storeId} mt={4} />
         <Typography
           sx={{ mt: 4, pt: 2, borderTop: '1px solid rgba(255, 255, 255, 0.25)', fontSize: 12.5, textAlign: 'center', opacity: 0.9 }}
         >

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Route, Routes } from 'react-router-dom'
 import { renderWithProviders } from '@/test/render'
@@ -117,6 +117,14 @@ describe.each(THEME_PRESET_IDS)('con el tema %s', (preset) => {
   it('se cambia de familia desde cualquier pantalla', async () => {
     const cabecera = await pintar(preset)
 
+    // En Departamentos las familias viven en el menú ☰ de la cabecera.
+    if (preset === 'departments') {
+      fireEvent.click(within(cabecera).getByRole('button', { name: 'Menú' }))
+      const menu = await screen.findByRole('dialog', { name: 'Menú' })
+      const enlace = await within(menu).findByRole('link', { name: 'Muebles' })
+      expect(enlace).toHaveAttribute('href', '/s/casa-verde?c=muebles')
+      return
+    }
     expect(await within(cabecera).findByText('Muebles')).toBeInTheDocument()
   })
 

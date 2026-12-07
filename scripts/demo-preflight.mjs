@@ -179,7 +179,7 @@ const STORE = [
     async evaluar() {
       const [fila] = await sql(`select ps.theme_preset, ps.accent_color, ps.name from public.public_stores ps where ps.slug = ${lit(SLUG)}`)
       const tema = fila?.theme_preset
-      const ok = ['universal', 'retail', 'premium', 'catalog'].includes(tema) && Boolean(fila?.accent_color) && Boolean(fila?.name)
+      const ok = ['universal', 'retail', 'premium', 'catalog', 'departments'].includes(tema) && Boolean(fila?.accent_color) && Boolean(fila?.name)
       return { ok, detalle: fila ? `tema ${tema}, acento ${fila.accent_color ? 'sí' : 'no'}` : 'sin fila en public_stores' }
     },
   },

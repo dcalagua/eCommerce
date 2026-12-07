@@ -18,7 +18,7 @@ import {
   normalizeHomeLayout,
 } from '@/features/storefront/theme/presets'
 import { resolveSectionPresentation, sanitizeSectionPresentation } from '@/features/storefront/theme/presentation'
-import { versionDe } from '@/features/storefront/theme/normalize'
+import { componer } from '@/features/storefront/theme/normalize'
 import type {
   HomeSectionConfig,
   HomeSectionId,
@@ -156,7 +156,8 @@ export function HomeLayoutEditor({
   function guardar(siguiente: readonly HomeSectionConfig[]) {
     form.setValue(
       'home_layout',
-      { version: versionDe(siguiente), sections: siguiente },
+      // Los bloques de la portada personalizada se conservan aunque no se usen.
+      componer(guardado, siguiente),
       { shouldDirty: true },
     )
   }

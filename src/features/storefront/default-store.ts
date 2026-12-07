@@ -83,3 +83,25 @@ export function useDefaultStoreSlug(enabled = true): {
     isLoading: query.isLoading && query.fetchStatus !== 'idle',
   }
 }
+
+/** Los hosts propios de la plataforma no son de ningún comercio. */
+export function isCustomHost(host: string): boolean {
+  return host.includes('.') && !/(^|\.)(localhost|amplifyapp\.com)$/.test(host) && !/^[0-9.]+$/.test(host)
+}
+
+/** La tienda dueña de este dominio, si lo tiene verificado. */
+export function useDomainStoreSlug(host = window.location.hostname) {
+  const enabled = isSupabaseConfigured && isCustomHost(host)
+  const query = useQuery({
+    queryKey: ['storefront', 'domain', host],
+    enabled,
+    retry: false,
+    staleTime: Infinity,
+    queryFn: async () => {
+      const { data, error } = await getSupabaseClient().rpc('store_slug_for_domain', { p_host: host })
+      if (error) throw error
+      return typeof data === 'string' ? data : null
+    },
+  })
+  return { slug: query.data ?? null, isLoading: enabled && query.isPending }
+}

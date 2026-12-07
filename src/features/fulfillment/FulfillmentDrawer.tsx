@@ -21,7 +21,9 @@ import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { formatDateTime, formatMoney } from '@/shared/lib/format'
 import { FormDrawer } from '@/shared/ui/FormDrawer'
+import { ManualTracking } from './ManualTracking'
 import { useFeedback } from '@/shared/ui/feedback-context'
+import { DeliveryProofs } from './DeliveryProofs'
 import { FulfillmentError } from './errors'
 import {
   useAssignFulfillment,
@@ -236,6 +238,7 @@ export function FulfillmentDrawer({
               {String(fulfillment.address.address ?? '')}
               {fulfillment.address.city ? ` · ${String(fulfillment.address.city)}` : ''}
             </Typography>
+            <DeliveryProofs fulfillmentId={fulfillment.fulfillment_id} />
           </Stack>
 
           <Divider />
@@ -403,6 +406,10 @@ export function FulfillmentDrawer({
                   ))}
                 </TableBody>
               </Table>
+            )}
+
+            {lastShipment && lastShipment.provider_code === null && (
+              <ManualTracking key={lastShipment.id} shipment={lastShipment} disabled={!canOperate} />
             )}
 
             {lastShipment && (

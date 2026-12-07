@@ -22,6 +22,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { Field } from '@/shared/ui/Field'
 import { TS } from '@/theme/tokens'
+import { priceFromView, priceToView, viewCurrency } from '../displayMoney'
 
 export interface FacetOption {
   /** Slug de categoría o código de marca. `null` no se pinta: no se puede filtrar por nada. */
@@ -229,11 +230,11 @@ export function StoreFilterPanel({
 
       {onPrice ? (
         <PriceRange
-          min={priceMin}
-          max={priceMax}
-          bounds={priceBounds}
-          onApply={onPrice}
-          currencySymbol={currencySymbol}
+          min={priceToView(priceMin)}
+          max={priceToView(priceMax)}
+          bounds={priceBounds && { min: priceToView(priceBounds.min), max: priceToView(priceBounds.max) }}
+          onApply={(desde, hasta) => onPrice(priceFromView(desde), priceFromView(hasta))}
+          currencySymbol={viewCurrency() ?? currencySymbol}
         />
       ) : null}
 

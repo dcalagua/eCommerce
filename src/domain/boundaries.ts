@@ -228,7 +228,7 @@ export const BOUNDARIES: readonly Boundary[] = [
     state: 'implemented',
     responsibility:
       'Descuento sobre el precio base ya resuelto: campañas, cupones, tarjetas regalo y su desglose.',
-    paths: ['features/promotions'],
+    paths: ['features/promotions', 'features/marketing'],
     serverSide: [
       'siete tablas del dominio con RLS default deny y bitácora DEFINER (130000)',
       'motor determinista con orden total y stacking explícito: evaluate_promotions (130100)',

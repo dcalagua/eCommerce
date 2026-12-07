@@ -356,6 +356,91 @@ describe('la cotizacion se resuelve en el servidor', () => {
   })
 })
 
+describe('zona por distrito, dias habiles y agencia', () => {
+  // Deja la tienda A como estaba: los casos de despues cotizan sobre ella.
+  afterAll(async () => {
+    await svc(`delete from public.delivery_zones where store_id = $1 and code like 'd-%'`, [storeA])
+    await svc(`delete from public.delivery_methods where store_id = $1 and code = 'provincia'`, [storeA])
+  })
+
+  it('el distrito manda sobre la region, y la region desempata dos distritos iguales', async () => {
+    await svc(
+      `insert into public.delivery_zones
+         (organization_id, company_id, store_id, code, name, country, regions, districts)
+       values ($1, $2, $3, 'd-mira-lima', 'Miraflores Lima', 'PE', array['Lima'], array['Miraflores']),
+              ($1, $2, $3, 'd-mira-aqp', 'Miraflores Arequipa', 'PE', array['Arequipa'], array['Miraflores']),
+              ($1, $2, $3, 'd-surco', 'Surco', 'PE', '{}', array['Santiago de Surco', 'Surco'])`,
+      [TENANT_A.organizationId, TENANT_A.companyId, storeA],
+    )
+    const zona = async (region: string, distrito: string) =>
+      (
+        await svc(`select (ebim.delivery_zone_for($1, 'PE', $2, '15023', $3)).code as code`, [
+          storeA,
+          region,
+          distrito,
+        ])
+      )[0]?.code
+    expect(await zona('Lima', 'miraflores')).toBe('d-mira-lima')
+    expect(await zona('Arequipa', 'Miraflores')).toBe('d-mira-aqp')
+    expect(await zona('', 'SURCO')).toBe('d-surco')
+    // Un distrito que nadie nombro cae en la zona de antes.
+    expect(await zona('Lima', 'Breña')).toBe('lima')
+  })
+
+  it('la vitrina cotiza con el distrito que el checkout escribe en city', async () => {
+    const [row] = await asAnon(
+      `select public.delivery_options_for_slug($1, $2::jsonb, $3::jsonb) as result`,
+      [
+        TENANT_A.storeSlug,
+        JSON.stringify({ address: 'Av. 1', city: 'Surco', country: 'PE' }),
+        JSON.stringify([{ product_id: productA, quantity: 1 }]),
+      ],
+    )
+    expect(((row?.result as Row).zone as Row).code).toBe('d-surco')
+  })
+
+  it('anon lee nombres de distritos, y solo los de la tienda', async () => {
+    const [a] = await asAnon(`select public.delivery_districts_for_slug($1) as r`, [TENANT_A.storeSlug])
+    const filas = a?.r as Row[]
+    expect(filas).toContainEqual({ district: 'Miraflores', region: 'Arequipa', country: 'PE' })
+    expect(Object.keys(filas[0] ?? {}).sort()).toEqual(['country', 'district', 'region'])
+    const [b] = await asAnon(`select public.delivery_districts_for_slug($1) as r`, [TENANT_B.storeSlug])
+    expect(b?.r).toEqual([])
+  })
+
+  it('los dias habiles saltan el fin de semana', async () => {
+    const [row] = await svc(
+      `select ebim.add_business_days('2026-12-11', 1)::text as viernes_mas_1,
+              ebim.add_business_days('2026-12-12', 0)::text as sabado_mas_0,
+              ebim.add_business_days('2026-12-07', 5)::text as lunes_mas_5,
+              ebim.add_business_days('2026-12-07', 365) is not null as largo`,
+    )
+    expect(row).toEqual({ viernes_mas_1: '2026-12-14', sabado_mas_0: '2026-12-14', lunes_mas_5: '2026-12-14', largo: true })
+  })
+
+  it('el metodo por agencia exige decir cual', async () => {
+    const [m] = await svc(
+      `insert into public.delivery_methods
+         (organization_id, company_id, store_id, code, strategy, display_name, is_active, asks_agency)
+       values ($1, $2, $3, 'provincia', 'ship', 'Provincia', true, true) returning id`,
+      [TENANT_A.organizationId, TENANT_A.companyId, storeA],
+    )
+    await svc(
+      `insert into public.delivery_rates
+         (organization_id, company_id, store_id, delivery_method_id, currency, base_amount)
+       values ($1, $2, $3, $4, 'PEN', 0)`,
+      [TENANT_A.organizationId, TENANT_A.companyId, storeA, m?.id],
+    )
+    const delivery = { method_code: 'provincia' }
+    expect(await expectFailure(() => place({ delivery }))).toMatch(/AGENCIA_REQUERIDA/)
+    const order = await place({ delivery, address: { ...LIMA, agency: 'Marvisur, sede Arequipa' } })
+    const [fila] = await svc(`select shipping_address from public.orders where id = $1`, [order.order_id])
+    expect((fila?.shipping_address as Row).agency).toBe('Marvisur, sede Arequipa')
+    // La entrega guarda el metodo: se borra para poder quitarlo.
+    await svc(`delete from public.orders where id = $1`, [order.order_id])
+  })
+})
+
 describe('el pedido nace con su transporte y su promesa de entrega', () => {
   it('cobra el envio y planifica el fulfillment en la misma transaccion', async () => {
     const order = await place({ quantity: 1 })

@@ -112,11 +112,11 @@ async function elegir(user: ReturnType<typeof userEvent.setup>, ajuste: string, 
 // ---------------------------------------------------------------------------
 
 describe('elegir el tema', () => {
-  it('los cuatro se ofrecen como opciones excluyentes', () => {
+  it('los cinco temas y «Personalizado» se ofrecen como opciones excluyentes', () => {
     pintar()
 
     const grupo = screen.getByRole('radiogroup')
-    expect(within(grupo).getAllByRole('radio')).toHaveLength(4)
+    expect(within(grupo).getAllByRole('radio')).toHaveLength(6)
   })
 
   it('la tienda empieza en universal y se ve cuál está elegido', () => {
@@ -678,7 +678,7 @@ describe('el selector visual de temas', () => {
   it('cada tarjeta lleva su miniatura', () => {
     pintar()
 
-    for (const preset of ['universal', 'retail', 'premium', 'catalog']) {
+    for (const preset of ['universal', 'retail', 'premium', 'catalog', 'departments']) {
       expect(miniatura(preset)).toBeInTheDocument()
     }
   })
@@ -711,7 +711,7 @@ describe('el selector visual de temas', () => {
     expect(catalogo.textContent).toContain('Compacta')
   })
 
-  it('siguen siendo cuatro opciones excluyentes y se ve cuál está elegida', async () => {
+  it('son cinco opciones excluyentes y se ve cuál está elegida', async () => {
     const user = userEvent.setup()
     pintar()
 
@@ -719,7 +719,7 @@ describe('el selector visual de temas', () => {
 
     expect(tema('premium')).toHaveAttribute('aria-checked', 'true')
     expect(tema('universal')).toHaveAttribute('aria-checked', 'false')
-    expect(screen.getAllByRole('radio')).toHaveLength(4)
+    expect(screen.getAllByRole('radio')).toHaveLength(6)
   })
 
   it('ninguna tarjeta ata un tema a un rubro', () => {

@@ -34,6 +34,7 @@ import { StorePublicationsPanel } from './StorePublicationsPanel'
 import { BundlePanel } from './pim/BundlePanel'
 import { ProductAttributesPanel } from './pim/ProductAttributesPanel'
 import { ProductHighlightsPanel } from './pim/ProductHighlightsPanel'
+import { ProductWeightPanel } from './pim/ProductWeightPanel'
 import { RelationsPanel } from './pim/RelationsPanel'
 import { UomsPanel } from './pim/UomsPanel'
 import { VariantsPanel } from './pim/VariantsPanel'
@@ -711,6 +712,7 @@ export function ProductDrawer({
         <BundlePanel product={pimProduct} products={pool} {...scope} {...stockScope} />
       )}
       {active === 'unidades' && <UomsPanel product={pimProduct} {...scope} />}
+      {active === 'ficha' && product && <ProductWeightPanel productId={product.id} canWrite={canWrite} />}
       {active === 'ficha' && product && <ProductHighlightsPanel productId={product.id} canWrite={canWrite} />}
       {active === 'ficha' && <ProductAttributesPanel product={pimProduct} {...scope} />}
       {active === 'relacionados' && (

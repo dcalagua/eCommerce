@@ -101,7 +101,10 @@ export function ThemeMiniPreview({ preset }: { preset: ThemePreset }) {
        * `statement` es una banda entera con el lema. Son dos árboles distintos
        * en la tienda y aquí son dos siluetas distintas, no dos tonos de gris.
        */}
-      {definicion.heroVariant === 'statement' ? (
+      {preset === 'departments' ? (
+        // El banner de lado a lado: toca los dos bordes de la miniatura.
+        <Box sx={{ height: 40, mx: `${-aire}px`, background: 'var(--hero-grad)' }} />
+      ) : definicion.heroVariant === 'statement' ? (
         <Box
           sx={{
             height: ALTO_PORTADA.statement,
