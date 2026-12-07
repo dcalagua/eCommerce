@@ -13,6 +13,7 @@ import {
   type HomeLayout,
   type StorefrontStyle,
 } from './types'
+import { BLOCK_LIMITS, HOME_BLOCK_TYPES } from './blocks'
 import { MAX_ITEMS_LIMITS } from './normalize'
 import { SECTION_PRESENTATION_RULES, SECTION_SURFACES, SECTION_WIDTHS } from './presentation'
 
@@ -88,8 +89,20 @@ export const homeSectionSchema = z
   })
 
 export const homeLayoutSchema = z.object({
-  version: z.union([z.literal(1), z.literal(2)]),
+  version: z.union([z.literal(1), z.literal(2), z.literal(3)]),
   sections: z.array(homeSectionSchema),
+  custom: z.boolean().optional(),
+  blocks: z
+    .array(
+      z.object({
+        id: z.string(),
+        type: z.enum(HOME_BLOCK_TYPES),
+        enabled: z.boolean(),
+        settings: z.object({}).passthrough(),
+      }),
+    )
+    .max(BLOCK_LIMITS.blocks)
+    .optional(),
 })
 
 /**

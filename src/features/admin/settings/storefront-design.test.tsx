@@ -112,11 +112,11 @@ async function elegir(user: ReturnType<typeof userEvent.setup>, ajuste: string, 
 // ---------------------------------------------------------------------------
 
 describe('elegir el tema', () => {
-  it('los cinco se ofrecen como opciones excluyentes', () => {
+  it('los cinco temas y «Personalizado» se ofrecen como opciones excluyentes', () => {
     pintar()
 
     const grupo = screen.getByRole('radiogroup')
-    expect(within(grupo).getAllByRole('radio')).toHaveLength(5)
+    expect(within(grupo).getAllByRole('radio')).toHaveLength(6)
   })
 
   it('la tienda empieza en universal y se ve cuál está elegido', () => {
@@ -719,7 +719,7 @@ describe('el selector visual de temas', () => {
 
     expect(tema('premium')).toHaveAttribute('aria-checked', 'true')
     expect(tema('universal')).toHaveAttribute('aria-checked', 'false')
-    expect(screen.getAllByRole('radio')).toHaveLength(5)
+    expect(screen.getAllByRole('radio')).toHaveLength(6)
   })
 
   it('ninguna tarjeta ata un tema a un rubro', () => {

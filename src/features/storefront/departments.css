@@ -146,6 +146,11 @@
   text-decoration: underline;
 }
 
+/* La portada personalizada que abre con un banner a sangre va pegada a la cabecera. */
+.sf-scope main:has([data-blocks-flush]) {
+  padding-top: 0;
+}
+
 /* ---- Portada a sangre ---------------------------------------------------- */
 .sf-scope[data-store-theme='departments'] main:has([data-hero-layout='departments']) {
   padding-top: 0;

@@ -16,6 +16,7 @@ import {
   type StoreFormValues,
   type StoreSettings,
 } from './types'
+import { sanitizeHomeLayout } from '@/features/storefront/theme/presets'
 
 /**
  * Configuración de la tienda: lectura y escritura bajo RLS.
@@ -295,7 +296,8 @@ export async function saveStoreSettings(input: SaveSettingsInput): Promise<void>
       : {
           theme_preset: values.theme_preset,
           storefront_style: values.storefront_style,
-          home_layout: values.home_layout,
+          // Lo escrito a medias en un bloque (un enlace sin terminar) no se guarda.
+          home_layout: sanitizeHomeLayout(values.home_layout),
           // Storefront V2 · P01 · CONTENIDO del comercio, no marca blanca: se
           // envía siempre que la columna exista. Lo que la tienda no configura
           // no se rellena aquí — la vitrina cae a lo que la plataforma puede

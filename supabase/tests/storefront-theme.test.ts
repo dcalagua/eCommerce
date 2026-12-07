@@ -504,9 +504,9 @@ describe('G · un orden de Home inválido', () => {
     ['una sección que no existe', { version: 1, sections: [{ id: 'banner-ads', enabled: true }] }],
     ['una sección con nombre de rubro', { version: 1, sections: [{ id: 'pharmacy', enabled: true }] }],
     // V2 es válida desde V3 · P06 —añade la presentación por sección—, así que
-    // la «futura» pasa a ser la 3. Aceptar una versión desconocida sería
+    // la «futura» pasa a ser la 4 (la 3 es la portada personalizada). Aceptar una versión desconocida sería
     // prometer que se sabe leerla.
-    ['una versión futura', { version: 3, sections: [] }],
+    ['una versión futura', { version: 4, sections: [] }],
     ['una versión que no es número', { version: '1', sections: [] }],
     ['sin versión', { sections: [] }],
     ['sin secciones', { version: 1 }],

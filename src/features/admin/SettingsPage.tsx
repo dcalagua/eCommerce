@@ -1116,6 +1116,7 @@ export function SettingsPage() {
                         busy={busy}
                         storeId={storeId}
                         storeSlug={activeStore?.slug ?? null}
+                        organizationId={tenant?.organization_id ?? null}
                       />
                     </CardContent>
                   </Card>

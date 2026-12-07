@@ -296,7 +296,7 @@ describe('el formulario replica los CHECK de la base', () => {
     ['una clave de estilo que no existe', { storefront_style: { css: '.x{}' } }],
     ['un valor de estilo fuera de la lista', { storefront_style: { contentWidth: 'full' } }],
     ['una sección desconocida', { home_layout: { version: 1, sections: [{ id: 'ads', enabled: true }] } }],
-    ['una versión futura', { home_layout: { version: 3, sections: [] } }],
+    ['una versión futura', { home_layout: { version: 4, sections: [] } }],
     [
       'una variante que su sección no tiene',
       { home_layout: { version: 2, sections: [{ id: 'videos', enabled: true, presentation: { variant: 'grid' } }] } },

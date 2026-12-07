@@ -22,6 +22,7 @@ import { CatalogViewToggle } from './components/CatalogViewToggle'
 import { ProductGrid, ProductGridSkeleton, type CatalogView } from './components/ProductGrid'
 import { useFavorites } from './useFavorites'
 import { StoreLandingSkeleton } from './components/StoreLandingSkeleton'
+import { isStorePreview } from './previewBridge'
 import { HomeComposer } from './home/HomeComposer'
 import type { HomeSectionData } from './home/types'
 import { campanaQueTerminaAntes } from './feria'
@@ -99,6 +100,7 @@ const StoreFilterPanel = lazyPage(() =>
 const DepartmentsRail = lazyPage(() =>
   import('./components/DepartmentsRail').then((modulo) => ({ default: modulo.DepartmentsRail })),
 )
+const HomeBlocks = lazyPage(() => import('./home/HomeBlocks').then((m) => ({ default: m.HomeBlocks })))
 const StoreSizeFinder = lazyPage(() =>
   import('./components/StoreSizeFinder').then((m) => ({ default: m.StoreSizeFinder })),
 )
@@ -179,6 +181,7 @@ export function StoreHomePage() {
    * Rediseño v3 · Migas desde «Inicio» y total junto al título: retail y
    * universal (sus dos láminas de catálogo lo piden igual).
    */
+  const [enVistaPrevia] = useState(isStorePreview)
   const departamentos = tema.preset === 'departments'
   const plpMigas = plpRetail || departamentos || tema.preset === 'universal'
   /** Universal: las familias viven en el panel de filtros, sin píldoras. */
@@ -1208,6 +1211,13 @@ export function StoreHomePage() {
     ? { ...layoutAPintar, sections: layoutAPintar.sections.filter((s) => s.id !== 'hero') }
     : layoutAPintar
 
+  // Portada personalizada: los bloques que armó el comercio. Sin ninguno, la
+  // vitrina enseña la portada de siempre; en la vista previa, el lienzo vacío.
+  const bloques =
+    !catalogo && !cargandoPortada && tema.layout.custom && ((tema.layout.blocks?.length ?? 0) > 0 || enVistaPrevia)
+      ? (tema.layout.blocks ?? [])
+      : null
+
   const datosPortada: HomeSectionData = {
     store,
     storeSlug,
@@ -1271,6 +1281,21 @@ export function StoreHomePage() {
     destacadosAparte,
     marcasAparte,
   }
+
+  const buscadorMedida =
+    !cargandoPortada && medida ? (
+      <Suspense fallback={<Skeleton variant="rounded" height={118} />}>
+        <StoreSizeFinder
+          // Un enlace o un chip cambian la medida desde fuera: se vuelve a montar con ella.
+          key={atParam ?? ''}
+          storeSlug={storeSlug}
+          attributes={medida}
+          selection={atributos}
+          onSearch={(next) => setParams(new URLSearchParams({ at: formatAttributeParam(next) ?? '' }))}
+          onClear={quitarFiltros}
+        />
+      </Suspense>
+    ) : null
 
   return (
     // El aire entre secciones es el del tema (`sectionSpacing`): compacto en
@@ -1404,25 +1429,19 @@ export function StoreHomePage() {
           antes. En la portada esa cabecera no existe, así que aquí empieza
           todo. */}
       {/* «Departamentos»: el banner abre la página; el buscador por medida, justo debajo. */}
-      {heroAparte ? <HomeComposer layout={heroAparte} data={datosPortada} /> : null}
-
-      {!cargandoPortada && medida ? (
-        <Suspense fallback={<Skeleton variant="rounded" height={118} />}>
-          <StoreSizeFinder
-            // Un enlace o un chip cambian la medida desde fuera: se vuelve a montar con ella.
-            key={atParam ?? ''}
-            storeSlug={storeSlug}
-            attributes={medida}
-            selection={atributos}
-            onSearch={(next) => setParams(new URLSearchParams({ at: formatAttributeParam(next) ?? '' }))}
-            onClear={quitarFiltros}
-          />
+      {bloques ? (
+        <Suspense fallback={<StoreLandingSkeleton />}>
+          <HomeBlocks blocks={bloques} data={datosPortada} sizeFinder={buscadorMedida} />
         </Suspense>
       ) : null}
 
-      <HomeComposer layout={restoDePortada} data={datosPortada} />
+      {heroAparte && !bloques ? <HomeComposer layout={heroAparte} data={datosPortada} /> : null}
 
-      {!cargandoPortada && !catalogo ? (
+      {bloques ? null : buscadorMedida}
+
+      {bloques ? null : <HomeComposer layout={restoDePortada} data={datosPortada} />}
+
+      {!cargandoPortada && !catalogo && !bloques ? (
         <Suspense fallback={null}>
           <RecentlyViewedRow storeId={store.store_id} storeSlug={storeSlug} />
         </Suspense>

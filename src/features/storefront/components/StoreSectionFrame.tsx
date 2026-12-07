@@ -47,15 +47,23 @@ const SUPERFICIE: Record<ResolvedPresentation['surface'], string | undefined> = 
 export function StoreSectionFrame({
   presentation,
   sectionId,
+  background,
+  ink,
+  flush = false,
   children,
 }: {
   presentation: ResolvedPresentation
   /** Para poder mirar en el DOM qué sección se pintó con qué ritmo. */
   sectionId: string
+  /** Portada personalizada: el fondo y el color de texto que eligió el comercio. */
+  background?: string | undefined
+  ink?: string | undefined
+  /** El contenido toca los bordes del marco (un banner a sangre). */
+  flush?: boolean
   children: ReactNode
 }) {
   const aSangre = presentation.width === 'bleed'
-  const fondo = SUPERFICIE[presentation.surface]
+  const fondo = background ?? SUPERFICIE[presentation.surface]
 
   /**
    * Sin superficie y sin sangre no hay marco.
@@ -73,7 +81,8 @@ export function StoreSectionFrame({
       data-section-width={presentation.width}
       data-section-surface={presentation.surface}
       sx={{
-        ...(fondo ? { bgcolor: fondo } : {}),
+        ...(background ? { background } : fondo ? { bgcolor: fondo } : {}),
+        ...(ink ? { color: ink } : {}),
         ...(aSangre
           ? {
               /**
@@ -84,7 +93,7 @@ export function StoreSectionFrame({
                * desplazamiento horizontal cuando hay barra vertical.
                */
               marginInline: 'calc(50% - 50vw)',
-              paddingInline: 'calc(50vw - 50%)',
+              paddingInline: flush ? 0 : 'calc(50vw - 50%)',
               // Y el recorte, que es la red de seguridad: un descuido de un
               // píxel dentro no puede arrastrar la página entera.
               overflowX: 'clip',
@@ -92,11 +101,11 @@ export function StoreSectionFrame({
           : {}),
         // El aire vertical solo donde hay fondo: sin él, la banda se pega al
         // contenido de arriba y de abajo y deja de leerse como una banda.
-        ...(fondo ? { py: { xs: 'var(--sf-section-gap)', md: 'var(--sf-section-gap-md)' } } : {}),
+        ...(fondo && !background ? { py: { xs: 'var(--sf-section-gap)', md: 'var(--sf-section-gap-md)' } } : {}),
         // Sin sangre, el fondo es una CAJA: esquinas del tema y aire a los
         // lados. Sin esto el contenido tocaba el borde del tinte.
         ...(fondo && !aSangre
-          ? { borderRadius: 'var(--sf-radius)', paddingInline: { xs: 2, md: 3 } }
+          ? { borderRadius: 'var(--sf-radius)', ...(flush ? { overflow: 'hidden' } : { paddingInline: { xs: 2, md: 3 } }) }
           : {}),
         /**
          * Una sola superficie por sección.

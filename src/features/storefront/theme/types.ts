@@ -1,3 +1,5 @@
+import type { HomeBlock } from './blocks'
+
 /**
  * Los contratos del Theme Engine de la vitrina. Tipos y nada más.
  *
@@ -276,6 +278,10 @@ export interface HomeLayout {
    * Existe justamente para esto: poder crecer sin adivinar qué significa una
    * fila antigua.
    */
-  readonly version: 1 | 2
+  readonly version: 1 | 2 | 3
   readonly sections: readonly HomeSectionConfig[]
+  /** Portada personalizada encendida: se pintan `blocks` en vez de `sections`. */
+  readonly custom?: boolean
+  /** Se conservan aunque esté apagada: volver a ella no obliga a rearmarla. */
+  readonly blocks?: readonly HomeBlock[]
 }
