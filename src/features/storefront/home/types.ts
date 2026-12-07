@@ -136,6 +136,8 @@ export interface HomeSectionData {
   readonly paginas: readonly { readonly slug: string; readonly title: string }[]
 
   readonly brands: ComponentProps<typeof BrandRow>['brands']
+  /** Es la página de marcas (`#marcas`): van todas a la vista. */
+  readonly brandDirectory?: boolean
   readonly brandSelected: string | null
 
   /**

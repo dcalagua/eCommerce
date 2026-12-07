@@ -32,14 +32,14 @@
 // ---------------------------------------------------------------------------
 
 /**
- * Los cuatro presets, y no hay más.
+ * Los cinco presets, y no hay más.
  *
  * NO son rubros. No existe `pharmacy` ni `fashion`: una farmacia se ve como una
  * farmacia porque elige `retail` y tiene su catálogo, no porque el código
  * pregunte a qué se dedica. En cuanto una condición mire el rubro, el mismo
  * código deja de servir para el rubro siguiente.
  */
-export const THEME_PRESET_IDS = ['universal', 'retail', 'premium', 'catalog'] as const
+export const THEME_PRESET_IDS = ['universal', 'retail', 'premium', 'catalog', 'departments'] as const
 export type ThemePreset = (typeof THEME_PRESET_IDS)[number]
 
 // ---------------------------------------------------------------------------

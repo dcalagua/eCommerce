@@ -234,6 +234,7 @@ const AUTO_POR_TEMA: Readonly<
   // sobran se leen mejor como franjas bajas que como un carrusel de una sola
   // tarjeta con media pantalla en blanco.
   catalog: { product: 'grid', brands: 'cards', offers: 'band', promotions: 'banners', bleedOffers: false },
+  departments: { product: 'rail', brands: 'logos', offers: 'flash', promotions: 'band', bleedOffers: false },
 }
 
 /** Lo que `auto` resuelve para las familias: lo que el contrato del tema dice. */
@@ -291,7 +292,10 @@ export function resolveSectionPresentation({
     deLaLista(presentation?.width, SECTION_WIDTHS) ??
     // A sangre solo donde el tema lo pide y la sección lo admite: una banda de
     // ofertas a sangre en Catalog se come la primera pantalla de catálogo.
-    (auto.bleedOffers && (id === 'offers' || id === 'promotions') ? 'bleed' : 'contained')
+    // Y la portada de «Departamentos», que es el banner de lado a lado.
+    ((auto.bleedOffers && (id === 'offers' || id === 'promotions')) || (preset === 'departments' && id === 'hero')
+      ? 'bleed'
+      : 'contained')
 
   return { variant, surface, width }
 }

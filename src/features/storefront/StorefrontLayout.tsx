@@ -3,6 +3,7 @@ import BoltRoundedIcon from '@mui/icons-material/BoltRounded'
 import RequestQuoteRoundedIcon from '@mui/icons-material/RequestQuoteRounded'
 import FavoriteRoundedIcon from '@mui/icons-material/FavoriteRounded'
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
+import MenuRoundedIcon from '@mui/icons-material/MenuRounded'
 import LoginRoundedIcon from '@mui/icons-material/LoginRounded'
 import LogoutRoundedIcon from '@mui/icons-material/LogoutRounded'
 import NotificationsNoneRoundedIcon from '@mui/icons-material/NotificationsNoneRounded'
@@ -77,6 +78,12 @@ import { lazyPage } from '@/app/lazyPage'
 // multiplicados por cada peso.
 import '@/theme/storefrontFonts'
 import './storefront.css'
+import './departments.css'
+
+const DepartmentsMenu = lazyPage(() =>
+  import('./components/DepartmentsMenu').then((modulo) => ({ default: modulo.DepartmentsMenu })),
+)
+
 
 /**
  * El asistente, por `lazy` y montado solo cuando se abre (P14).
@@ -583,6 +590,9 @@ function StoreHeader({ store, storeSlug }: { store: PublicStore; storeSlug: stri
             {/* Las páginas de la tienda y «Mi pedido»: solo los pinta el estilo
                 que los pide (universal, lámina 2026-10-13), con `sf-hdr-links`.
                 El buscador sigue en la fila: ningún estilo esconde la búsqueda. */}
+            {preset === 'departments' ? (
+              <DepartmentsMenuButton storeSlug={storeSlug} storeId={store.store_id} />
+            ) : null}
             <HeaderLinks storeSlug={storeSlug} />
 
             {!enMovil && (
@@ -611,7 +621,10 @@ function StoreHeader({ store, storeSlug }: { store: PublicStore; storeSlug: stri
       {/* Las familias, bajo la barra y en TODAS las pantallas de la tienda.
           Estaban a media portada: para cambiar de familia habia que volver
           arriba, y desde una ficha de producto no habia forma de llegar. */}
-      <StoreCategories storeSlug={storeSlug} storeId={store.store_id} />
+      {/* En «Departamentos» las familias viven en el menú ☰: una sola fila. */}
+      {preset === 'departments' && !deMarca ? null : (
+        <StoreCategories storeSlug={storeSlug} storeId={store.store_id} />
+      )}
     </Box>
   )
 }
@@ -692,6 +705,36 @@ function HeaderTools({ storeSlug }: { storeSlug: string }) {
         </Box>
       ))}
     </Box>
+  )
+}
+
+/** El botón ☰ de «Departamentos». El panel se descarga al abrirlo por primera vez. */
+function DepartmentsMenuButton({ storeSlug, storeId }: { storeSlug: string; storeId: string }) {
+  const { t } = useI18n()
+  const [abierto, setAbierto] = useState(false)
+  const [usado, setUsado] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className="sf-dep-menu-btn"
+        aria-haspopup="dialog"
+        aria-expanded={abierto}
+        aria-label={t('store.departments.menu')}
+        onClick={() => {
+          setUsado(true)
+          setAbierto(true)
+        }}
+      >
+        <MenuRoundedIcon aria-hidden />
+        <span>{t('store.departments.menu')}</span>
+      </button>
+      {usado ? (
+        <Suspense fallback={null}>
+          <DepartmentsMenu open={abierto} onClose={() => setAbierto(false)} storeSlug={storeSlug} storeId={storeId} />
+        </Suspense>
+      ) : null}
+    </>
   )
 }
 

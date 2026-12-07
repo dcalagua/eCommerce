@@ -163,7 +163,7 @@ export function BrandLogoWall({
             >
               {conLogo ? (
                 <>
-                  <BrandLogo name={brand.name} url={brand.logoUrl ?? null} size={44} marco="limpio" />
+                  <BrandLogo name={brand.name} url={brand.logoUrl ?? null} size={44} ancho={112} marco="limpio" />
                   {/* Con logotipo, el nombre pequeño debajo: no todos los
                       logotipos se leen a 44 px. */}
                   <Typography

@@ -61,7 +61,7 @@ describe('una respuesta anterior al Theme Engine', () => {
 })
 
 describe('cada preset llega entero', () => {
-  it.each(['universal', 'retail', 'premium', 'catalog'] as const)('%s', (preset) => {
+  it.each(['universal', 'retail', 'premium', 'catalog', 'departments'] as const)('%s', (preset) => {
     const tienda = publicStoreSchema.parse({ ...FILA_ANTIGUA, theme_preset: preset })
 
     const tema = resolveStoreTheme(tienda)

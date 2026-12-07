@@ -90,7 +90,7 @@ describe('la frontera de la vitrina declara su tema', () => {
     expect(frontera).toHaveAttribute('data-store-theme', 'universal')
   })
 
-  it.each(['retail', 'premium', 'catalog'] as const)('%s llega al DOM', async (preset) => {
+  it.each(['retail', 'premium', 'catalog', 'departments'] as const)('%s llega al DOM', async (preset) => {
     const frontera = await pintar({ theme_preset: preset })
 
     expect(frontera).toHaveAttribute('data-store-theme', preset)

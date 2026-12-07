@@ -1037,7 +1037,7 @@ function CategoryCollectionBlock({
   // Rediseño v3 · En Universal la disposición POR DEFECTO son círculos, como
   // la sección de familias de su lámina. Si el comercio eligió otra en el
   // bloque, manda la suya.
-  const circulos = preset === 'universal' && disposicion === 'tiles'
+  const circulos = (preset === 'universal' || preset === 'departments') && disposicion === 'tiles'
 
   return (
     <Stack component="section" aria-label={etiqueta} sx={{ gap: 1.5 }}>

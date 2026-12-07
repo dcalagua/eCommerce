@@ -58,6 +58,7 @@ import { categoryBarAllSlug, categoryBarItems, categoryTrail, rollUpCategoryCoun
 import { hitToPublicProduct } from './search'
 import { promotionHref } from './promotions'
 import { homeMeta } from './seo'
+import { findSizeAttributes, formatAttributeParam, parseAttributeParam } from './sizeFinder'
 
 /**
  * La vista rápida se carga APARTE.
@@ -94,6 +95,13 @@ const StoreCatalogToolbar = lazyPage(() =>
 const StoreFilterPanel = lazyPage(() =>
   import('./components/StoreFilterPanel').then((m) => ({ default: m.StoreFilterPanel })),
 )
+/** Solo se descarga en las tiendas cuyo catálogo se busca por medida. */
+const DepartmentsRail = lazyPage(() =>
+  import('./components/DepartmentsRail').then((modulo) => ({ default: modulo.DepartmentsRail })),
+)
+const StoreSizeFinder = lazyPage(() =>
+  import('./components/StoreSizeFinder').then((m) => ({ default: m.StoreSizeFinder })),
+)
 const StoreSortMenu = lazyPage(() =>
   import('./components/StoreSortMenu').then((m) => ({ default: m.StoreSortMenu })),
 )
@@ -109,6 +117,9 @@ const StoreSortMenu = lazyPage(() =>
 const StoreFilterDrawer = lazyPage(() =>
   import('./components/StoreFilterDrawer').then((m) => ({ default: m.StoreFilterDrawer })),
 )
+
+/** Las facetas de toda la tienda, casi sin productos: las opciones del buscador por medida. */
+const UNIVERSO_ATRIBUTOS_QUERY: SearchQuery = { term: '', filters: {}, sort: 'relevance', limit: 1, offset: 0 }
 
 /** Cuántos resultados por página. El «ver más» suma otra tanda. */
 const PAGE_SIZE = 24
@@ -165,9 +176,10 @@ export function StoreHomePage() {
    * Rediseño v3 · Migas desde «Inicio» y total junto al título: retail y
    * universal (sus dos láminas de catálogo lo piden igual).
    */
-  const plpMigas = plpRetail || tema.preset === 'universal'
+  const departamentos = tema.preset === 'departments'
+  const plpMigas = plpRetail || departamentos || tema.preset === 'universal'
   /** Universal: las familias viven en el panel de filtros, sin píldoras. */
-  const sinPildoras = tema.preset === 'universal'
+  const sinPildoras = departamentos || tema.preset === 'universal'
   const { pathname, hash } = useLocation()
   const [params, setParams] = useSearchParams()
 
@@ -203,6 +215,10 @@ export function StoreHomePage() {
    * `?oferta=1` y mezclaba los descuentos de otras campañas.
    */
   const campanaId = params.get('campana')?.trim() || null
+  /** Atributos del PIM (`?at=codigo:valor;…`): hoy los pone el buscador por medida. */
+  const atParam = params.get('at')
+  const atributos = useMemo(() => parseAttributeParam(atParam), [atParam])
+  const hayAtributos = Object.keys(atributos).length > 0
   const sortParam = params.get('sort')
   const sort: SearchSort = (SORTS as readonly string[]).includes(sortParam ?? '')
     ? (sortParam as SearchSort)
@@ -279,12 +295,13 @@ export function StoreHomePage() {
         ...(campanaId ? { promotion: campanaId } : {}),
         ...(priceMin ? { priceMin } : {}),
         ...(priceMax ? { priceMax } : {}),
+        ...(hayAtributos ? { attributes: atributos } : {}),
       },
       sort,
       limit: PAGE_SIZE,
       offset: 0,
     }),
-    [search, categorySlug, brands, availability, soloOferta, campanaId, sort, priceMin, priceMax],
+    [search, categorySlug, brands, availability, soloOferta, campanaId, sort, priceMin, priceMax, hayAtributos, atributos],
   )
 
   const filtered = Boolean(
@@ -295,7 +312,8 @@ export function StoreHomePage() {
       soloOferta ||
       campanaId ||
       priceMin ||
-      priceMax,
+      priceMax ||
+      hayAtributos,
   )
 
   /**
@@ -584,6 +602,22 @@ export function StoreHomePage() {
   const priceBounds = first?.facets.price ?? null
 
   /**
+   * Buscador por medida. Las facetas salen del resultado YA filtrado, así que
+   * con cualquier filtro puesto las opciones se piden aparte, sobre toda la
+   * tienda. En las que no venden por medida esa consulta no llega a salir.
+   */
+  const medidaEnResultado = findSizeAttributes(first?.facets.attributes ?? []) !== null
+  const universoAtributos = useCatalogPages(
+    hayAtributos || (filtered && medidaEnResultado) ? storeSlug : undefined,
+    UNIVERSO_ATRIBUTOS_QUERY,
+  )
+  const facetasAtributos = useMemo(
+    () => (filtered ? universoAtributos.data?.pages[0] : first)?.facets.attributes ?? [],
+    [filtered, universoAtributos.data, first],
+  )
+  const medida = findSizeAttributes(facetasAtributos)
+
+  /**
    * Opciones del panel lateral.
    *
    * Las CATEGORIAS salen de la lista completa de la tienda, no de las facetas.
@@ -648,7 +682,7 @@ export function StoreHomePage() {
    * y reordenar por nombre habría enterrado las marcas que de verdad se compran.
    */
   const directorioMarcas = catalogo && hash === '#marcas'
-  const brandsConLogo = usePublicBrands(catalogo && !directorioMarcas ? null : store.store_id)
+  const brandsConLogo = usePublicBrands(catalogo && !directorioMarcas && !departamentos ? null : store.store_id)
   const logosPorMarca = useMemo(() => {
     const mapa = new Map<string, string | null>()
     for (const marca of brandsConLogo.data ?? []) mapa.set(marca.code, marca.logo_url)
@@ -735,7 +769,7 @@ export function StoreHomePage() {
    * mismo de otra forma, y devolver el scroll al principio haría perder el
    * sitio a quien solo quería reordenar.
    */
-  const listaVista = `${catalogo}|${categorySlug ?? ''}|${brands.join(',')}|${search.trim()}`
+  const listaVista = `${catalogo}|${categorySlug ?? ''}|${brands.join(',')}|${search.trim()}|${atParam ?? ''}`
   const listaPrevia = useRef(listaVista)
   useEffect(() => {
     if (listaPrevia.current === listaVista) return
@@ -804,6 +838,15 @@ export function StoreHomePage() {
         onRemove: () => update('b', brands.filter((otra) => otra !== code).join(',') || null),
       })
     }
+    for (const [code, values] of Object.entries(atributos)) {
+      const faceta = facetasAtributos.find((item) => item.code === code)
+      const nombres = values.map((value) => faceta?.values.find((item) => item.code === value)?.name ?? value)
+      puestos.push({
+        id: `at:${code}`,
+        label: `${faceta?.name ?? code}: ${nombres.join(', ')}`,
+        onRemove: () => update('at', formatAttributeParam({ ...atributos, [code]: [] })),
+      })
+    }
     if (priceMin || priceMax) {
       puestos.push({
         id: 'precio',
@@ -836,6 +879,8 @@ export function StoreHomePage() {
     }
     return puestos
   }, [
+    atributos,
+    facetasAtributos,
     campanaId,
     promotions.data,
     categorySlug,
@@ -863,11 +908,24 @@ export function StoreHomePage() {
    * respuesta a «¿dónde estoy?», que en una lista de 400 filas es la primera
    * pregunta.
    */
+  /** «205 · 55 · 16»: la medida puesta, con los nombres del catálogo. */
+  const medidaElegida = medida
+    ? [medida.width, medida.profile, medida.rim]
+        .flatMap((faceta) =>
+          faceta
+            ? (atributos[faceta.code] ?? []).map(
+                (value) => faceta.values.find((item) => item.code === value)?.name ?? value,
+              )
+            : [],
+        )
+        .join(' · ')
+    : ''
   const tituloCatalogo = search.trim()
     ? `${t('store.catalog.resultsFor')} "${search.trim()}"`
     : (trail.at(-1)?.name ??
        (brands.length === 1 ? brandOptions.find((b) => b.code === brand)?.name : undefined) ??
        (directorioMarcas ? t('store.catalog.brandsTitle') : undefined) ??
+       (medidaElegida ? t('store.size.resultTitle').replace('{size}', medidaElegida) : undefined) ??
        t('store.catalog.all'))
 
   /** «Ofertas» es una página con nombre, no un interruptor sobre el catálogo. */
@@ -966,7 +1024,7 @@ export function StoreHomePage() {
     }
     // Rediseño v3 · el catálogo retail no lleva fila encima (lámina de
     // catálogo): la campaña va DENTRO de la rejilla.
-    if (filaDelCatalogo && tema.preset !== 'retail') secciones.push({ id: filaDelCatalogo, enabled: true, maxItems: 6 })
+    if (filaDelCatalogo && tema.preset !== 'retail' && !departamentos) secciones.push({ id: filaDelCatalogo, enabled: true, maxItems: 6 })
     // «Marcas» de la cabecera lleva a `?ver=todo#marcas`. Sin esto el ancla no
     // tenía destino en el catálogo y el enlace no hacía nada: el directorio de
     // marcas se pinta aquí, con la configuración del comercio si la tiene.
@@ -975,7 +1033,7 @@ export function StoreHomePage() {
       secciones.push({ ...(marcas ?? { id: 'brands' as const }), enabled: true })
     }
     return { version: 1 as const, sections: secciones }
-  }, [catalogo, cargandoPortada, tema.layout, tema.preset, hash, filaDelCatalogo])
+  }, [catalogo, cargandoPortada, tema.layout, tema.preset, departamentos, hash, filaDelCatalogo])
 
   /**
    * ¿Lo destacado se pinta como sección propia?
@@ -1050,7 +1108,7 @@ export function StoreHomePage() {
    */
   const fotoDeRespaldo = useMemo(() => {
     const mapa: Record<string, { imageUrl: string; imageAlt: null; imageFit: 'contain' }> = {}
-    if (tema.preset !== 'retail' && tema.preset !== 'universal') return mapa
+    if (tema.preset !== 'retail' && tema.preset !== 'universal' && tema.preset !== 'departments') return mapa
     const padre = new Map((categories.data ?? []).map((c) => [c.category_id, c.parent_id]))
     // Los productos que llegan de la BÚSQUEDA traen el slug de su familia y no
     // el id: se resuelve con el mismo árbol.
@@ -1126,6 +1184,27 @@ export function StoreHomePage() {
    */
   const navegacion = useStoreNavigation(storeSlug)
 
+  // El carrusel de «Departamentos»: las hijas de la familia elegida o, en «Todo
+  // el catálogo», las raíces. En una búsqueda no se ofrece cambiar de familia.
+  const familiaElegida = (categories.data ?? []).find((c) => c.slug === categorySlug)
+  const familiasDelCarrusel = familiaElegida
+    ? (categories.data ?? [])
+        .filter((c) => c.parent_id === familiaElegida.category_id)
+        .map((c) => ({ slug: c.slug, name: c.name, imageUrl: categoryMedia[c.category_id]?.imageUrl ?? null }))
+    : vistaTodo
+      ? familias.map((f) => ({ slug: f.slug, name: f.name, imageUrl: f.imageUrl ?? null }))
+      : []
+
+  // El banner solo se adelanta si es lo primero que el comercio puso en su portada.
+  const heroPrimero =
+    departamentos && !catalogo && !cargandoPortada && layoutAPintar.sections.find((s) => s.enabled)?.id === 'hero'
+  const heroAparte = heroPrimero
+    ? { ...layoutAPintar, sections: layoutAPintar.sections.filter((s) => s.id === 'hero') }
+    : null
+  const restoDePortada = heroPrimero
+    ? { ...layoutAPintar, sections: layoutAPintar.sections.filter((s) => s.id !== 'hero') }
+    : layoutAPintar
+
   const datosPortada: HomeSectionData = {
     store,
     storeSlug,
@@ -1172,6 +1251,7 @@ export function StoreHomePage() {
     paginas: navegacion.data ?? [],
     brands: brandOptions,
     brandSelected: brand,
+    brandDirectory: directorioMarcas,
     // Lo mismo que ya sabe la banda de ofertas, sin preguntarlo dos veces.
     hayOfertas: ofertas.length > 0,
     ofertasTotal: ofertasPages.data?.pages[0]?.total ?? ofertas.length,
@@ -1320,14 +1400,43 @@ export function StoreHomePage() {
           una sección, `promotions`, y su sitio es bajo el título, igual que
           antes. En la portada esa cabecera no existe, así que aquí empieza
           todo. */}
-      <HomeComposer layout={layoutAPintar} data={datosPortada} />
+      {/* «Departamentos»: el banner abre la página; el buscador por medida, justo debajo. */}
+      {heroAparte ? <HomeComposer layout={heroAparte} data={datosPortada} /> : null}
+
+      {!cargandoPortada && medida ? (
+        <Suspense fallback={<Skeleton variant="rounded" height={118} />}>
+          <StoreSizeFinder
+            // Un enlace o un chip cambian la medida desde fuera: se vuelve a montar con ella.
+            key={atParam ?? ''}
+            storeSlug={storeSlug}
+            attributes={medida}
+            selection={atributos}
+            onSearch={(next) => setParams(new URLSearchParams({ at: formatAttributeParam(next) ?? '' }))}
+            onClear={quitarFiltros}
+          />
+        </Suspense>
+      ) : null}
+
+      <HomeComposer layout={restoDePortada} data={datosPortada} />
+
+      {departamentos && catalogo && !directorioMarcas ? (
+        <Suspense fallback={null}>
+          <DepartmentsRail
+            storeSlug={storeSlug}
+            categories={familiasDelCarrusel}
+            brands={brandOptions}
+            selectedBrands={brands}
+            onBrand={alternarMarca}
+          />
+        </Suspense>
+      ) : null}
 
       {/* Dos formas de la misma lista, y la diferencia no es de adorno.
           En el CATÁLOGO son píldoras: ahí son un filtro, se comparan de un
           vistazo y se encienden y apagan. En la PORTADA son puertas, y una
           puerta tiene que decir a dónde lleva —de ahí el icono, que separa una
           familia de otra antes de leerla— y cuánto hay detrás. */}
-      {cargandoPortada ? null : catalogo ? (
+      {cargandoPortada || (plpMigas && sinPildoras) ? null : catalogo ? (
         <Stack sx={{ gap: 1 }}>
           {/* Las migas: sin ellas, quien abre «Desodorantes» desde el buscador
               no sabe que esta dentro de «Cuidado personal» ni como subir. */}

@@ -160,6 +160,19 @@ export const THEME_PRESETS: Readonly<Record<ThemePreset, ThemeDefinition>> = {
     productMediaFit: 'contain',
     gridColumns: { xs: 2, sm: 4, lg: 6 },
   },
+  // Gran tienda por departamentos: portada a sangre, círculos y cuatro columnas.
+  departments: {
+    id: 'departments',
+    headerVariant: 'standard',
+    heroVariant: 'product',
+    productCardVariant: 'comfortable',
+    categoryVariant: 'circles',
+    contentWidth: 'xl',
+    imageRatio: 'square',
+    sectionSpacing: 'comfortable',
+    productMediaFit: 'contain',
+    gridColumns: { xs: 2, sm: 3, lg: 4 },
+  },
 } as const
 
 export const DEFAULT_THEME_PRESET: ThemePreset = 'universal'
@@ -184,6 +197,7 @@ export const THEME_FONTS: Readonly<Record<ThemePreset, BrandFont>> = {
   retail: 'archivo',
   premium: 'jost',
   catalog: 'plex',
+  departments: 'plus-jakarta',
 }
 
 /** La fuente que se pinta: la de la tienda si eligió; si no, la del tema. */

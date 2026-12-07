@@ -79,6 +79,7 @@ const ETIQUETA_TEMA: Record<ThemePreset, MessageKey> = {
   retail: 'settings.design.theme.retail',
   premium: 'settings.design.theme.premium',
   catalog: 'settings.design.theme.catalog',
+  departments: 'settings.design.theme.departments',
 }
 
 const AYUDA_TEMA: Record<ThemePreset, MessageKey> = {
@@ -86,6 +87,7 @@ const AYUDA_TEMA: Record<ThemePreset, MessageKey> = {
   retail: 'settings.design.theme.retailHelp',
   premium: 'settings.design.theme.premiumHelp',
   catalog: 'settings.design.theme.catalogHelp',
+  departments: 'settings.design.theme.departmentsHelp',
 }
 
 /**

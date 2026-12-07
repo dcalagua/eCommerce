@@ -263,7 +263,7 @@ describe('el muro de logotipos', () => {
     expect(imagen.style.objectFit).toBe('contain')
     // Y el hueco lo reserva el navegador antes de descargar: sin esto el muro
     // salta al cargar.
-    expect(imagen.getAttribute('width')).toBe('44')
+    expect(imagen.getAttribute('width')).toBe('112')
     expect(imagen.getAttribute('height')).toBe('44')
   })
 
@@ -321,7 +321,7 @@ describe('el muro de logotipos', () => {
       ?.parentElement as HTMLElement
 
     const regla = reglaEn(caja)
-    expect(regla).toContain('width: 44px')
+    expect(regla).toContain('width: 112px')
     expect(regla).toContain('height: 44px')
   })
 

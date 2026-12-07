@@ -100,7 +100,7 @@ export function StoreProductPage() {
   /** Rediseño v3 · la ficha retail con la composición de su lámina. */
   const retail = preset === 'retail'
   /** Rediseño v3 · la ficha universal: tres columnas (lámina de ficha). */
-  const universal = preset === 'universal'
+  const universal = preset === 'universal' || preset === 'departments'
   const { store, storeSlug } = useStorefront()
   const { productSlug } = useParams<{ productSlug: string }>()
 
@@ -1076,7 +1076,7 @@ function AddToCart({
       </Stack>
       {/* Rediseño v3 · Universal: «Comprar ahora» (lámina). Es el mismo añadir
           y, si sale bien, directo al pago: no hay flujo nuevo. */}
-      {preset === 'universal' ? (
+      {preset === 'universal' || preset === 'departments' ? (
         <Button
           variant="outlined"
           fullWidth

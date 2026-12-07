@@ -87,6 +87,15 @@ const CategoryMosaic = lazyPage(() =>
 )
 
 /** 2026-10-04 · Apagada por defecto: no pesa en la portada de quien no la usa. */
+const DepartmentsHero = lazyPage(() =>
+  import('../components/DepartmentsHero').then((modulo) => ({ default: modulo.DepartmentsHero })),
+)
+const DepartmentsRail = lazyPage(() =>
+  import('../components/DepartmentsRail').then((modulo) => ({ default: modulo.DepartmentsRail })),
+)
+const PromoDepartments = lazyPage(() =>
+  import('../components/PromoDepartments').then((modulo) => ({ default: modulo.PromoDepartments })),
+)
 const VideoCarousel = lazyPage(() =>
   import('../components/VideoCarousel').then((modulo) => ({ default: modulo.VideoCarousel })),
 )
@@ -273,6 +282,21 @@ export const HOME_SECTIONS: HomeSectionRegistry = {
     )
 
     if (data.theme.style.heroVariant === 'statement') return editorial
+
+    // «Departamentos»: las campañas vigentes a todo el ancho, rotando. Sin
+    // ninguna, sigue la portada de producto de siempre.
+    if (data.theme.preset === 'departments' && data.theme.style.heroVariant === 'product' && data.promociones.length > 0) {
+      return (
+        <Suspense fallback={<Box className="sf-dep-hero" />}>
+          <DepartmentsHero
+            promotions={data.promociones.slice(0, 6)}
+            assets={data.promoAssets}
+            storeSlug={data.storeSlug}
+            currency={data.store.currency}
+          />
+        </Suspense>
+      )
+    }
 
     const productos = conTope(data.hero, maxItems)
     if (productos.length === 0) return editorial
@@ -473,6 +497,18 @@ export const HOME_SECTIONS: HomeSectionRegistry = {
         />
       )
     }
+    if (presentation?.variant === 'band' && data.theme.preset === 'departments') {
+      return (
+        <Suspense fallback={null}>
+          <PromoDepartments
+            promotions={promos}
+            storeSlug={data.storeSlug}
+            currency={data.store.currency}
+            assets={data.promoAssets}
+          />
+        </Suspense>
+      )
+    }
     // Rediseño v3 · Universal: tres tarjetas de color (lámina «Universal · Home»).
     if (presentation?.variant === 'band' && data.theme.preset === 'universal') {
       return <PromoUniversal promotions={promos} storeSlug={data.storeSlug} currency={data.store.currency} />
@@ -639,6 +675,26 @@ export const HOME_SECTIONS: HomeSectionRegistry = {
           onSelect={data.onSelectBrand}
           seeAllHref={`/s/${data.storeSlug}?ver=todo`}
         />
+      )
+    }
+
+    // «Departamentos»: una fila que se desliza; el muro de treinta marcas se
+    // comía dos pantallas de portada.
+    if (data.theme.preset === 'departments' && presentation?.variant === 'logos' && !data.brandDirectory) {
+      if (marcas.length < 2) return null
+      return (
+        <Stack component="section" aria-label={data.t('store.brands.title')} id="marcas" sx={{ gap: 1.5, scrollMarginTop: 96 }}>
+          <SectionHeading title={data.t('store.brands.title')} />
+          <Suspense fallback={null}>
+            <DepartmentsRail
+              storeSlug={data.storeSlug}
+              categories={[]}
+              brands={marcas}
+              selectedBrands={data.brandSelected ? [data.brandSelected] : []}
+              onBrand={data.onSelectBrand}
+            />
+          </Suspense>
+        </Stack>
       )
     }
 

@@ -1,0 +1,534 @@
+/* Tema «Departamentos»: gran tienda por familias. Blanco, mucho aire y un solo
+   color fuerte, el del comercio. */
+
+.sf-scope[data-store-theme='departments'] {
+  --sf-radius: 16px;
+  --sf-radius-sm: 10px;
+  --sf-btn-radius: var(--sf-pill);
+  --sf-card-price: 22px;
+}
+
+/* ---- Cabecera: logo, menú, buscador grande, cuenta y carrito ------------- */
+.sf-scope[data-store-theme='departments'] .sf-header [role='search'] {
+  max-width: none;
+  width: 100%;
+}
+.sf-scope[data-store-theme='departments'] .sf-search {
+  padding: 0 0 0 16px;
+  overflow: hidden;
+  border-radius: var(--sf-pill);
+  border-color: transparent;
+  background: var(--neutral-soft);
+}
+.sf-scope[data-store-theme='departments'] .sf-search:focus-within {
+  border-color: var(--accent-deep);
+}
+.sf-scope[data-store-theme='departments'] .sf-search .MuiInputBase-root {
+  padding: 8px 0;
+}
+.sf-scope[data-store-theme='departments'] .sf-search .sf-search-submit {
+  display: flex;
+  padding: 0 22px;
+  background: var(--accent-deep);
+  color: #fff;
+}
+.sf-scope[data-store-theme='departments'] .sf-search .sf-search-submit-label {
+  display: none;
+}
+.sf-dep-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--sf-pill);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sf-dep-menu-btn:hover {
+  background: var(--neutral-soft);
+}
+.sf-dep-menu-btn:focus-visible,
+.sf-dep-menu-row:focus-visible,
+.sf-dep-brand:focus-visible,
+.sf-dep-chip:focus-visible,
+.sf-dep-promo:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: -2px;
+}
+@media (max-width: 899.95px) {
+  .sf-dep-menu-btn {
+    order: -1;
+    margin-left: -10px;
+    padding: 0;
+  }
+  .sf-dep-menu-btn > span {
+    display: none;
+  }
+}
+.sf-scope[data-store-theme='departments'] .sf-hdr-action .sf-hdr-icon {
+  background: transparent;
+  color: var(--text);
+}
+.sf-scope[data-store-theme='departments'] .sf-hdr-action[data-tone='favorite'] .sf-hdr-label {
+  display: none;
+}
+.sf-scope[data-store-theme='departments'] .sf-hdr-action[data-tone='cart'] .sf-hdr-icon {
+  background: var(--accent-deep);
+  color: #fff;
+}
+
+/* ---- El menú ------------------------------------------------------------- */
+.sf-dep-menu-head {
+  align-items: center;
+  padding: 14px 12px 14px 24px;
+  background: var(--accent-deep);
+  color: #fff;
+}
+.sf-dep-menu-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 24px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15.5px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.sf-dep-menu-row[data-plain] {
+  min-height: 44px;
+  font-weight: 500;
+}
+.sf-dep-menu-row:hover {
+  background: var(--neutral-soft);
+}
+.sf-dep-menu-row > span {
+  flex: 1;
+}
+.sf-dep-menu-row > img {
+  width: 34px;
+  height: 34px;
+  margin: 0 -6px;
+  object-fit: contain;
+}
+.sf-dep-menu-go {
+  color: var(--muted);
+}
+.sf-dep-menu-sub {
+  display: grid;
+  padding: 0 24px 10px 60px;
+}
+.sf-dep-menu-sub a {
+  padding: 9px 0;
+  color: var(--muted);
+  font-size: 14.5px;
+  text-decoration: none;
+}
+.sf-dep-menu-sub a:hover {
+  color: var(--accent-deep);
+  text-decoration: underline;
+}
+
+/* ---- Portada a sangre ---------------------------------------------------- */
+.sf-scope[data-store-theme='departments'] main:has([data-hero-layout='departments']) {
+  padding-top: 0;
+}
+.sf-scope[data-store-theme='departments'] [data-section-frame='hero']:has(.sf-dep-hero) {
+  padding-inline: 0;
+}
+.sf-dep-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 430px;
+  overflow: hidden;
+  background: var(--accent-deep);
+  color: #fff;
+}
+.sf-dep-hero-img {
+  order: 2;
+  display: block;
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  object-position: 100% 50%;
+  animation: sf-dep-in 0.5s ease;
+}
+.sf-dep-hero-shade {
+  display: none;
+}
+.sf-dep-hero-body {
+  flex: 1;
+}
+.sf-dep-hero-copy {
+  align-items: flex-start;
+  gap: 10px;
+  padding: 28px 24px 24px;
+  animation: sf-dep-in 0.5s ease;
+}
+.sf-dep-hero-badge {
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: var(--sf-deal);
+  color: var(--sf-deal-fg);
+  font-size: 13px;
+  font-weight: 800;
+}
+.sf-scope .sf-dep-hero .sf-dep-hero-title {
+  font-size: clamp(30px, 4.2vw, 62px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.sf-dep-hero-text {
+  margin: 0;
+  max-width: 44ch;
+  font-size: clamp(15px, 1.25vw, 19px);
+  line-height: 1.45;
+}
+.sf-dep-hero-cta {
+  margin-top: 8px;
+  padding: 13px 28px;
+  border-radius: var(--sf-pill);
+  background: #fff;
+  color: #1b1e24;
+  font-size: 15px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+.sf-dep-hero-cta:hover {
+  transform: translateY(-2px);
+}
+.sf-dep-hero :is(a, button):focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #1b1e24;
+}
+.sf-dep-hero-until {
+  font-size: 13px;
+  opacity: 0.9;
+}
+.sf-scope .sf-dep-hero-arrow {
+  display: none;
+}
+.sf-dep-hero-dots {
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  align-items: center;
+  padding: 0 6px;
+  border-radius: var(--sf-pill);
+  background: rgba(16, 20, 28, 0.6);
+}
+.sf-dep-hero-dots button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.sf-dep-hero-pause svg {
+  font-size: 18px;
+}
+.sf-dep-hero-dot::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.6);
+  transition: width 0.2s ease;
+}
+.sf-dep-hero-dot[aria-current='true']::before {
+  width: 22px;
+  background: #fff;
+}
+@media (min-width: 900px) {
+  .sf-dep-hero {
+    display: block;
+    height: clamp(400px, 34vw, 600px);
+    min-height: 0;
+  }
+  .sf-dep-hero-img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-position: 50% 50%;
+  }
+  .sf-dep-hero-img + .sf-dep-hero-shade {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent-deep) 94%, transparent) 0%, color-mix(in srgb, var(--accent-deep) 82%, transparent) 44%, transparent 66%);
+  }
+  .sf-dep-hero-body {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 100%;
+    max-width: var(--sf-content-w);
+    margin: 0 auto;
+    padding: 0 88px;
+  }
+  .sf-dep-hero-copy {
+    gap: 16px;
+    max-width: min(50%, 640px);
+    padding: 0 0 20px;
+  }
+  .sf-scope .sf-dep-hero-arrow {
+    display: inline-flex;
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    width: 48px;
+    height: 48px;
+    margin-top: -24px;
+    background: #fff;
+    color: #1b1e24;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+  }
+  .sf-scope .sf-dep-hero-arrow:hover {
+    background: #eef0f3;
+  }
+  .sf-dep-hero-arrow[data-side='prev'] {
+    left: 20px;
+  }
+  .sf-dep-hero-arrow[data-side='next'] {
+    right: 20px;
+  }
+  .sf-dep-hero-dots {
+    bottom: 18px;
+  }
+}
+@keyframes sf-dep-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---- Familias en círculos grandes ---------------------------------------- */
+.sf-scope[data-store-theme='departments'] [data-category-circle] {
+  width: clamp(104px, 11vw, 172px);
+  gap: 14px;
+}
+.sf-scope[data-store-theme='departments'] [data-category-circle] .eb-circle {
+  width: clamp(96px, 10vw, 152px);
+  height: clamp(96px, 10vw, 152px);
+  border: 0;
+  background: var(--neutral-soft);
+}
+.sf-scope[data-store-theme='departments'] [data-category-circle] .eb-circle svg {
+  font-size: clamp(38px, 4vw, 60px);
+}
+.sf-scope[data-store-theme='departments'] [data-category-circle] .eb-circle img {
+  object-fit: contain;
+  padding: 13%;
+}
+:root:not([data-theme='dark']) .sf-scope[data-store-theme='departments'] [data-category-circle] .eb-circle img,
+:root:not([data-theme='dark']) .sf-dep-chip-disc img {
+  mix-blend-mode: multiply;
+}
+
+/* ---- Bloques de campaña -------------------------------------------------- */
+.sf-dep-promos {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.sf-dep-promo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 190px;
+  overflow: hidden;
+  border-radius: var(--sf-radius);
+  background: var(--accent-deep);
+  color: #fff;
+  text-decoration: none;
+}
+.sf-dep-promo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% 50%;
+  transition: transform 0.4s ease;
+}
+.sf-dep-promo:hover img {
+  transform: scale(1.04);
+}
+.sf-dep-promo img + .sf-dep-promo-shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-deep) 94%, transparent) 0%, color-mix(in srgb, var(--accent-deep) 80%, transparent) 54%, transparent 78%);
+}
+.sf-dep-promo-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 62%;
+  padding: 24px;
+}
+.sf-scope .sf-dep-promo .sf-dep-promo-title {
+  font-size: clamp(20px, 2vw, 30px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.sf-dep-promo-see {
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 900px) {
+  .sf-dep-promos:not([data-count='1']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sf-dep-promos[data-count='3'] > :first-child {
+    grid-column: 1 / -1;
+  }
+  .sf-dep-promo {
+    min-height: 260px;
+  }
+  .sf-dep-promo-copy {
+    padding: 32px;
+  }
+}
+
+/* ---- Tarjeta de producto: foto limpia y precio grande -------------------- */
+.sf-scope[data-store-theme='departments'] .eb-card {
+  border-color: transparent;
+  box-shadow: none;
+}
+.sf-scope[data-store-theme='departments'] .eb-card:hover {
+  border-color: var(--sf-line);
+}
+.sf-scope[data-store-theme='departments'] .eb-card-badge {
+  border-radius: 6px;
+  background: var(--sf-deal);
+  color: var(--sf-deal-fg);
+  box-shadow: none;
+  font-weight: 800;
+}
+
+.sf-scope[data-store-theme='departments'] .eb-card-state[data-stock='in'] {
+  display: none;
+}
+
+/* ---- Catálogo: carrusel de familias o marcas ----------------------------- */
+.sf-dep-rail {
+  min-width: 0;
+}
+.sf-dep-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+  width: 112px;
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+.sf-dep-chip:hover {
+  color: var(--accent-deep);
+}
+.sf-dep-chip-disc {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--neutral-soft);
+  color: var(--accent-deep);
+}
+.sf-dep-chip-disc svg {
+  font-size: 38px;
+}
+.sf-dep-chip-disc img {
+  width: 74%;
+  height: 74%;
+  object-fit: contain;
+}
+.sf-dep-brand {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 140px;
+  height: 76px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--sf-radius-sm);
+  /* Blanco siempre: los logotipos vienen preparados para fondo blanco. */
+  background: #fff;
+  color: #1b1e24;
+  font: inherit;
+  cursor: pointer;
+}
+.sf-dep-brand:hover {
+  border-color: var(--accent-deep);
+}
+.sf-dep-brand[aria-pressed='true'] {
+  border-color: var(--accent-deep);
+  box-shadow: inset 0 0 0 1px var(--accent-deep);
+}
+.sf-dep-brand-name {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sf-dep-hero *,
+  .sf-dep-hero-dot::before,
+  .sf-dep-promo img {
+    animation: none;
+    transition: none;
+  }
+  .sf-dep-hero-cta:hover,
+  .sf-dep-promo:hover img {
+    transform: none;
+  }
+}
+
+/* Más aire entre secciones en la portada, y la marca a la izquierda en el móvil. */
+@media (min-width: 900px) {
+  .sf-scope[data-store-theme='departments'] main:has(.sf-dep-hero) > .MuiStack-root {
+    gap: 44px;
+  }
+}
+@media (max-width: 899.95px) {
+  .sf-scope[data-store-theme='departments'] .sf-header .MuiToolbar-root > :first-child {
+    margin-right: auto;
+  }
+}

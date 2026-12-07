@@ -26,12 +26,13 @@ import {
  */
 
 describe('el preset', () => {
-  it('acepta los cuatro y solo los cuatro', () => {
-    for (const preset of ['universal', 'retail', 'premium', 'catalog'] as const) {
+  it('acepta los cinco y solo los cinco', () => {
+    for (const preset of ['universal', 'retail', 'premium', 'catalog', 'departments'] as const) {
       expect(normalizeThemePreset(preset)).toBe(preset)
     }
     expect(Object.keys(THEME_PRESETS).sort()).toEqual([
       'catalog',
+      'departments',
       'premium',
       'retail',
       'universal',
@@ -92,11 +93,11 @@ describe('los presets como datos', () => {
     expect(universal.gridColumns).toEqual({ xs: 2, sm: 3, lg: 5 })
   })
 
-  it('los cuatro se distinguen entre si: un preset que no cambia nada no es un preset', () => {
+  it('los cinco se distinguen entre si: un preset que no cambia nada no es un preset', () => {
     const firmas = Object.values(THEME_PRESETS).map((d) =>
       JSON.stringify({ ...d, id: null }),
     )
-    expect(new Set(firmas).size).toBe(4)
+    expect(new Set(firmas).size).toBe(5)
   })
 })
 

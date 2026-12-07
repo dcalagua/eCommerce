@@ -172,9 +172,22 @@ export const publicStoreSchema = z.object({
 export type PublicStore = z.infer<typeof publicStoreSchema>
 
 /**
+ * Ruta del logo de una MARCA. La marca es de la sociedad y no de la tienda, así
+ * que su carpeta es `{org}/company/{company}/brands/…` (la que exige el CHECK
+ * `brands_logo_ref`) y no la de `ASSET_PATH_RE`.
+ */
+const BRAND_LOGO_PATH_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/company\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/brands\/[A-Za-z0-9_-]+\.[A-Za-z0-9]+$/i
+
+const brandLogoRef = z
+  .string()
+  .refine((value) => /^https:\/\//i.test(value) || BRAND_LOGO_PATH_RE.test(value))
+  .nullable()
+  .catch(null)
+
+/**
  * Una marca con producto publicado en esta tienda (Storefront V2 · P02).
  *
- * `logo_url` pasa por `assetRef`, el MISMO filtro que el logo de la tienda: una
+ * `logo_url` pasa por `brandLogoRef`, con la misma regla que el logo de la tienda: una
  * URL `https://` externa o una ruta del bucket privado, y nada más. El filtro
  * no es cosmético — sin él, un `javascript:` guardado en la columna acabaría en
  * el `src` de un `<img>` del dominio de la vitrina—. Lo que no pasa el filtro
@@ -185,7 +198,7 @@ export const publicBrandSchema = z.object({
   store_id: z.string().uuid(),
   code: z.string().min(1),
   name: z.string().min(1),
-  logo_url: assetRef,
+  logo_url: brandLogoRef,
 })
 export type PublicBrand = z.infer<typeof publicBrandSchema>
 

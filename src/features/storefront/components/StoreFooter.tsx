@@ -150,7 +150,7 @@ export function StoreFooter({ store, storeSlug }: { store: PublicStore; storeSlu
 
   // Universal (lámina 2026-10-13): marca a la izquierda y cuatro columnas de
   // tienda grande. Las mismas piezas que el pie organizado, en su orden.
-  if (organizado && preset === 'universal') {
+  if (organizado && (preset === 'universal' || preset === 'departments')) {
     return (
       <PieUniversal
         store={store}
