@@ -121,9 +121,11 @@
   flex: 1;
 }
 .sf-dep-menu-row > img {
-  width: 34px;
-  height: 34px;
-  margin: 0 -6px;
+  width: 46px;
+  height: 46px;
+  margin: 0 -6px 0 -8px;
+  border-radius: 10px;
+  background: #fff;
   object-fit: contain;
 }
 .sf-dep-menu-go {
@@ -131,7 +133,7 @@
 }
 .sf-dep-menu-sub {
   display: grid;
-  padding: 0 24px 10px 60px;
+  padding: 0 24px 10px 70px;
 }
 .sf-dep-menu-sub a {
   padding: 9px 0;
@@ -328,27 +330,64 @@
   }
 }
 
-/* ---- Familias en círculos grandes ---------------------------------------- */
+/* ---- Familias: tarjetas blancas con foto ---------------------------------- */
 .sf-scope[data-store-theme='departments'] [data-category-circle] {
-  width: clamp(104px, 11vw, 172px);
-  gap: 14px;
+  overflow: hidden;
+  flex-grow: 1;
+  width: clamp(138px, 9.3vw, 168px);
+  max-width: 200px;
+  gap: 0;
+  padding-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  /* Blanco también de noche: las fotos vienen sobre blanco. */
+  background: #fff;
+  color: #1b1e24;
+  transition: border-color 0.2s ease;
 }
 .sf-scope[data-store-theme='departments'] [data-category-circle] .eb-circle {
-  width: clamp(96px, 10vw, 152px);
-  height: clamp(96px, 10vw, 152px);
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   border: 0;
-  background: var(--neutral-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 .sf-scope[data-store-theme='departments'] [data-category-circle] .eb-circle svg {
-  font-size: clamp(38px, 4vw, 60px);
+  font-size: 56px;
 }
 .sf-scope[data-store-theme='departments'] [data-category-circle] .eb-circle img {
   object-fit: contain;
-  padding: 13%;
+  padding: 0;
+  transition: transform 0.35s ease;
 }
-:root:not([data-theme='dark']) .sf-scope[data-store-theme='departments'] [data-category-circle] .eb-circle img,
-:root:not([data-theme='dark']) .sf-dep-chip-disc img {
-  mix-blend-mode: multiply;
+/* El nombre: dos líneas reservadas, para que las tarjetas midan igual. */
+.sf-scope[data-store-theme='departments'] [data-category-circle] > :last-child {
+  display: grid;
+  place-items: center;
+  min-height: 2.5em;
+  padding: 0 10px;
+  font-size: 14px;
+}
+.sf-scope[data-store-theme='departments'] [data-category-circle]:hover {
+  border-color: var(--accent-deep);
+}
+.sf-scope[data-store-theme='departments'] [data-category-circle]:hover .eb-circle {
+  transform: none;
+  box-shadow: none;
+}
+.sf-scope[data-store-theme='departments'] [data-category-circle]:hover .eb-circle img {
+  transform: scale(1.08);
+}
+.sf-scope[data-store-theme='departments'] [data-category-circle]:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: -2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sf-scope[data-store-theme='departments'] [data-category-circle]:hover .eb-circle img {
+    transform: none;
+  }
 }
 
 /* ---- Bloques de campaña -------------------------------------------------- */
@@ -466,19 +505,23 @@
 .sf-dep-chip-disc {
   display: grid;
   place-items: center;
-  width: 92px;
-  height: 92px;
+  width: 104px;
+  height: 104px;
   overflow: hidden;
-  border-radius: 50%;
-  background: var(--neutral-soft);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: #fff;
   color: var(--accent-deep);
+}
+.sf-dep-chip:hover .sf-dep-chip-disc {
+  border-color: var(--accent-deep);
 }
 .sf-dep-chip-disc svg {
   font-size: 38px;
 }
 .sf-dep-chip-disc img {
-  width: 74%;
-  height: 74%;
+  width: 90%;
+  height: 90%;
   object-fit: contain;
 }
 .sf-dep-brand {
@@ -487,7 +530,7 @@
   flex-shrink: 0;
   width: 140px;
   height: 76px;
-  padding: 8px;
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--sf-radius-sm);
   /* Blanco siempre: los logotipos vienen preparados para fondo blanco. */
