@@ -36,7 +36,10 @@ const TIRES: Tire[] = [
   { name: 'Llanta 175 R13C', attrs: { jch_ancho: 'v-175', jch_perfil: 'sin-perfil', jch_aro: 'v-13' } },
 ]
 
-function render(tires: Tire[], route: string) {
+/** El buscador es un bloque de la portada personalizada: sin él no se pinta. */
+const CON_BUSCADOR = { version: 3, sections: [], custom: true, blocks: [{ id: 'medidas', type: 'sizes', enabled: true, settings: {} }] }
+
+function render(tires: Tire[], route: string, home_layout: unknown = CON_BUSCADOR) {
   const sent: Record<string, unknown>[] = []
   holder.client = createFakeSupabase({
     rpc: {
@@ -73,7 +76,7 @@ function render(tires: Tire[], route: string) {
       store_navigation_for_slug: () => [],
     },
     tables: {
-      public_stores: [{ store_id: STORE, slug: 'llantas', name: 'Llantas', currency: 'USD', accent_color: '#172a68', logo_url: null, banner_url: null }],
+      public_stores: [{ store_id: STORE, slug: 'llantas', name: 'Llantas', currency: 'USD', accent_color: '#172a68', logo_url: null, banner_url: null, home_layout }],
       public_categories: [],
       public_products: [],
     },
@@ -128,13 +131,17 @@ describe('buscador por medida', () => {
     await waitFor(() => expect(screen.queryByText('Llanta 175/70 R13')).not.toBeInTheDocument())
   }, 20000)
 
-  it('una medida sin resultados lo dice y deja el buscador a mano', async () => {
+  it('un enlace con una medida sin resultados lo dice y deja quitarla', async () => {
     render(TIRES, '/s/llantas?at=jch_ancho:v-205;jch_perfil:v-70;jch_aro:v-13')
     expect(await screen.findByText('Sin resultados', {}, { timeout: 8000 })).toBeInTheDocument()
-    await finder()
-    expect(screen.getByRole('combobox', { name: 'Ancho' })).toHaveValue('v-205')
-    await userEvent.click(screen.getByRole('button', { name: 'Quitar medida' }))
-    expect((await screen.findAllByText('Llanta 205/55 R16')).length).toBeGreaterThan(0)
+    await userEvent.click(screen.getAllByRole('button', { name: /limpiar|quitar/i })[0]!)
+    await waitFor(() => expect(screen.queryByText('Sin resultados')).not.toBeInTheDocument())
+  }, 20000)
+
+  it('sin el bloque, ni la portada ni el catálogo lo enseñan', async () => {
+    render(TIRES, '/s/llantas?ver=todo', null)
+    expect((await screen.findAllByText('Llanta 205/55 R16', {}, { timeout: 8000 })).length).toBeGreaterThan(0)
+    expect(screen.queryByRole('region', { name: 'Buscar por medida' })).not.toBeInTheDocument()
   }, 20000)
 
   it('una tienda sin medidas no lo ve ni paga consultas por él', async () => {

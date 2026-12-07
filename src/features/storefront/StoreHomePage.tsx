@@ -1286,7 +1286,7 @@ export function StoreHomePage() {
   }
 
   const buscadorMedida =
-    !cargandoPortada && medida ? (
+    bloques && medida ? (
       <Suspense fallback={<Skeleton variant="rounded" height={118} />}>
         <StoreSizeFinder
           // Un enlace o un chip cambian la medida desde fuera: se vuelve a montar con ella.
@@ -1432,7 +1432,7 @@ export function StoreHomePage() {
           una sección, `promotions`, y su sitio es bajo el título, igual que
           antes. En la portada esa cabecera no existe, así que aquí empieza
           todo. */}
-      {/* «Departamentos»: el banner abre la página; el buscador por medida, justo debajo. */}
+      {/* El buscador por medida solo sale si el comercio lo puso como bloque de su portada. */}
       {bloques ? (
         <Suspense fallback={<StoreLandingSkeleton />}>
           <HomeBlocks blocks={bloques} data={datosPortada} sizeFinder={buscadorMedida} />
@@ -1440,8 +1440,6 @@ export function StoreHomePage() {
       ) : null}
 
       {heroAparte && !bloques ? <HomeComposer layout={heroAparte} data={datosPortada} /> : null}
-
-      {bloques ? null : buscadorMedida}
 
       {bloques ? null : <HomeComposer layout={restoDePortada} data={datosPortada} />}
 
