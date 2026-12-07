@@ -32,6 +32,34 @@ it('un dominio sin verificar no abre nada, y el comercio no puede verificárselo
   ).toMatch(/permission denied/)
 })
 
+it('tampoco naciendo verificado en una tienda nueva', async () => {
+  await db.query(
+    `insert into public.tenant_entitlements (organization_id, company_id, entitlement_code, is_active, source)
+     values ($1, $2, 'ecommerce.content.white_label', true, 'hub') on conflict do nothing`,
+    [TENANT_A.organizationId, TENANT_A.companyId],
+  )
+  const owner = claimsFor(TENANT_A, {
+    sub: TENANT_A.ownerId, email: TENANT_A.adminEmail, companies: [{ id: TENANT_A.companyId, role: 'owner' }],
+  })
+  const id = 'd0e10000-0000-4000-8000-000000000001'
+  await db.query(
+    `insert into public.stores (id, organization_id, company_id, slug, name, currency)
+     values ($1, $2, $3, 'otra-tienda', 'Otra', 'PEN')`,
+    [id, TENANT_A.organizationId, TENANT_A.companyId],
+  )
+  expect(
+    await expectFailure(() =>
+      asRole(db, 'authenticated', owner, async () =>
+        db.query(
+          `insert into public.store_settings (store_id, organization_id, company_id, custom_domain_status, custom_domain_verified_at)
+           values ($1, $2, $3, 'verified', now())`,
+          [id, TENANT_A.organizationId, TENANT_A.companyId],
+        ),
+      ),
+    ),
+  ).toMatch(/DOMINIO_SOLO_SERVIDOR/)
+})
+
 it('verificado, abre con y sin www; suspendida la tienda, no', async () => {
   await db.query(`update public.store_settings set custom_domain_status = 'verified', custom_domain_verified_at = now()`)
   expect(await slug('llantas.pe')).toBe(TENANT_A.storeSlug)
