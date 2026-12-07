@@ -3942,6 +3942,7 @@ export const en: Readonly<Record<MessageKey, string>> = {
     'payments.field.fee': 'Fee',
     'payments.field.code': 'Code',
     'payments.field.codeHelp': 'What you call this method: lowercase, no spaces.',
+    'payments.field.methodNameHelp': 'Type the brand (Yape, Plin, Visa, Mastercard, American Express, Diners) and its logo will show in the store. For a transfer, name the bank here or in the instructions: BCP, Interbank, BBVA or Scotiabank.',
     'payments.field.methodName': 'Display name',
     'payments.field.provider': 'Provider',
     'payments.field.providerHelp':

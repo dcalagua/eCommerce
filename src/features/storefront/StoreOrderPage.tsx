@@ -5,6 +5,7 @@ import { Box, Button, Card, Chip, Divider, GlobalStyles, Stack, Typography } fro
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
+import { PaymentLogos } from '@/shared/ui/PaymentLogos'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { formatMoney } from '@/shared/lib/format'
@@ -437,6 +438,9 @@ export function StoreOrderPage() {
           <Typography component="h2" sx={{ fontSize: TS.cardTitle, fontWeight: 800, mb: 1 }}>
             {t('store.order.payment')}
           </Typography>
+          <Stack aria-hidden direction="row" sx={{ flexWrap: 'wrap', gap: 0.5, mb: 0.75, '&:empty': { display: 'none' } }}>
+            <PaymentLogos method={medio} height={24} decorative />
+          </Stack>
           <Typography sx={{ fontSize: TS.body, fontWeight: 700 }}>
             {medio.display_name}
           </Typography>

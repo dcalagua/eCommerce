@@ -705,6 +705,7 @@ export const esBackoffice = {
   'payments.field.fee': 'Comisión',
   'payments.field.code': 'Código',
   'payments.field.codeHelp': 'Cómo llamas tú a este medio: minúsculas, sin espacios.',
+  'payments.field.methodNameHelp': 'Escribe la marca (Yape, Plin, Visa, Mastercard, American Express, Diners) y su logo saldrá en la tienda. Para una transferencia, nombra el banco aquí o en las instrucciones: BCP, Interbank, BBVA o Scotiabank.',
   'payments.field.methodName': 'Nombre visible',
   'payments.field.provider': 'Proveedor',
   'payments.field.providerHelp':
