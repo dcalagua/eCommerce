@@ -76,6 +76,12 @@ export type CspInput = {
    * un tenant cobra con tarjeta sería pagar el riesgo entre todos.
    */
   paymentGatewayOrigins?: readonly string[]
+  /**
+   * Píxeles de Meta y Google (2026-12-07). Apagado por defecto: abre
+   * `script-src` a terceros, así que solo el despliegue que los use lo enciende
+   * (`VITE_STOREFRONT_PIXELS=true`). El consentimiento se pide aparte.
+   */
+  trackingPixels?: boolean
 }
 
 /**
@@ -114,13 +120,17 @@ export function contentSecurityPolicy(input: CspInput): string {
 
   // Vacío mientras no haya pasarela configurada: sin ella, `script-src` sigue
   // siendo `'self'` y `frame-src` solo admite este origen.
+  const pixelScripts = input.trackingPixels ? ['https://connect.facebook.net', 'https://www.googletagmanager.com'] : []
+  const pixelBeacons = input.trackingPixels
+    ? ['https://www.facebook.com', 'https://www.googletagmanager.com', 'https://*.google-analytics.com']
+    : []
   const gateway = [...new Set(input.paymentGatewayOrigins ?? [])]
 
   const directives: Array<[string, string[]]> = [
     ['default-src', ["'none'"]],
     [
       'script-src',
-      ["'self'", ...input.inlineScriptHashes.map((hash) => `'${hash}'`), ...gateway],
+      ["'self'", ...input.inlineScriptHashes.map((hash) => `'${hash}'`), ...gateway, ...pixelScripts],
     ],
     // La ventana de Culqi trae su hoja de estilos, sus logos y su tipografía.
     ['style-src', ["'self'", "'unsafe-inline'", GOOGLE_FONTS_CSS, ...gateway]],
@@ -128,8 +138,8 @@ export function contentSecurityPolicy(input: CspInput): string {
     // Las imágenes de producto viven en el Storage del proyecto (contrato:
     // bucket con ruta por tenant), así que el origen de Supabase basta. `blob:`
     // es la previsualización local al subir una imagen desde el backoffice.
-    ['img-src', ["'self'", 'data:', 'blob:', ...api, MAP_TILES, ...gateway]],
-    ['connect-src', ["'self'", ...api, ...sockets, ...gateway, MAP_GEOCODER]],
+    ['img-src', ["'self'", 'data:', 'blob:', ...api, MAP_TILES, ...gateway, ...pixelBeacons]],
+    ['connect-src', ["'self'", ...api, ...sockets, ...gateway, MAP_GEOCODER, ...pixelBeacons]],
     // 2026-10-04 · Los videos de la portada viven en el mismo Storage que las
     // fotos. Sin esta línea `default-src 'none'` los bloquea en producción. `blob:`
     // es la vista previa local al subir uno desde el backoffice.

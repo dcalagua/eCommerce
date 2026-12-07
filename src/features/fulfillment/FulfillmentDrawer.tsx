@@ -21,6 +21,7 @@ import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { formatDateTime, formatMoney } from '@/shared/lib/format'
 import { FormDrawer } from '@/shared/ui/FormDrawer'
+import { ManualTracking } from './ManualTracking'
 import { useFeedback } from '@/shared/ui/feedback-context'
 import { DeliveryProofs } from './DeliveryProofs'
 import { FulfillmentError } from './errors'
@@ -405,6 +406,10 @@ export function FulfillmentDrawer({
                   ))}
                 </TableBody>
               </Table>
+            )}
+
+            {lastShipment && lastShipment.provider_code === null && (
+              <ManualTracking key={lastShipment.id} shipment={lastShipment} disabled={!canOperate} />
             )}
 
             {lastShipment && (

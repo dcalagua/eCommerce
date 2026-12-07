@@ -97,6 +97,9 @@ const DepartmentsMenu = lazyPage(() =>
  * vez abierto, el cajón se queda montado y se cierra como siempre. Desmontarlo
  * al cerrar lo haría desaparecer de golpe.
  */
+const StoreMarketing = lazyPage(() =>
+  import('./components/StoreMarketing').then((m) => ({ default: m.StoreMarketing })),
+)
 const AssistantDrawer = lazyPage(() =>
   import('./components/AssistantDrawer').then((modulo) => ({ default: modulo.AssistantDrawer })),
 )
@@ -275,6 +278,9 @@ export function StorefrontLayout() {
               Aquí van, en una línea al pie del contenido, dentro del mismo
               contenedor que el catálogo: sin banda de fondo propia y sin ancho
               propio, que es lo que arrastraba la página en horizontal. */}
+          <Suspense fallback={null}>
+            <StoreMarketing storeId={store.store_id} storeSlug={storeSlug as string} inCheckout={enCheckout} />
+          </Suspense>
           <StoreFooter store={store} storeSlug={storeSlug as string} />
           {/* N07 · Holgura bajo el pie en el teléfono: al final del scroll, lo
               último de la página tiene que poder quedar POR ENCIMA de los dos

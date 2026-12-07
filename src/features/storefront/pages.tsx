@@ -1,11 +1,11 @@
 import LoginRoundedIcon from '@mui/icons-material/LoginRounded'
 import StorefrontRoundedIcon from '@mui/icons-material/StorefrontRounded'
 import { Box, Button, Card, Stack, Typography } from '@mui/material'
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { BrandLockup } from '@/shared/ui/BrandLockup'
 import { TS } from '@/theme/tokens'
-import { useDefaultStoreSlug } from './default-store'
+import { useDefaultStoreSlug, useDomainStoreSlug } from './default-store'
 
 /**
  * Pantallas sueltas fuera de la vitrina de una tienda.
@@ -44,6 +44,11 @@ export function LandingPage() {
   // guard del backoffice, que la necesita para no dejar a un comprador atrapado
   // en un cartel sin salida.
   const { slug, name: storeName } = useDefaultStoreSlug()
+
+  // En el dominio de un comercio, la raíz ES su tienda.
+  const domain = useDomainStoreSlug()
+  if (domain.isLoading) return null
+  if (domain.slug) return <Navigate to={`/s/${domain.slug}`} replace />
 
   return (
     <Box sx={{ display: 'grid', placeItems: 'center', minHeight: '100dvh', p: { xs: 2, md: 6 } }}>

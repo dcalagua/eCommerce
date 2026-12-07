@@ -91,7 +91,19 @@ export async function trackStorefrontEvents(
   if (error) return
 }
 
+/** Quien además quiera enterarse (los píxeles, con consentimiento). Uno como mucho. */
+let listener: ((event: StorefrontEvent) => void) | null = null
+
+export function setStorefrontEventListener(next: typeof listener): void {
+  listener = next
+}
+
 /** Dispara y olvida. Es la forma en que lo llaman los componentes. */
 export function track(storeSlug: string, ...events: StorefrontEvent[]): void {
   void trackStorefrontEvents(storeSlug, events).catch(() => {})
+  try {
+    if (listener) events.forEach(listener)
+  } catch {
+    // La medición no manda sobre la tienda.
+  }
 }

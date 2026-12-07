@@ -26,6 +26,7 @@ import {
   fetchZones,
   inspectReturn,
   noteTracking,
+  setTracking,
   openShipment,
   receiveReturn,
   saveMethod,
@@ -274,6 +275,11 @@ export function useOpenShipment() {
       openShipment(input),
     onSuccess: invalidate,
   })
+}
+
+export function useSetTracking() {
+  const invalidate = useInvalidateFulfillment()
+  return useMutation({ mutationFn: setTracking, onSuccess: invalidate })
 }
 
 export function useNoteTracking() {

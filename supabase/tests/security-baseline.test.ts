@@ -154,6 +154,12 @@ const ANON_SURFACE: Record<
   delivery_districts_for_slug: { clase: 'publicado', porque: 'nombres de los distritos que atiende la tienda' },
   // JCH · qué medida lleva cada vehículo, tal como la publica el comercio.
   vehicle_fitments_for_slug: { clase: 'publicado', porque: 'medidas por vehículo publicadas por la tienda' },
+  // Marketing · doble confirmación: escribe un pendiente y manda UN correo cada 12 h por dirección.
+  newsletter_subscribe: { clase: 'techo', porque: 'ESCRIBE un pendiente: techo por tienda; tenant del slug; respuesta única' },
+  newsletter_confirm: { clase: 'secreto', porque: 'secreto de 244 bits que solo viaja en el correo' },
+  newsletter_unsubscribe: { clase: 'secreto', porque: 'secreto de baja de 244 bits que solo viaja en el correo' },
+  store_slug_for_domain: { clase: 'publicado', porque: 'el slug de la tienda activa con ese dominio VERIFICADO' },
+  store_marketing_for_slug: { clase: 'publicado', porque: 'si hay boletín y los ids públicos de medición' },
   delivery_options_for_slug: { clase: 'publicado', porque: 'métodos de entrega publicados' },
   gift_card_balance_for_slug: { clase: 'secreto', porque: 'código de 96 bits; no distingue "no existe" de "otra tienda"' },
   order_by_token: { clase: 'secreto', porque: 'token de pedido de 256 bits' },
@@ -235,10 +241,10 @@ describe('la superficie anónima es una lista cerrada', () => {
    * publica esta tabla; sin este test, el documento y el código se separan en la
    * primera función nueva y nadie se entera hasta la siguiente auditoría.
    */
-  it('el reparto por clase es 19 publicado · 9 secreto · 3 techo · 1 recogido', () => {
+  it('el reparto por clase es 21 publicado · 11 secreto · 4 techo · 1 recogido', () => {
     const cuenta = { publicado: 0, secreto: 0, techo: 0, recogido: 0 }
     for (const entry of Object.values(ANON_SURFACE)) cuenta[entry.clase] += 1
-    expect(cuenta).toEqual({ publicado: 19, secreto: 9, techo: 3, recogido: 1 })
+    expect(cuenta).toEqual({ publicado: 21, secreto: 11, techo: 4, recogido: 1 })
   })
 
   /**

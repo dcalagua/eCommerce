@@ -14,6 +14,7 @@ import ArticleRoundedIcon from '@mui/icons-material/ArticleRounded'
 import FactCheckRoundedIcon from '@mui/icons-material/FactCheckRounded'
 import RequestQuoteRoundedIcon from '@mui/icons-material/RequestQuoteRounded'
 import RateReviewRoundedIcon from '@mui/icons-material/RateReviewRounded'
+import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded'
 import LocalOfferRoundedIcon from '@mui/icons-material/LocalOfferRounded'
 import LocalShippingRoundedIcon from '@mui/icons-material/LocalShippingRounded'
 import RouteRoundedIcon from '@mui/icons-material/RouteRounded'
@@ -151,6 +152,14 @@ export const NAV_ITEMS: NavItem[] = [
     label: 'nav.promotions',
     icon: <LocalOfferRoundedIcon fontSize="small" />,
     capability: 'promotions',
+    group: 'catalog',
+  },
+  {
+    to: '/app/marketing',
+    label: 'nav.marketing',
+    icon: <CampaignRoundedIcon fontSize="small" />,
+    capability: 'promotions',
+    permission: 'store.manage',
     group: 'catalog',
   },
   {

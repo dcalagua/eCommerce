@@ -303,6 +303,8 @@ function renderStorefront(fake: FakeSupabase, route: string) {
 
 beforeEach(() => {
   holder.client = null
+  // «Lo último que viste» de otra prueba pintaría el producto dos veces.
+  localStorage.removeItem(`ebim.recent.${STORE}`)
 })
 
 

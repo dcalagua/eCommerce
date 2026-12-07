@@ -46,6 +46,8 @@ import { CheckoutStepRow } from './components/CheckoutStepRow'
 import { PaymentPicker } from './components/PaymentPicker'
 import { useDeliveryOptions, useStoreDeliveryMethods, useStoreDistricts, type StorePickupPoint } from './delivery'
 import { defaultPaymentCode, usePaymentMethods } from './payment'
+import { subscribeNewsletter, useStoreMarketing } from './newsletter'
+import { pixelEvent } from './pixels'
 import { CardFields } from './components/CardFields'
 import {
   TokenizacionError,
@@ -335,6 +337,8 @@ export function StoreCheckoutPage() {
    * dirección de un pedido que falló no tiene por qué quedar en la libreta.
    */
   const [guardarDireccion, setGuardarDireccion] = useState(false)
+  const { data: marketing } = useStoreMarketing(storeSlug)
+  const [quiereNovedades, setQuiereNovedades] = useState(false)
   const [nombreDireccion, setNombreDireccion] = useState('')
 
   /** «Nueva dirección»: campos de entrega vacíos (el país se queda) y el foco en la calle. */
@@ -854,6 +858,20 @@ export function StoreCheckoutPage() {
       })
     },
     onSuccess: (order, variables) => {
+      // Antes de navegar: la URL del pedido lleva su secreto y no se mide.
+      pixelEvent({
+        type: 'purchase',
+        orderNumber: order.order_number,
+        total: Number(order.grand_total),
+        currency: order.currency,
+      })
+      if (quiereNovedades && marketing?.newsletter) {
+        void subscribeNewsletter({
+          storeSlug,
+          email: variables.values.customerEmail,
+          source: 'checkout',
+        }).catch(() => undefined)
+      }
       forgetPurchaseOrder(storeSlug)
       // El intento se cierra y el carrito se vacía SOLO cuando el servidor
       // confirmó el pedido. Si se vaciara al enviar, un error de red dejaría al
@@ -1358,6 +1376,18 @@ export function StoreCheckoutPage() {
                   locating={ubicando}
                   messageKey={avisoMapa}
                 />
+                {/* Boletín: nunca premarcada, y el correo se confirma aparte. */}
+                {marketing?.newsletter && (
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={quiereNovedades}
+                        onChange={(evento) => setQuiereNovedades(evento.target.checked)}
+                      />
+                    }
+                    label={t('store.newsletter.checkout')}
+                  />
+                )}
                 {/* N06 · Guardar en la libreta lo que se escribió aquí, si no está ya. */}
                 {puedeGuardarDireccion && (
                   <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ gap: 1.5, alignItems: { sm: 'center' } }}>

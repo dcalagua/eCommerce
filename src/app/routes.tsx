@@ -155,6 +155,12 @@ const StoreAccountPage = lazyPage(() =>
 const QuickOrderPage = lazyPage(() =>
   import('@/features/storefront/quick-order/QuickOrderPage').then((m) => ({ default: m.QuickOrderPage })),
 )
+const StoreNewsletterPage = lazyPage(() =>
+  import('@/features/storefront/StoreNewsletterPage').then((m) => ({ default: m.StoreNewsletterPage })),
+)
+const MarketingPage = lazyPage(() =>
+  import('@/features/marketing/MarketingPage').then((m) => ({ default: m.MarketingPage })),
+)
 const StoreUnsubscribePage = lazyPage(() =>
   import('@/features/notifications/StoreUnsubscribePage').then((m) => ({ default: m.StoreUnsubscribePage })),
 )
@@ -286,6 +292,7 @@ export const routes: RouteObject[] = [
           // P10: campanas, cupones y tarjetas regalo. Gateado por la capacidad
           // `promotions`: sin el addon los pedidos cuestan el precio de lista,
           // que es exactamente lo que costaban antes de esta fase.
+          { path: 'marketing', element: gated('promotions', <MarketingPage />) },
           { path: 'promotions', element: gated('promotions', <PromotionsPage />) },
           // P11: portada, páginas, bloques y sinónimos de búsqueda. Gateado por
           // `content.cms`: sin el addon la vitrina pinta el hero de
@@ -351,6 +358,7 @@ export const routes: RouteObject[] = [
       // sesión: el secreto del enlace es la autorización, y la página pide
       // confirmar antes de llamar para que un filtro de correo no dé de baja a
       // nadie al abrir el enlace.
+      { path: 'newsletter', element: withSuspense(<StoreNewsletterPage />) },
       { path: 'unsubscribe', element: withSuspense(<StoreUnsubscribePage />) },
       // Confirmación del pedido. El número va en la URL para que el comprador
       // pueda guardarla o compartirla; el detalle llega por estado de

@@ -532,6 +532,15 @@ export async function openShipment(input: {
   if (error) throw fulfillmentErrorFromDb(error)
 }
 
+export async function setTracking(input: { shipmentId: string; number: string; url: string }): Promise<void> {
+  const { error } = await client().rpc('shipment_set_tracking', {
+    p_shipment_id: input.shipmentId,
+    p_tracking_number: input.number,
+    p_tracking_url: input.url.trim() === '' ? null : input.url.trim(),
+  })
+  if (error) throw fulfillmentErrorFromDb(error)
+}
+
 export async function noteTracking(input: {
   shipmentId: string
   status: string
