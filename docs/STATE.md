@@ -11,8 +11,9 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## JCH Llantas, fases 1 a 4 (2026-12-07) — SOLO LOCAL
-Commits locales en `dev`; **ninguna migración aplicada en QAS y ninguna función desplegada**. Guía y orden:
+## JCH Llantas, fases 1 a 4 (2026-12-07)
+**Base y funciones aplicadas en QAS el 2026-12-07** (7 migraciones en una transacción, sin registro en el historial;
+`checkout` v24, `create-order` v34, `notifications-dispatch` v25). Falta publicar la aplicación. Guía y orden:
 `docs/operacion/SALIDA_EN_VIVO_JCH.md`.
 - **1–2:** distritos, agencia y días hábiles; buscador por vehículo; vistos recientemente; foto de entrega y
   `/app/mi-reparto`; búsqueda por conjunto (10 000 productos); conector ERP; dominio propio verificado.

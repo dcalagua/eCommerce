@@ -1,6 +1,7 @@
 # Salida en vivo de JCH Llantas
 
-Nada de esto está aplicado todavía. El orden importa: la base va antes que la aplicación.
+En QAS ya están la base (paso 1) y las funciones (paso 2.1) desde el 2026-12-07. Lo demás está pendiente.
+En otro ambiente el orden importa: la base va antes que la aplicación.
 
 ## 1. Base de datos
 
