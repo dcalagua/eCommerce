@@ -426,6 +426,7 @@ export const BOUNDARIES: readonly Boundary[] = [
     serverSide: [
       'order_suggestions, order_suggestion_items y demand_forecasts con RLS default deny (20260902180000)',
       'ebim.suggest_order — devuelve FILAS con su motivo; no crea nada',
+      'weekly_forecast_write (solo servidor) y planning_weekly_review — piloto semanal (20261207200000)',
       'cada línea sugerida guarda por qué: una cifra que nadie discute es una que nadie corrige',
     ],
   },

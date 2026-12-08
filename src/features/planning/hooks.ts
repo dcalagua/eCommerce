@@ -4,11 +4,12 @@ import {
   fetchProductLabels,
   fetchSuggestionItems,
   fetchSuggestions,
+  fetchWeeklyReview,
   previewSuggestion,
   saveSuggestion,
   setSuggestionStatus,
 } from './api'
-import type { Forecast, Suggestion, SuggestionItem } from './types'
+import type { Forecast, Suggestion, SuggestionItem, WeeklyReview } from './types'
 
 /**
  * Estado de planificación en el cliente.
@@ -23,7 +24,10 @@ export const PLANNING_KEY = ['planning'] as const
 export const suggestionsKey = () => [...PLANNING_KEY, 'suggestions'] as const
 export const suggestionItemsKey = (id: string | null) =>
   [...PLANNING_KEY, 'items', id ?? 'none'] as const
-export const forecastsKey = () => [...PLANNING_KEY, 'forecasts'] as const
+export const forecastsKey = (storeId: string | null) =>
+  [...PLANNING_KEY, 'forecasts', storeId ?? 'none'] as const
+export const weeklyReviewKey = (storeId: string | null) =>
+  [...PLANNING_KEY, 'weekly-review', storeId ?? 'none'] as const
 export const productLabelsKey = (ids: readonly string[]) =>
   [...PLANNING_KEY, 'product-labels', [...ids].sort().join(',')] as const
 
@@ -45,8 +49,22 @@ export function useSuggestionItems(id: string | null): UseQueryResult<Suggestion
   })
 }
 
-export function useForecasts(): UseQueryResult<Forecast[]> {
-  return useQuery({ queryKey: forecastsKey(), queryFn: fetchForecasts, retry: false })
+export function useForecasts(storeId: string | null): UseQueryResult<Forecast[]> {
+  return useQuery({
+    queryKey: forecastsKey(storeId),
+    queryFn: () => fetchForecasts(storeId!),
+    enabled: storeId !== null,
+    retry: false,
+  })
+}
+
+export function useWeeklyReview(storeId: string | null): UseQueryResult<WeeklyReview | null> {
+  return useQuery({
+    queryKey: weeklyReviewKey(storeId),
+    queryFn: () => fetchWeeklyReview(storeId!),
+    enabled: storeId !== null,
+    retry: false,
+  })
 }
 
 export function usePreviewSuggestion() {

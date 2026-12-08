@@ -19,7 +19,8 @@
     "bundle:report": "node scripts/bundle-report.mjs",
     "scan:secrets": "node scripts/secret-scan.mjs",
     "check:edge": "node scripts/check-edge.mjs",
-    "smoke:qas": "node scripts/qas-smoke.mjs"
+    "smoke:qas": "node scripts/qas-smoke.mjs",
+    "prevision": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/prevision/cli.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

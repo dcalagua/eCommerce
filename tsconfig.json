@@ -29,7 +29,8 @@
     "vite.config.ts",
     "eslint.config.js",
     "supabase/functions/_shared",
-    "supabase/tests"
+    "supabase/tests",
+    "scripts/prevision"
   ],
   "exclude": [
     "supabase/tests/fixtures/entitlements-v1"

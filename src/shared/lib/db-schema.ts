@@ -99,6 +99,8 @@ export const SUGGEST_ORDER_RPC = 'suggest_order'
 // --- Cierre · item 11 · Sugerido v2 (20260914151000) ------------------------
 /** `ebim.suggest_order_v2` — historial en dos ventanas, temporada, surtido y ATP; cae a v1. */
 export const SUGGEST_ORDER_V2_RPC = 'suggest_order_v2'
+/** Piloto de previsión semanal (20261207200000). Sin `satisfies` hasta regenerar los tipos. */
+export const PLANNING_WEEKLY_REVIEW_RPC = 'planning_weekly_review'
 
 
 // --- IA medida (migración 20260910100000) ----------------------------------
