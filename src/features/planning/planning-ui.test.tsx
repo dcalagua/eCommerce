@@ -80,7 +80,12 @@ function lineaV2(extra: Record<string, unknown> = {}) {
 }
 
 function backend(
-  options: { entitlements?: string[]; lineas?: Array<Record<string, unknown>> } = {},
+  options: {
+    entitlements?: string[]
+    lineas?: Array<Record<string, unknown>>
+    previsiones?: Array<Record<string, unknown>>
+    rpc?: Record<string, (args: Record<string, unknown>) => unknown>
+  } = {},
 ): FakeSupabase {
   const { entitlements = PLANIFICACION, lineas = [lineaV2()] } = options
   return createFakeSupabase({
@@ -147,7 +152,7 @@ function backend(
         },
       ],
       order_suggestion_items: [],
-      demand_forecasts: [],
+      demand_forecasts: options.previsiones ?? [],
       products: [
         { id: PRODUCTO, organization_id: ORG, company_id: COMPANY_A, store_id: STORE_A, name: 'Arroz Extra 5 kg', sku: 'ARZ-5' },
       ],
@@ -158,6 +163,7 @@ function backend(
       // exactamente lo mismo. Desde el cierre (item 11) la pantalla llama a v2,
       // que explica cada línea y cae él solo a `historic_v1`.
       suggest_order_v2: () => lineas,
+      ...(options.rpc ?? {}),
     },
   })
 }
@@ -394,5 +400,96 @@ describe('sugerido v2', () => {
       await screen.findByText('Ninguna línea tiene disponibilidad ahora: no hay nada que guardar.'),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Guardar sugerido' })).toBeDisabled()
+  })
+})
+
+describe('la previsión de los próximos 7 días', () => {
+  const fila = (n: number, extra: Record<string, unknown>) => ({
+    product_id: `66666666-6666-4666-8666-66666666660${n}`,
+    sku: `SKU-${n}`,
+    name: `Producto ${n}`,
+    forecast: 40,
+    remaining: 40,
+    sellable: 100,
+    cover_days: 20,
+    status: 'ok',
+    reason: null,
+    ...extra,
+  })
+  const revision = (extra: Record<string, unknown> = {}) => ({
+    model_code: 'weekly_avg4_v1',
+    period_start: '2026-12-07',
+    period_end: '2026-12-13',
+    generated_at: '2026-12-07T10:00:00Z',
+    expired: false,
+    items: [
+      fila(1, { status: 'review', sellable: 12 }),
+      fila(2, { status: 'insufficient', reason: 'no_stock', sellable: null, cover_days: null }),
+      fila(3, {}),
+    ],
+    ...extra,
+  })
+  const previsionDe = (store: string, n: number) => ({
+    id: `77777777-7777-4777-8777-77777777770${n}`,
+    organization_id: ORG,
+    company_id: COMPANY_A,
+    store_id: store,
+    product_id: PRODUCTO,
+    period_start: '2026-12-01',
+    period_end: '2026-12-31',
+    forecast_quantity: `${n}11`,
+    confidence: null,
+    model_code: 'naive_v1',
+    products: { name: `Previsión ${n}` },
+  })
+
+  beforeEach(() => {
+    window.location.hash = '#prevision'
+  })
+
+  it('dice qué revisar, y lo que no sabe lo llama «datos insuficientes» con su motivo', async () => {
+    const user = userEvent.setup()
+    const fake = backend({ rpc: { planning_weekly_review: () => revision() } })
+    pintar(fake)
+    const zona = within(await screen.findByRole('region', { name: 'Próximos 7 días' }))
+
+    expect(zona.getByRole('row', { name: /Producto 1.*Por revisar.*40.*12/ })).toBeInTheDocument()
+    const sinDatos = zona.getByRole('row', { name: /Producto 2/ })
+    expect(sinDatos).toHaveTextContent('Datos insuficientes')
+    expect(sinDatos).toHaveTextContent('Sin existencia registrada')
+    expect(sinDatos).not.toHaveTextContent('Alcanza')
+    expect(zona.getByText(/Promedio de 4 semanas/)).toBeInTheDocument()
+    // La tienda que se pide es la activa.
+    expect(fake.state.rpcCalls).toContainEqual({ name: 'planning_weekly_review', args: { p_store_id: STORE_A } })
+
+    await user.click(zona.getByRole('tab', { name: 'Por revisar (1)' }))
+    expect(zona.getByText('Producto 1')).toBeInTheDocument()
+    expect(zona.queryByText('Producto 3')).not.toBeInTheDocument()
+  })
+
+  it('un estado desconocido no se lee como que alcanza', async () => {
+    pintar(backend({ rpc: { planning_weekly_review: () => revision({ items: [fila(9, { status: 'otro' })] }) } }))
+    expect(await screen.findByRole('row', { name: /Producto 9/ })).toHaveTextContent('Datos insuficientes')
+  })
+
+  it('avisa cuando la previsión venció', async () => {
+    pintar(backend({ rpc: { planning_weekly_review: () => revision({ expired: true }) } }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('ya venció')
+  })
+
+  it('sin la función en la base, la pestaña queda como siempre; y solo la tienda activa', async () => {
+    pintar(
+      backend({
+        previsiones: [previsionDe(STORE_A, 1), previsionDe('88888888-8888-4888-8888-888888888888', 2)],
+        rpc: {
+          planning_weekly_review: () => {
+            throw { code: 'PGRST202', message: 'Could not find the function' }
+          },
+        },
+      }),
+    )
+    expect(await screen.findByText('Previsión 1')).toBeInTheDocument()
+    expect(screen.queryByText('Previsión 2')).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Próximos 7 días' })).not.toBeInTheDocument()
   })
 })

@@ -6,6 +6,7 @@ export {
   DEMAND_FORECASTS_TABLE,
   SUGGEST_ORDER_RPC,
   SUGGEST_ORDER_V2_RPC,
+  PLANNING_WEEKLY_REVIEW_RPC,
   PRODUCTS_TABLE,
 } from '@/shared/lib/db-schema'
 
@@ -163,6 +164,44 @@ export const forecastSchema = z.object({
   product_name: z.string().nullable().default(null),
 })
 export type Forecast = z.infer<typeof forecastSchema>
+
+// --- Piloto de previsión semanal ---------------------------------------------
+
+export const WEEKLY_STATUSES = ['review', 'insufficient', 'ok'] as const
+export type WeeklyStatus = (typeof WEEKLY_STATUSES)[number]
+
+/** Por qué no se puede afirmar nada de un producto. */
+export const WEEKLY_REASONS = [
+  'no_history', 'expired', 'no_warehouse', 'shared_warehouse', 'no_stock', 'stale_stock', 'kit_component',
+] as const
+
+const weeklyItemSchema = z.object({
+  product_id: z.string().uuid(),
+  sku: z.string(),
+  name: z.string(),
+  /** Unidades base de los 7 días; null si el producto no tiene previsión. */
+  forecast: z.number().nullable(),
+  /** Lo que queda por vender del periodo, contando hoy. */
+  remaining: z.number().nullable(),
+  /** Disponible menos colchón. null: no hay existencia fiable. */
+  sellable: z.number().nullable(),
+  /** La regla de Inventario, para comparar: días de cobertura al ritmo de 30 días. */
+  cover_days: z.number().nullable(),
+  // Un estado que esta versión no conoce no puede leerse como «todo bien».
+  status: z.enum(WEEKLY_STATUSES).catch('insufficient'),
+  reason: z.enum(WEEKLY_REASONS).nullable().catch(null),
+})
+export type WeeklyItem = z.infer<typeof weeklyItemSchema>
+
+export const weeklyReviewSchema = z.object({
+  model_code: z.string().nullable(),
+  period_start: z.string().nullable(),
+  period_end: z.string().nullable(),
+  generated_at: z.string().nullable(),
+  expired: z.boolean(),
+  items: weeklyItemSchema.array(),
+})
+export type WeeklyReview = z.infer<typeof weeklyReviewSchema>
 
 /** Ventanas de historial que la pantalla ofrece, en días. */
 export const SUGGEST_WINDOWS = [15, 30, 60, 90] as const

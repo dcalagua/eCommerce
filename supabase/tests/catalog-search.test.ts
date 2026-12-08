@@ -326,6 +326,9 @@ describe('filtros y facetas, contados en el SERVIDOR', () => {
       'Zapatilla Runner',
     ])
     expect(names(await search(null, { attributes: { color: ['azul'] } }))).toEqual([])
+    // AND entre atributos: uno que no existe no deja pasar nada. Mal escrito, tampoco revienta.
+    expect(names(await search(null, { attributes: { color: ['rojo'], talla: ['m'] } }))).toEqual([])
+    expect(names(await search(null, { attributes: { color: 'rojo' } }))).toEqual([])
   })
 
   it('las facetas llegan CONTADAS: el navegador no cuenta nada', async () => {
@@ -451,6 +454,13 @@ describe('autocompletado', () => {
 
   it('con un solo caracter no sugiere nada: seria el catalogo entero', async () => {
     expect(await suggest('z')).toEqual([])
+  })
+
+  it('con dos letras sugiere por COMIENZO de palabra; con tres, tambien dentro', async () => {
+    const labels = async (q: string) => (await suggest(q)).map((s) => String(s.label))
+    expect(await labels('ru')).toContain('Zapatilla Runner')
+    expect(await labels('un')).not.toContain('Zapatilla Runner')
+    expect(await labels('unn')).toContain('Zapatilla Runner')
   })
 
   it('no sugiere lo NO publicado', async () => {

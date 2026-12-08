@@ -19,7 +19,9 @@ import { usePagedRows } from '@/shared/ui/usePagedRows'
 import { EmptyState, ErrorState } from '@/shared/ui/states'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { termLabel } from '@/shared/i18n/codeLabels'
+import { useTenant } from '@/features/tenant/tenant-context'
 import { useForecasts } from './hooks'
+import { WeeklyReviewSection } from './WeeklyReviewSection'
 
 /**
  * Previsión de demanda: cuánto se espera vender, por producto y periodo.
@@ -34,7 +36,8 @@ import { useForecasts } from './hooks'
  */
 export function ForecastsSection() {
   const { t } = useI18n()
-  const query = useForecasts()
+  const { activeStore } = useTenant()
+  const query = useForecasts(activeStore?.id ?? null)
 
   // `?buscar=<producto>#prevision` (2026-11-23): el Análisis IA lleva a la
   // previsión de ESE producto, no a la lista entera.
@@ -57,7 +60,6 @@ export function ForecastsSection() {
 
   return (
     <Stack spacing={2}>
-      <Typography sx={{ color: 'var(--muted)' }}>{t('planning.forecasts.help')}</Typography>
       {((todas?.length ?? 0) > 0 || search) && (
         <Box sx={{ minWidth: { xs: '100%', sm: 300 } }}>
           <SearchField
@@ -68,7 +70,13 @@ export function ForecastsSection() {
           />
         </Box>
       )}
-
+      <WeeklyReviewSection
+        key={activeStore?.id ?? 'sin-tienda'}
+        storeId={activeStore?.id ?? null}
+        search={search}
+      />
+      <Typography component="h2" variant="h6">{t('weeklyForecast.all')}</Typography>
+      <Typography sx={{ color: 'var(--muted)' }}>{t('planning.forecasts.help')}</Typography>
       <Card>
         {query.isPending && <TableSkeleton columns={5} />}
         {query.isError && <ErrorState error={query.error} onRetry={() => void query.refetch()} />}

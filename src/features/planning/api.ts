@@ -5,6 +5,7 @@ import {
   DEMAND_FORECASTS_TABLE,
   ORDER_SUGGESTIONS_TABLE,
   ORDER_SUGGESTION_ITEMS_TABLE,
+  PLANNING_WEEKLY_REVIEW_RPC,
   PRODUCTS_TABLE,
   SUGGEST_ORDER_V2_RPC,
   forecastSchema,
@@ -13,11 +14,13 @@ import {
   suggestedLineSchema,
   suggestionItemSchema,
   suggestionSchema,
+  weeklyReviewSchema,
   type Forecast,
   type SuggestedLine,
   type Suggestion,
   type SuggestionItem,
   type SuggestionStatus,
+  type WeeklyReview,
 } from './types'
 
 /**
@@ -199,10 +202,12 @@ const FORECAST_SELECT =
   'id, product_id, variant_id, territory_id, period_start, period_end, ' +
   'forecast_quantity::text, confidence::text, model_code, products(name)'
 
-export async function fetchForecasts(): Promise<Forecast[]> {
+/** Las previsiones de UNA tienda: la RLS separa sociedades, no tiendas de la misma. */
+export async function fetchForecasts(storeId: string): Promise<Forecast[]> {
   const { data, error } = await client()
     .from(DEMAND_FORECASTS_TABLE)
     .select(FORECAST_SELECT)
+    .eq('store_id', storeId)
     .order('period_start', { ascending: false })
 
   if (error) throw planningErrorFromDb(error)
@@ -215,6 +220,21 @@ export async function fetchForecasts(): Promise<Forecast[]> {
   })
 
   return forecastSchema.array().parse(filas)
+}
+
+/**
+ * La previsión de los próximos 7 días frente a la existencia. `null` = no hay
+ * nada que enseñar aquí: la base todavía no tiene la función (PGRST202), o el
+ * rol no lee previsiones. En los dos casos la pestaña sigue como siempre.
+ */
+export async function fetchWeeklyReview(storeId: string): Promise<WeeklyReview | null> {
+  const { data, error } = await client().rpc(PLANNING_WEEKLY_REVIEW_RPC, { p_store_id: storeId })
+  if (error) {
+    const mapped = planningErrorFromDb(error)
+    if (error.code === 'PGRST202' || mapped.code === 'SIN_PERMISO') return null
+    throw mapped
+  }
+  return weeklyReviewSchema.parse(data)
 }
 
 // ---------------------------------------------------------------------------
