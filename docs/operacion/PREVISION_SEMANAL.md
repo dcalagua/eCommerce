@@ -124,6 +124,6 @@ No requiere aplicar nada en QAS:
 ## Pendiente antes de un piloto con ventas reales
 
 - Conseguir ventas reales por producto y día (ERP del cliente o una tienda en producción): miquimica en QAS no sirve.
-- Decidir dónde corre y con qué frecuencia (hoy es manual) y habilitar esa tienda en el proceso.
+- Activar la corrida automática de los lunes: está preparada y sin conectar ([PREVISION_RENDER.md](PREVISION_RENDER.md)).
 - `demand_forecasts_product_fk` no exige que el producto sea de la misma sociedad. El proceso lo valida, pero un
   administrador que escriba la tabla directamente podría cruzarlo. Es anterior al piloto.

@@ -84,6 +84,8 @@ service-account*.json
 
 # Scripts sueltos de Python (la app no usa Python).
 *.py
+# El proceso de prevision (Render) si es producto.
+!jobs/**/*.py
 *.pyc
 __pycache__/
 
