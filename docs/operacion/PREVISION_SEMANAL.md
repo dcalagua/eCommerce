@@ -8,6 +8,12 @@ Se ve en **Planificación → Previsión**. Estado: **solo local**; nada aplicad
 La fuente del piloto es la **referencia** (promedio de 4 semanas). El candidato todavía no se ha medido con ventas
 reales, y el proceso no permite promoverlo con datos sintéticos.
 
+## Medición en QAS: miquimica (2026-12-07, solo lectura)
+
+**No se puede evaluar: 0 de 448 productos cumplen las reglas y no hay ningún corte que medir.** Hay 74 pedidos desde el
+10 de julio (72 sin cancelar, ninguno después del 23 de noviembre). Al menos 41 de esos 72 llevan correo de demo o
+prueba. El producto simple con más movimiento tiene 10 pedidos. No se bajaron los umbrales para forzar un resultado.
+
 ## Resultado del backtesting — DATOS SINTÉTICOS
 
 16 cortes semanales, 31 productos, 393 casos. Solo prueba que el flujo funciona: la muestra la generamos nosotros,
@@ -91,7 +97,7 @@ No requiere aplicar nada en QAS:
 
 ## Pendiente antes de un piloto en QAS
 
-- Autorizar la lectura de datos reales y obtener un veredicto.
+- Conseguir ventas reales por producto y día (ERP del cliente o una tienda en producción): miquimica en QAS no sirve.
 - Aplicar `20261207200000_weekly_forecast.sql` y regenerar tipos.
 - Decidir dónde corre y con qué frecuencia (hoy es manual) y quitar el límite de localhost para ese destino.
 - `demand_forecasts_product_fk` no exige que el producto sea de la misma sociedad. El proceso lo valida, pero un

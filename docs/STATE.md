@@ -14,7 +14,7 @@ el recorrido SaaS P00–P17 queda cerrado)
 ## Previsión semanal de ventas, piloto (2026-12-07) — SOLO LOCAL
 Planificación → Previsión muestra la venta estimada a 7 días y qué productos revisar. Migración
 `20261207200000_weekly_forecast.sql` (sin aplicar en QAS) y proceso `npm run prevision`. Sin tablas nuevas. La lista de
-previsiones ahora se filtra por tienda. Fuente: promedio de 4 semanas; **falta medir con ventas reales**. Guía:
+previsiones ahora se filtra por tienda. Fuente: promedio de 4 semanas; **falta medir con ventas reales** (miquimica en QAS no alcanza: 0 de 448 productos). Guía:
 `docs/operacion/PREVISION_SEMANAL.md`.
 
 ## Tienda «Personalizado» con diseño propio (2026-12-07) — SOLO LOCAL
