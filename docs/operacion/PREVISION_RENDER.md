@@ -3,7 +3,8 @@
 Cada lunes a las 2:00 a. m. de Perú, un Cron Job calcula la venta de los próximos 7 días y la guarda para
 **Planificación → Previsión**. Qué calcula y con qué reglas: [PREVISION_SEMANAL.md](PREVISION_SEMANAL.md).
 
-**Estado: preparado y probado en local. Nada activado:** ni Render, ni la migración, ni la Edge Function en QAS.
+**Estado (2026-12-08): conectado a QAS en simulación** con `prevision-demo`. Pasos 1 a 4 hechos; probado desde un equipo
+local, sin cambiar previsiones. Render sin crear: **el cron no está activo.**
 
 ## Cómo funciona
 
@@ -56,7 +57,8 @@ encuentre solo. **Crear el servicio activa el horario.**
 1. **Base.** `node scripts/aplicar-migracion.mjs supabase/migrations/20261208100000_weekly_forecast_job.sql`
 2. **Edge Function.** `npx supabase functions deploy weekly-forecast --project-ref <proyecto>`
 3. **Clave.** `python jobs/prevision/clave.py --tienda prevision-demo` muestra la clave una vez y el SQL que la registra.
-   El SQL se ejecuta en QAS y deja la tienda en modo `simulate`. La clave va directo a Render.
+   El SQL se ejecuta en QAS y deja la tienda en modo `simulate`. La clave vigente está en el `.env` local del operador
+   (`PREVISION_CLAVE`), que git ignora; de ahí se copia a Render.
 4. **Prueba desde tu equipo**, con las tres variables puestas: `python ejecutar.py --simular`.
 5. **Código.** Pasar `dev` a `qas`.
 6. **Render.** Crear el Cron Job con la tabla de arriba y `--simular`. Pulsar **Trigger Run** y revisar el registro.
