@@ -9,9 +9,11 @@
  *
  * `--archivo datos.json` lee un dataset ya extraído en vez de la base.
  *
- * SOLO LOCAL. No lee `.env` (ahí está QAS): la conexión llega por
- * PREVISION_SUPABASE_URL y PREVISION_SERVICE_KEY, y todo host que no sea
- * localhost se rechaza, también para leer.
+ * Por defecto SOLO LOCAL: la conexión llega por PREVISION_SUPABASE_URL y
+ * PREVISION_SERVICE_KEY y todo host que no sea localhost se rechaza.
+ *
+ * `--qas` usa el `.env` del repositorio y SOLO admite la tienda de demostración
+ * (`TIENDA_DEMO_QAS`): ninguna otra se puede leer ni escribir por aquí.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
@@ -30,8 +32,12 @@ const { positionals, values } = parseArgs({
     origen: { type: 'string', default: 'sintetico' },
     salida: { type: 'string' },
     escribir: { type: 'boolean', default: false },
+    qas: { type: 'boolean', default: false },
   },
 })
+
+/** Autorizada por el operador el 2026-12-07. Añadir otra exige la misma autorización. */
+const TIENDA_DEMO_QAS = 'prevision-demo'
 
 function salir(mensaje: string): never {
   console.error(mensaje)
@@ -39,12 +45,16 @@ function salir(mensaje: string): never {
 }
 
 async function api<T>(ruta: string, cuerpo?: unknown): Promise<T> {
-  const url = process.env.PREVISION_SUPABASE_URL
-  const clave = process.env.PREVISION_SERVICE_KEY
+  if (values.qas) {
+    if (values.tienda !== TIENDA_DEMO_QAS) salir(`En QAS solo se admite --tienda ${TIENDA_DEMO_QAS}.`)
+    process.loadEnvFile(new URL('../../.env', import.meta.url))
+  }
+  const url = values.qas ? process.env.VITE_SUPABASE_URL : process.env.PREVISION_SUPABASE_URL
+  const clave = values.qas ? process.env.SUPABASE_SECRET_KEY : process.env.PREVISION_SERVICE_KEY
   if (!url || !clave) salir('Faltan PREVISION_SUPABASE_URL y PREVISION_SERVICE_KEY (pila local).')
   const { hostname } = new URL(url)
-  if (!['127.0.0.1', 'localhost', '[::1]'].includes(hostname)) {
-    salir(`Se niega a conectar con ${hostname}: el piloto es solo para una pila local.`)
+  if (!values.qas && !['127.0.0.1', 'localhost', '[::1]'].includes(hostname)) {
+    salir(`Se niega a conectar con ${hostname}: sin --qas, solo una pila local.`)
   }
   const r = await fetch(`${url.replace(/\/$/, '')}/rest/v1/${ruta}`, {
     method: cuerpo === undefined ? 'GET' : 'POST',

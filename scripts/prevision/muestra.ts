@@ -1,5 +1,5 @@
 /**
- * Muestra SINTÉTICA para probar el flujo en local. No describe a ningún cliente.
+ * Muestra SINTÉTICA para probar el flujo. No describe a ningún cliente.
  *
  * Determinista (misma semilla y mismo día ⇒ mismos datos). Devuelve SQL para una
  * tienda que ya existe; lo usan la demo (`npm run prevision -- muestra`) y los tests.
@@ -108,7 +108,8 @@ export function sqlMuestra(destino: Destino, hoy: string, semilla = 20261207): s
   let num = 0
   const pedido = (dia: number, hora: string, cancelado: number | null, items: [string, string, number, number][]) => {
     num++
-    pedidos.push([uuid(3, num), `SINT-${num}`, cuando(dia, hora), cancelado === null ? null : cuando(cancelado, '15:00:00')])
+    const total = items.reduce((s, it) => s + it[2] * it[3] * 10, 0)
+    pedidos.push([uuid(3, num), `SINT-${num}`, cuando(dia, hora), cancelado === null ? null : cuando(cancelado, '15:00:00'), total])
     for (const it of items) lineas.push([uuid(3, num), ...it])
   }
   porDia.forEach((items, d) => {
@@ -121,7 +122,7 @@ export function sqlMuestra(destino: Destino, hoy: string, semilla = 20261207): s
   const { organizationId: org, companyId: com, storeId: sto } = destino
   const almacen = uuid(4, 1)
   return `
--- DATOS SINTÉTICOS generados por scripts/prevision/muestra.ts. Solo pila local.
+-- DATOS SINTÉTICOS generados por scripts/prevision/muestra.ts. Solo para una tienda de demostración.
 begin;
 insert into public.warehouses (id, organization_id, company_id, code, name, is_default)
 values ('${almacen}', '${org}', '${com}', 'SINT', 'Almacén sintético',
@@ -142,16 +143,23 @@ insert into public.inventory_movements (organization_id, company_id, warehouse_i
 select '${org}', '${com}', '${almacen}', '${sto}', (x->>1)::uuid, (x->>0)::uuid, (x->>2)::public.movement_kind, (x->>3)::numeric, (x->>4)::numeric, 'Dato sintético', (x->>5)::timestamptz
 from jsonb_array_elements(${j(movimientos)}) x;
 
-insert into public.orders (id, organization_id, company_id, store_id, order_number, status, currency, subtotal, tax_total, grand_total, customer_email, channel_id, placed_at, created_at, cancelled_at)
-select (x->>0)::uuid, '${org}', '${com}', '${sto}', x->>1, case when x->>3 is null then 'paid' else 'cancelled' end::public.order_status,
-       'PEN', 100, 0, 100, 'sintetico@example.test',
+-- Pedidos de mentira: sin disparadores no hay eventos a integraciones, avisos ni
+-- correos. Los ejes que ellos calcularían van escritos. Solo en esta transacción.
+set local session_replication_role = replica;
+insert into public.orders (id, organization_id, company_id, store_id, order_number, status, payment_status, fulfillment_status, currency, subtotal, tax_total, grand_total, customer_email, channel_id, placed_at, created_at, paid_at, fulfilled_at, cancelled_at)
+select (x->>0)::uuid, '${org}', '${com}', '${sto}', x->>1, (case when x->>3 is null then 'fulfilled' else 'cancelled' end)::public.order_status,
+       (case when x->>3 is null then 'paid' else 'voided' end)::public.payment_status,
+       (case when x->>3 is null then 'fulfilled' else 'cancelled' end)::public.fulfillment_status,
+       'PEN', (x->>4)::numeric, 0, (x->>4)::numeric, 'sintetico@example.test',
        (select c.id from public.channels c where c.store_id = '${sto}' and c.is_default),
-       (x->>2)::timestamptz, (x->>2)::timestamptz, (x->>3)::timestamptz
+       (x->>2)::timestamptz, (x->>2)::timestamptz,
+       case when x->>3 is null then (x->>2)::timestamptz end, case when x->>3 is null then (x->>2)::timestamptz end, (x->>3)::timestamptz
 from jsonb_array_elements(${j(pedidos)}) x;
 insert into public.order_items (organization_id, company_id, store_id, order_id, product_id, sku, name, quantity, uom_factor, uom_code, unit_price)
 select '${org}', '${com}', '${sto}', (x->>0)::uuid, (x->>1)::uuid, x->>2, 'Producto sintético', (x->>3)::int, (x->>4)::numeric,
-       case when (x->>4)::numeric > 1 then 'CAJA' end, 10
+       case when (x->>4)::numeric > 1 then 'CAJA' end, 10 * (x->>4)::numeric
 from jsonb_array_elements(${j(lineas)}) x;
+set local session_replication_role = origin;
 commit;
 `
 }

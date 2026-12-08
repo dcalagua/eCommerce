@@ -1,12 +1,31 @@
 # Previsión semanal de ventas (piloto)
 
 Estima cuántas unidades venderá cada producto en los próximos 7 días y las compara con la existencia.
-Se ve en **Planificación → Previsión**. Estado: **solo local**; nada aplicado en QAS.
+Se ve en **Planificación → Previsión**. Estado: **demo en QAS** con una
+tienda de datos sintéticos (`prevision-demo`); ninguna tienda con ventas propias la usa.
 
 ## Veredicto (2026-12-07): recopilar más datos
 
 La fuente del piloto es la **referencia** (promedio de 4 semanas). El candidato todavía no se ha medido con ventas
 reales, y el proceso no permite promoverlo con datos sintéticos.
+
+## Demo en QAS (desde 2026-12-07)
+
+- Tienda **Demo Previsión (datos sintéticos)**, `prevision-demo`, en borrador, con organización propia. Entra
+  `owner@prevision.demo`; la contraseña no está en el repositorio.
+- 308 pedidos sintéticos. Se cargan sin disparadores dentro de una transacción para que no salgan avisos, correos ni
+  eventos al ERP. Comprobado: los contadores de QAS no cambiaron.
+- **La previsión vence a los 7 días.** Antes de cada demo, desde la raíz y con `.env`:
+
+```bash
+npm run -s prevision -- generar --tienda prevision-demo --qas              # simulación
+npm run -s prevision -- generar --tienda prevision-demo --qas --escribir
+```
+
+Las ventas sintéticas terminan el 7 de diciembre de 2026. Si pasan más de una o dos semanas, la estimación cae sola
+y habrá que cargar una muestra nueva (borrando antes la anterior: sus identificadores son fijos).
+
+`--qas` solo acepta `prevision-demo`; con cualquier otra tienda el proceso se niega.
 
 ## Medición en QAS: miquimica (2026-12-07, solo lectura)
 
@@ -85,7 +104,7 @@ npm run -s prevision -- generar --tienda <slug> --escribir
 
 5. `VITE_SUPABASE_URL=… VITE_SUPABASE_PUBLISHABLE_KEY=… npx vite --port 5179` y abrir `/app/planning#prevision`.
 
-El proceso **no lee `.env`** (ahí está QAS) y rechaza cualquier servidor que no sea localhost.
+Sin `--qas`, el proceso **no lee `.env`** y rechaza cualquier servidor que no sea localhost.
 
 ## Siguiente paso: medir con datos reales
 
@@ -95,10 +114,12 @@ No requiere aplicar nada en QAS:
 2. Ejecutarla donde se autorice y guardar el JSON.
 3. `npm run -s prevision -- evaluar --archivo datos.json --origen real`.
 
-## Pendiente antes de un piloto en QAS
+## Pendiente antes de un piloto con ventas reales
 
 - Conseguir ventas reales por producto y día (ERP del cliente o una tienda en producción): miquimica en QAS no sirve.
-- Aplicar `20261207200000_weekly_forecast.sql` y regenerar tipos.
-- Decidir dónde corre y con qué frecuencia (hoy es manual) y quitar el límite de localhost para ese destino.
+- Decidir dónde corre y con qué frecuencia (hoy es manual) y habilitar esa tienda en el proceso.
+- **Velocidad con catálogos grandes.** `demand_forecasts_write_admin` es `for all` y al leer evalúa un permiso por fila
+  (~9 ms). Con 31 productos la pantalla responde; con varios cientos volvería a pasar el tiempo límite. Solución:
+  separarla en insert, update y delete. Es RLS anterior al piloto y no se tocó.
 - `demand_forecasts_product_fk` no exige que el producto sea de la misma sociedad. El proceso lo valida, pero un
   administrador que escriba la tabla directamente podría cruzarlo. Es anterior al piloto.

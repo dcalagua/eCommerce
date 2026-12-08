@@ -111,6 +111,14 @@ describe('dataset', () => {
     expect((await leer(STORE_B)).sales).toEqual([])
   })
 
+  it('los pedidos de la muestra no avisan a nadie', async () => {
+    expect(
+      await q(`select 1 from public.domain_events e join public.orders o on o.id = e.aggregate_id where o.id::text like '5e%'`),
+    ).toEqual([])
+    expect(await q(`select 1 from public.notifications where kind like 'order%'`)).toEqual([])
+    expect(await q(`show session_replication_role`)).toEqual([{ session_replication_role: 'origin' }])
+  })
+
   it('no lleva datos personales', () => {
     expect(JSON.stringify(ds)).not.toMatch(/@|customer|email/i)
   })
