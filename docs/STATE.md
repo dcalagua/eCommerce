@@ -16,6 +16,8 @@ Planificación → Previsión muestra la venta estimada a 7 días y qué product
 `20261207200000_weekly_forecast.sql`, `20261207210000_weekly_review_rapida.sql` y `20261207220000_demand_forecasts_rls_rapida.sql` (aplicadas en QAS; tienda sintética `prevision-demo`) y proceso `npm run prevision`. Sin tablas nuevas. La lista de
 previsiones ahora se filtra por tienda. Fuente: promedio de 4 semanas; **falta medir con ventas reales** (miquimica en QAS no alcanza: 0 de 448 productos). Guía:
 `docs/operacion/PREVISION_SEMANAL.md`.
+**Corrida automática (Render Cron, lunes 2:00 a. m. Perú): en QAS en modo SIMULACIÓN; Render sin crear.** `jobs/prevision` (Python), Edge Function
+`weekly-forecast` y `20261208100000_weekly_forecast_job.sql`, aplicadas en QAS. Guía: `docs/operacion/PREVISION_RENDER.md`.
 
 ## Tienda «Personalizado» con diseño propio (2026-12-07) — SOLO LOCAL
 Antes heredaba todo del tema base y se veía igual. Ahora, con bloques guardados, `resolveStoreTheme` marca `custom`,

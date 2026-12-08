@@ -1,0 +1,25 @@
+# Render Cron Job de la previsión semanal. NO está conectado a ninguna cuenta.
+#
+# Vive aquí y no en la raíz para que Render no lo encuentre solo: al crear el
+# Blueprint hay que escribir esta ruta a mano (Blueprint Path). Crearlo ACTIVA el
+# horario. Pasos: docs/operacion/PREVISION_RENDER.md
+services:
+  - type: cron
+    name: ebim-prevision-semanal-qas
+    runtime: python
+    plan: starter
+    branch: qas
+    rootDir: jobs/prevision
+    autoDeployTrigger: "off"
+    schedule: "0 7 * * 1" # lunes 2:00 a. m. de Perú (UTC-5, sin horario de verano)
+    buildCommand: python -m unittest discover -s tests -t .
+    startCommand: python ejecutar.py --simular
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.0"
+      - key: PREVISION_URL
+        sync: false
+      - key: PREVISION_TIENDA
+        sync: false
+      - key: PREVISION_CLAVE
+        sync: false

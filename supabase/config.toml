@@ -122,6 +122,11 @@ verify_jwt = false
 [functions.usage-outbox-worker]
 verify_jwt = false
 
+# Proceso semanal de prevision (Render). Servidor a servidor: autentica la clave de
+# la tienda en cabecera, sin usuario. Sin tienda habilitada en la base no hace nada.
+[functions.weekly-forecast]
+verify_jwt = false
+
 # Entrega de webhooks (P14). La llama el planificador cada minuto con
 # EBIM_WORKER_KEY en cabecera, sin usuario. Con verify_jwt el gateway la
 # rechazaba antes de llegar a la clave (2026-11-20).
