@@ -118,8 +118,8 @@ No requiere aplicar nada en QAS:
 
 - Conseguir ventas reales por producto y día (ERP del cliente o una tienda en producción): miquimica en QAS no sirve.
 - Decidir dónde corre y con qué frecuencia (hoy es manual) y habilitar esa tienda en el proceso.
-- **Velocidad con catálogos grandes.** `demand_forecasts_write_admin` es `for all` y al leer evalúa un permiso por fila
-  (~9 ms). Con 31 productos la pantalla responde; con varios cientos volvería a pasar el tiempo límite. Solución:
-  separarla en insert, update y delete. Es RLS anterior al piloto y no se tocó.
+- **Aplicar en QAS `20261207220000_demand_forecasts_rls_rapida.sql`.** Sin ella, la pantalla pasa el tiempo límite con
+  cientos de productos. Medido en local con 4 semanas guardadas: 300 productos, de 6,6 s a 0,08 s; 1.000, de 20 s a
+  0,09 s; 3.000, de 68 s a 0,13 s. Los permisos no cambian.
 - `demand_forecasts_product_fk` no exige que el producto sea de la misma sociedad. El proceso lo valida, pero un
   administrador que escriba la tabla directamente podría cruzarlo. Es anterior al piloto.
