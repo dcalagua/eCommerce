@@ -299,3 +299,61 @@ describe('la pantalla', () => {
     await q(`update public.tenant_entitlements set is_active = true where organization_id = $1`, [TENANT_A.organizationId])
   })
 })
+
+describe('permisos de demand_forecasts', () => {
+  const como = (userId: string | null, sql: string) =>
+    asRole(db, 'authenticated',
+      userId ? { ...claimsFor(TENANT_A), sub: userId } : claimsFor(TENANT_A),
+      async () => (await db.query(sql)).rows.length)
+  const alta = () =>
+    `insert into public.demand_forecasts (organization_id, company_id, store_id, product_id, period_start, period_end, forecast_quantity, model_code)
+     values ('${TENANT_A.organizationId}', '${TENANT_A.companyId}', '${STORE}', '${filas[0]!.product_id}', '2020-01-01', '2020-01-07', 5, 'manual_${Math.random()}') returning 1`
+  const LEER = `select 1 from public.demand_forecasts`
+  const CAMBIAR = `update public.demand_forecasts set forecast_quantity = forecast_quantity returning 1`
+  const BORRAR = `delete from public.demand_forecasts returning 1`
+  const modulo = (activo: boolean) =>
+    q(`update public.tenant_entitlements set is_active = $1
+        where organization_id = $2 and entitlement_code = 'ecommerce.planning.demand'`, [activo, TENANT_A.organizationId])
+
+  it('ninguna política de escritura se evalúa al leer', async () => {
+    expect(await q(`select policyname from pg_policies where tablename = 'demand_forecasts' and cmd in ('ALL', 'SELECT')`))
+      .toEqual([{ policyname: 'demand_forecasts_select_member' }])
+  })
+
+  it('pedidos lee y no escribe; catálogo, ni lee', async () => {
+    await limpiar()
+    await escribir()
+    expect(await como(ORDERS, LEER)).toBe(filas.length)
+    expect(await como(ORDERS, CAMBIAR)).toBe(0)
+    expect(await como(ORDERS, BORRAR)).toBe(0)
+    expect(await expectFailure(() => como(ORDERS, alta()))).toMatch(/row-level security/)
+    expect(await como(CATALOG, LEER)).toBe(0)
+  })
+
+  it('el dueño escribe con el módulo; sin él, solo lee', async () => {
+    await limpiar()
+    await escribir()
+    expect(await como(null, alta())).toBe(1)
+    const n = filas.length + 1
+    await modulo(false)
+    try {
+      expect(await como(null, LEER)).toBe(n)
+      expect(await como(null, CAMBIAR)).toBe(0)
+      expect(await como(null, BORRAR)).toBe(0)
+      expect(await expectFailure(() => como(null, alta()))).toMatch(/row-level security/)
+    } finally {
+      await modulo(true)
+    }
+    expect(await como(null, CAMBIAR)).toBe(n)
+  })
+
+  it('otra sociedad ni ve ni toca', async () => {
+    await limpiar()
+    await escribir()
+    for (const sql of [LEER, CAMBIAR, BORRAR]) {
+      expect(await asRole(db, 'authenticated', claimsFor(TENANT_B), async () => (await db.query(sql)).rows.length)).toBe(0)
+    }
+    expect(await expectFailure(() =>
+      asRole(db, 'authenticated', claimsFor(TENANT_B), () => db.query(alta())))).toMatch(/row-level security|tenant|permiso/i)
+  })
+})
