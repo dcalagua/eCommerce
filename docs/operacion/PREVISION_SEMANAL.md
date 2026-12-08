@@ -27,6 +27,13 @@ y habrá que cargar una muestra nueva (borrando antes la anterior: sus identific
 
 `--qas` solo acepta `prevision-demo`; con cualquier otra tienda el proceso se niega.
 
+### Velocidad
+
+`20261207220000_demand_forecasts_rls_rapida.sql` está aplicada en QAS desde el 2026-12-07: leer previsiones ya no
+comprueba el permiso de escritura en cada fila. Los permisos no cambian. En QAS, con la tienda demo, la consulta
+principal bajó de 319 a 52 ms. Con más productos solo se ha medido en local, con 4 semanas guardadas: 300 productos, de
+6,6 s a 0,08 s; 1.000, de 20 s a 0,09 s; 3.000, de 68 s a 0,13 s.
+
 ## Medición en QAS: miquimica (2026-12-07, solo lectura)
 
 **No se puede evaluar: 0 de 448 productos cumplen las reglas y no hay ningún corte que medir.** Hay 74 pedidos desde el
@@ -118,8 +125,5 @@ No requiere aplicar nada en QAS:
 
 - Conseguir ventas reales por producto y día (ERP del cliente o una tienda en producción): miquimica en QAS no sirve.
 - Decidir dónde corre y con qué frecuencia (hoy es manual) y habilitar esa tienda en el proceso.
-- **Aplicar en QAS `20261207220000_demand_forecasts_rls_rapida.sql`.** Sin ella, la pantalla pasa el tiempo límite con
-  cientos de productos. Medido en local con 4 semanas guardadas: 300 productos, de 6,6 s a 0,08 s; 1.000, de 20 s a
-  0,09 s; 3.000, de 68 s a 0,13 s. Los permisos no cambian.
 - `demand_forecasts_product_fk` no exige que el producto sea de la misma sociedad. El proceso lo valida, pero un
   administrador que escriba la tabla directamente podría cruzarlo. Es anterior al piloto.
