@@ -11,6 +11,18 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Lineamientos EBIM-LT v1.3, fase 2 de compuertas (2026-12-10) — SOLO LOCAL
+- CI en `.github/workflows/ci.yml` (T-10): typecheck, lint, `check:migrations`, `check:edge`, build,
+  `scan:secrets`, pruebas y `db:types -- --check` contra una base local efímera. Sin secretos.
+- **Las migraciones no se podían aplicar desde cero** (ningún ambiente nuevo era construible): el
+  `ALTER` de `storage.objects` ahora es condicional y `mis_cupones_consumidor` pasó a la versión
+  `20261118120001`. Medido: las 319 migraciones + seed aplican en limpio. ADR 019.
+- `db:types`: CLI fijada (3.6.0), archivo con formato estable, modo `--check` canónico. Tipos
+  regenerados desde las migraciones del repo (antes eran del 2026-11-19 y les faltaban tablas).
+- `_shared/env.ts` (D-21) en `_runtime/clients.ts`; scripts `e2e` y `check:migrations` (F-15).
+- **Pendiente con orden del operador**: QAS registra 233 de 319 migraciones en su historial (todo lo
+  posterior a `20261116110000` se aplicó con SQL directo); se ordena con `supabase migration repair`.
+
 ## Lineamientos EBIM-LT v1.3, fase 1 de seguridad (2026-12-10) — DESPLEGADA EN QAS
 Análisis contra el compendio (`scripts/lineamientos/`) y fase 1 del plan:
 - **D-20**: las 21 funciones que leen el tenant del token usan `requireVerifiedTenantContext`
