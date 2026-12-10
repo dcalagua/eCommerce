@@ -26,7 +26,8 @@
  * Sin clave, sin contratar, sin cuota, rol sin permiso, tiempo agotado o
  * respuesta inválida ⇒ 200 con `data: null` y `motivo` tipado.
  */
-import { assertNotSuiteOperator, requireTenantContext } from '../_shared/auth.ts'
+import { assertNotSuiteOperator } from '../_shared/auth.ts'
+import { requireVerifiedTenantContext } from '../_runtime/verify.ts'
 import { parseAllowedOrigins } from '../_shared/cors.ts'
 import { badRequest, fromDatabaseError } from '../_shared/errors.ts'
 import { serveJson } from '../_shared/http.ts'
@@ -65,7 +66,7 @@ const handler = serveJson(
     service: 'copilot',
   },
   async ({ request, body, trace, logger }) => {
-    const { context } = requireTenantContext(request)
+    const { context } = await requireVerifiedTenantContext(request)
     assertNotSuiteOperator(context.email)
 
     rejectUnknownFields(body, ALLOWED_FIELDS)

@@ -39,6 +39,8 @@ enabled = true
 [functions.bootstrap-tenant]
 verify_jwt = false
 
+# Checkout del comprador anonimo (ver arriba). Usa service_role solo para llamar
+# a `create_order_for_slug`, que resuelve la tienda por su slug publico y decide.
 [functions.create-order]
 verify_jwt = false
 
@@ -69,6 +71,8 @@ verify_jwt = false
 [functions.payments-webhook]
 verify_jwt = false
 
+# Mismo motivo que `payments-webhook`: servidor del operador logistico, firma
+# HMAC con EBIM_SHIPPING_WEBHOOK_SECRET_<CONECTOR>.
 [functions.fulfillment-webhook]
 verify_jwt = false
 

@@ -16,7 +16,8 @@
  * El tenant se toma del token. `organization_id`/`company_id` en el cuerpo se
  * rechazan con 400, no se ignoran.
  */
-import { assertNoTenantInPayload, assertNotSuiteOperator, requireTenantContext } from '../_shared/auth.ts'
+import { assertNoTenantInPayload, assertNotSuiteOperator } from '../_shared/auth.ts'
+import { requireVerifiedTenantContext } from '../_runtime/verify.ts'
 import { parseAllowedOrigins } from '../_shared/cors.ts'
 import { badRequest, fromDatabaseError, notFound } from '../_shared/errors.ts'
 import { serveJson } from '../_shared/http.ts'
@@ -91,7 +92,7 @@ const handler = serveJson(
     service: 'catalog-product',
   },
   async ({ request, body, trace }) => {
-    const { context } = requireTenantContext(request)
+    const { context } = await requireVerifiedTenantContext(request)
     assertNotSuiteOperator(context.email)
     assertNoTenantInPayload(body)
     rejectUnknownFields(body, ALLOWED_FIELDS)

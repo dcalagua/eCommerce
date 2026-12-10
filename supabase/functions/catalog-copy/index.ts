@@ -39,7 +39,8 @@
  *    determinista (atributos faltantes, candidatos por similitud) viaja en
  *    `system` SIEMPRE, haya IA o no. Nada se guarda: aplicar es de una persona.
  */
-import { assertNotSuiteOperator, requireTenantContext } from '../_shared/auth.ts'
+import { assertNotSuiteOperator } from '../_shared/auth.ts'
+import { requireVerifiedTenantContext } from '../_runtime/verify.ts'
 import { parseAllowedOrigins } from '../_shared/cors.ts'
 import { AppError, badRequest, fromDatabaseError, notFound } from '../_shared/errors.ts'
 import { resumenAdjuntos, validarAdjunto } from '../_shared/aiAttachments.ts'
@@ -124,7 +125,7 @@ const handler = serveJson(
     service: 'catalog-copy',
   },
   async ({ request, body, trace }) => {
-    const { context } = requireTenantContext(request)
+    const { context } = await requireVerifiedTenantContext(request)
     assertNotSuiteOperator(context.email)
 
     rejectUnknownFields(body, ALLOWED_FIELDS)

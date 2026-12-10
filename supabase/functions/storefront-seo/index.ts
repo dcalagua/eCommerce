@@ -27,7 +27,7 @@
  * reescritura del hosting; esta fase no despliega (contrato §11). Ver el ADR
  * 015 para el pendiente.
  */
-import { corsHeaders } from '../_shared/cors.ts'
+import { corsHeaders, PUBLIC_ORIGINS } from '../_shared/cors.ts'
 import { normalizeOrigin, renderRobots, renderSitemap } from '../_shared/seo/sitemap.ts'
 import { anonClient } from '../_runtime/clients.ts'
 import { edgeSecurityHeaders } from '../_shared/securityHeaders.ts'
@@ -60,7 +60,11 @@ function textResponse(
 }
 
 Deno.serve(async (request: Request) => {
-  const cors = corsHeaders(request.headers.get('origin'), { methods: ['GET', 'OPTIONS'] })
+  const cors = corsHeaders(request.headers.get('origin'), {
+    // Sitemap y robots: contenido publico que no depende de quien pregunta.
+    allowedOrigins: PUBLIC_ORIGINS,
+    methods: ['GET', 'OPTIONS'],
+  })
   if (request.method === 'OPTIONS') return new Response('ok', { headers: cors })
   if (request.method !== 'GET') {
     return textResponse('Method Not Allowed', 'text/plain; charset=utf-8', 405, cors)

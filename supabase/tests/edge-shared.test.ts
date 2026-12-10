@@ -20,7 +20,12 @@ import {
   tenantContext,
   timingSafeEqual,
 } from '../functions/_shared/auth.ts'
-import { corsHeaders, parseAllowedOrigins, resolveAllowedOrigin } from '../functions/_shared/cors.ts'
+import {
+  corsHeaders,
+  parseAllowedOrigins,
+  PUBLIC_ORIGINS,
+  resolveAllowedOrigin,
+} from '../functions/_shared/cors.ts'
 import { AppError, fromDatabaseError, toAppError } from '../functions/_shared/errors.ts'
 import {
   FULFILLMENT_TRANSITIONS,
@@ -416,8 +421,30 @@ describe('matriz de roles', () => {
 })
 
 describe('CORS', () => {
-  it('el storefront publico permite cualquier origen', () => {
-    expect(resolveAllowedOrigin('https://tienda.cliente.com', [])).toBe('*')
+  it('sin lista configurada queda CERRADO, no abierto (D-19)', () => {
+    expect(resolveAllowedOrigin('https://tienda.cliente.com', [])).toBeNull()
+    expect(resolveAllowedOrigin('https://tienda.cliente.com', undefined)).toBeNull()
+    const headers = corsHeaders('https://tienda.cliente.com', {
+      allowedOrigins: parseAllowedOrigins(undefined),
+    })
+    expect(headers['Access-Control-Allow-Origin']).toBeUndefined()
+  })
+
+  it('el * solo sale de PUBLIC_ORIGINS declarado en el codigo', () => {
+    expect(resolveAllowedOrigin('https://tienda.cliente.com', PUBLIC_ORIGINS)).toBe('*')
+    expect(resolveAllowedOrigin(null, PUBLIC_ORIGINS)).toBe('*')
+    // Una copia con '*' no es la marca: no abre.
+    expect(resolveAllowedOrigin('https://tienda.cliente.com', ['*'])).toBeNull()
+  })
+
+  it('un * en la variable de entorno se descarta', () => {
+    expect(parseAllowedOrigins('*')).toEqual([])
+    expect(parseAllowedOrigins('https://a.com,*')).toEqual(['https://a.com'])
+  })
+
+  it('el preflight admite el correlation id (T-12)', () => {
+    const headers = corsHeaders('https://a.com', { allowedOrigins: ['https://a.com'] })
+    expect(headers['Access-Control-Allow-Headers']).toContain('x-correlation-id')
   })
 
   it('el backoffice solo permite origenes de la lista blanca', () => {

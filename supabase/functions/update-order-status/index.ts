@@ -9,7 +9,8 @@
  * Los importes no se pueden tocar por aquí: el GRANT por columna de `orders`
  * solo permite `status`, `notes` y datos de contacto/envío.
  */
-import { assertNoTenantInPayload, assertNotSuiteOperator, requireTenantContext } from '../_shared/auth.ts'
+import { assertNoTenantInPayload, assertNotSuiteOperator } from '../_shared/auth.ts'
+import { requireVerifiedTenantContext } from '../_runtime/verify.ts'
 import { parseAllowedOrigins } from '../_shared/cors.ts'
 import { AppError, fromDatabaseError, notFound } from '../_shared/errors.ts'
 import { serveJson } from '../_shared/http.ts'
@@ -25,7 +26,7 @@ const handler = serveJson(
     service: 'update-order-status',
   },
   async ({ request, body, trace }) => {
-    const { context } = requireTenantContext(request)
+    const { context } = await requireVerifiedTenantContext(request)
     assertNotSuiteOperator(context.email)
     assertNoTenantInPayload(body)
     rejectUnknownFields(body, ALLOWED_FIELDS)

@@ -48,7 +48,7 @@
 | SQL | `supabase/migrations/20260921120000_ai_core.sql` | `ebim.ai_features()`, `ai_capability_for`, `ai_module_capability_for`, `ai_feature_roles`, `public.ai_tickets`, `ai_interactions.error_kind`, `ai_consume` con rol+módulo+ticket, `ai_record` por ticket, `ai_feedback` autor/admin, `ai.content` declarada. |
 | Front | `src/features/ai/{features,result,hooks,AiFeedbackButtons}.ts(x)` | `AI_FEATURE_ROLES` (espejo), `aiFeatureAvailability` + `useAiFeature(feature)`, `parseAiResult(zodSchema, raw)`, pulgar en contexto. i18n `ai.motivo.*`, `ai.feedback.*`. |
 
-Receta para una funcionalidad nueva (fases 02–11): (1) Edge Function con `requireTenantContext` +
+Receta para una funcionalidad nueva (fases 02–11): (1) Edge Function con `requireVerifiedTenantContext` +
 `assertNotSuiteOperator` + `rejectUnknownFields`; (2) leer datos con `userClient` (RLS), acotados;
 (3) `ejecutarIA` con `pedirJson({feature, system: sistemaConFrontera(REGLAS), user: delimitarDatos(...)})`
 y un `revisar` que aplique lista cerrada/reglas de dominio; (4) responder `cuerpoIA(resultado)`;
@@ -64,7 +64,7 @@ y un `revisar` que aplique lista cerrada/reglas de dominio; (4) responder `cuerp
 | Dominio fichas | `supabase/functions/_shared/aiCopy.ts` | `SISTEMA_FICHA`, `ESQUEMA_FICHA`, `datosDeProducto`, `tieneAfirmacionClinica` + `revisarBorrador` (segundo candado: bloquea indicaciones/dosis — riesgo DIGEMID). |
 | Medición (SQL) | `supabase/migrations/20260910100000_ai_metering.sql`, `20260910210000_ai_features.sql` | Tablas `ai_quotas`, `ai_usage`, `ai_interactions`; funciones §5. |
 | Edge: vitrina | `supabase/functions/shopping-assistant/index.ts` | Público (anon + slug). Reglas deterministas → `catalog_search_for_slug` → modelo elige ≤4 ids de ≤8 candidatos → `mode: 'ai' \| 'search'`. Cuota vía `ai_consume_for_store` (service_role). |
-| Edge: backoffice | `supabase/functions/catalog-copy/index.ts` | JWT del usuario (`requireTenantContext`, `assertNotSuiteOperator`), lee `admin_products` con RLS, `ai_consume('catalog.copy')`, modelo, `revisarBorrador`, `ai_record`. Responde `{draft, motivo}`. |
+| Edge: backoffice | `supabase/functions/catalog-copy/index.ts` | JWT del usuario (`requireVerifiedTenantContext`, `assertNotSuiteOperator`), lee `admin_products` con RLS, `ai_consume('catalog.copy')`, modelo, `revisarBorrador`, `ai_record`. Responde `{draft, motivo}`. |
 | Front: medición | `src/features/ai/{api,types,hooks,errors,AiMeter,AiSection}.tsx` | `ai_entitlement()` (validado con zod; inválido ⇒ `disabled`), traza (≤50, owner/admin), feedback ±1. Montado en Diagnóstico. |
 | Front: vitrina | `src/features/storefront/assistant.ts`, `components/AssistantDrawer.tsx`, `StorefrontLayout.tsx` | Drawer con ejemplos; re-resuelve `product_ids` contra `public_products` (precio/stock nunca del modelo). No toca el carrito. Oculto en checkout. |
 | Front: fichas | `src/features/catalog/api/copy.ts`, `ProductDrawer.tsx` | «Redactar ficha» → `setValue('description', draft, {shouldDirty})`. **No autoguarda**; la persona revisa y guarda. |
@@ -77,7 +77,7 @@ y un `revisar` que aplique lista cerrada/reglas de dominio; (4) responder `cuerp
 ProductDrawer (React)
   └─ supabase.functions.invoke('catalog-copy', {product_id})        ← solo id; tenant jamás en body
        └─ serveJson: CORS EBIM_ADMIN_ORIGINS, trace, errores tipados
-          1. requireTenantContext(JWT) + assertNotSuiteOperator
+          1. requireVerifiedTenantContext(JWT) + assertNotSuiteOperator
           2. userClient → admin_products (RLS decide; otro tenant ⇒ 404)
           3. hayProveedorIA()? no ⇒ {draft:null, motivo:'sin_proveedor'}
           4. rpc ai_consume('catalog.copy')  ⇒ capability + cuota (for update)
@@ -108,7 +108,7 @@ AssistantDrawer → invoke('shopping-assistant', {store_slug, message≤400})
 AiAnalystPanel (bajo InsightBanner; oculto si el rol no tiene `insights`)
   └─ botón «Generar resumen» / pregunta sugerida o libre (≤300)       ← nada se pide al cargar
        invoke('dashboard-insights', {mode, store_id, locale, question?})
-          1. requireTenantContext + assertNotSuiteOperator + rejectUnknownFields
+          1. requireVerifiedTenantContext + assertNotSuiteOperator + rejectUnknownFields
           2. userClient → rpc ai_dashboard_facts(store)   (INVOKER, owner/admin, listas ≤5,
              secciones solo con módulo contratado; variaciones calculadas en SQL)
           3. hechosDelDashboard → métricas con clave + entidades O1/S1/I1/D1/C1/P1
@@ -285,7 +285,7 @@ Se **extiende** lo existente; no se crea una segunda capa. Tres niveles:
                                 │ invoke(fn, {ids / pregunta / contexto de ruta})
 ┌───────────────────────────────┴──── Edge Functions (Deno) ───────────────────┐
 │ Pipeline común (nuevo helper en _runtime/ + _shared/, fase 01):               │
-│  1 auth: requireTenantContext / assertNotSuiteOperator (o slug en vitrina)    │
+│  1 auth: requireVerifiedTenantContext / assertNotSuiteOperator (o slug en vitrina)    │
 │  2 permiso: can(role, permission) + RLS (userClient)                          │
 │  3 datos: RPC/vistas ya autorizadas, reducidas y con límites de filas         │
 │  4 sanitizar (secretos/PII) y delimitar datos no confiables                   │
@@ -498,7 +498,7 @@ recorte, candado clínico, `max_tokens` bajo. Reglas objetivo:
   B2B comprador: `business_role` (`admin, buyer, approver, viewer`).
 - **Capacidades:** `app_capabilities` + `tenant_entitlements` (caché del hub vía `platform-context`) +
   `tenant_feature_flags` (solo apagan). Front: `CapabilitiesProvider`/`CapabilityGate` (solo UX).
-- **Edge:** `requireTenantContext` (decodifica; la firma la verifica Supabase con `verify_jwt` y RLS al
+- **Edge:** `requireVerifiedTenantContext` (verifica la firma con `auth.getUser()` antes de leer claims, D-20; además `verify_jwt` y RLS al
   reusar el token), `assertNotSuiteOperator` (`@ebim.pe` nunca actor de negocio), `assertNoTenantInPayload`,
   `userClient` (RLS) por defecto; `serviceClient` solo para funciones de medición `*_for*` y siempre con
   tenant derivado de token o slug.
@@ -585,6 +585,6 @@ Reutilizar tal cual: `pedirJson`, `normalizarUso`, `filtrarPermitidos`, `recorta
 **Invariantes que protege `supabase/tests/ai-security.test.ts` (F12)** — una función de IA nueva que no
 los cumpla rompe el test: pasa por `ejecutarIA`; `sistemaConFrontera`; `rejectUnknownFields`; ni
 `organization_id`/`company_id` del cuerpo; sin `console.*`; en el backoffice `verify_jwt = true` explícito,
-`requireTenantContext` + `assertNotSuiteOperator`, `userClient` + `medidorDeUsuario` y nada de
+`requireVerifiedTenantContext` + `assertNotSuiteOperator`, `userClient` + `medidorDeUsuario` y nada de
 `service_role`; `src/` sin SDK, transporte ni clave del proveedor; todo esquema de salida cerrado.
 Riesgos residuales R1–R8 en [`AI_SECURITY_REVIEW.md`](AI_SECURITY_REVIEW.md) §4.

@@ -11,6 +11,22 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Lineamientos EBIM-LT v1.3, fase 1 de seguridad (2026-12-10) — SOLO LOCAL, SIN DESPLEGAR
+Análisis contra el compendio (`scripts/lineamientos/`) y fase 1 del plan:
+- **D-20**: las 21 funciones que leen el tenant del token usan `requireVerifiedTenantContext`
+  (`_runtime/verify.ts`, `auth.getUser()` + comparación de `sub`). Se retiró `requireTenantContext`, que
+  solo decodificaba. `platform-context` era el caso grave: token sin verificar seguido de `service_role`.
+- **D-19**: CORS cerrado por defecto. Sin lista de orígenes no hay `Allow-Origin`; el `*` solo sale de
+  `PUBLIC_ORIGINS` en el código (`storefront-seo`) y nunca de una variable. Se admite `x-correlation-id`.
+- **D-18**: todo `verify_jwt = false` lleva comentario encima.
+- Pruebas: `supabase/tests/edge-auth-verify.test.ts` (estructural) y CORS en `edge-shared.test.ts`.
+- **Antes de desplegar estas funciones**: crear en QAS el secreto `EBIM_STOREFRONT_ORIGINS` (hoy NO
+  existe, y la vitrina respondería sin CORS: checkout, create-order, invoice-pdf para compradores,
+  order-intake, shopping-assistant, shopping-chat) y confirmar que `EBIM_ADMIN_ORIGINS` no sea `*`.
+- `service_role` revisado (20 funciones): todas autorizan antes (clave en cabecera, HMAC, JWT M2M,
+  token verificado o RPC por slug). Desvío menor: `order-intake` y `shopping-chat` leen
+  `product_variants` directo con `service_role` (alcance por `product_id` de la propia tienda); pasar a RPC.
+
 ## Previsión semanal de ventas, piloto (2026-12-07) — DEMO EN QAS
 Planificación → Previsión muestra la venta estimada a 7 días y qué productos revisar. Migración
 `20261207200000_weekly_forecast.sql`, `20261207210000_weekly_review_rapida.sql` y `20261207220000_demand_forecasts_rls_rapida.sql` (aplicadas en QAS; tienda sintética `prevision-demo`) y proceso `npm run prevision`. Sin tablas nuevas. La lista de

@@ -18,7 +18,8 @@
  * compras ni proponer cantidades. No hay camino de escritura; la revisión
  * sugerida es una pestaña de la pantalla, de lista cerrada.
  */
-import { assertNotSuiteOperator, requireTenantContext } from '../_shared/auth.ts'
+import { assertNotSuiteOperator } from '../_shared/auth.ts'
+import { requireVerifiedTenantContext } from '../_runtime/verify.ts'
 import { parseAllowedOrigins } from '../_shared/cors.ts'
 import { badRequest, fromDatabaseError } from '../_shared/errors.ts'
 import { serveJson } from '../_shared/http.ts'
@@ -53,7 +54,7 @@ const handler = serveJson(
     service: 'inventory-assistant',
   },
   async ({ request, body, trace }) => {
-    const { context } = requireTenantContext(request)
+    const { context } = await requireVerifiedTenantContext(request)
     assertNotSuiteOperator(context.email)
 
     rejectUnknownFields(body, ALLOWED_FIELDS)

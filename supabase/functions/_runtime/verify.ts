@@ -9,8 +9,19 @@
  * vuelve a decidir, pero NO cuando el siguiente paso usa `service_role` y salta
  * la RLS, que es exactamente el caso del alta de tenant. Ahí un token inventado
  * a mano crearía un espacio a nombre de cualquiera.
+ *
+ * Desde 2026-12-10 TODA función que lee el tenant del token pasa por aquí, no
+ * solo las que usan `service_role` (EBIM-STD-DB-001 · D-20): el flag
+ * `verify_jwt` del gateway no puede ser la única defensa, y un contexto leído
+ * de un token sin verificar también decide a quién se le cobra la cuota de IA.
  */
-import { bearerToken, decodeClaims, type HubClaims } from '../_shared/auth.ts'
+import {
+  bearerToken,
+  decodeClaims,
+  tenantContext,
+  type HubClaims,
+  type TenantContext,
+} from '../_shared/auth.ts'
 import { unauthorized } from '../_shared/errors.ts'
 import { userClient } from './clients.ts'
 
@@ -34,4 +45,16 @@ export async function verifyHubToken(request: Request): Promise<HubClaims> {
     throw unauthorized('El token no corresponde al usuario verificado')
   }
   return claims
+}
+
+/**
+ * Camino habitual del backoffice: token verificado → claims → contexto de
+ * tenant. La organización y la sociedad salen solo de aquí (contrato §2.2).
+ */
+export async function requireVerifiedTenantContext(request: Request): Promise<{
+  token: string
+  context: TenantContext
+}> {
+  const claims = await verifyHubToken(request)
+  return { token: bearerToken(request), context: tenantContext(claims) }
 }

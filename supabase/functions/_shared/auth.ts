@@ -71,13 +71,12 @@ function decodeSegment(segment: string): unknown {
 }
 
 /**
- * Lee los claims de un JWT ya verificado por Supabase.
+ * Lee y valida la FORMA de los claims de un JWT.
  *
- * IMPORTANTE: esto NO verifica la firma. Es válido únicamente en el camino en
- * el que la consulta viaja después con el mismo token y la RLS vuelve a
- * decidir (cliente con clave publicable + Authorization del usuario). En el
- * camino `service_role`, que salta RLS, no se usa esta función como
- * autorización — ver `requireProvisioningKey`.
+ * IMPORTANTE: esto NO verifica la firma. Ninguna Edge Function la llama
+ * directo: el único llamador es `_runtime/verify.ts`, que antes valida el token
+ * contra el servidor de auth (EBIM-STD-DB-001 · D-20). Lo hace cumplir
+ * `supabase/tests/edge-auth-verify.test.ts`.
  */
 export function decodeClaims(token: string): HubClaims {
   const parts = token.split('.')
@@ -143,14 +142,9 @@ export function tenantContext(claims: HubClaims): TenantContext {
   }
 }
 
-/** Atajo del camino habitual: token → claims → contexto. */
-export function requireTenantContext(request: Request): {
-  token: string
-  context: TenantContext
-} {
-  const token = bearerToken(request)
-  return { token, context: tenantContext(decodeClaims(token)) }
-}
+// El atajo «token → claims → contexto» vive en `_runtime/verify.ts`
+// (`requireVerifiedTenantContext`): verifica la firma antes de leer nada
+// (EBIM-STD-DB-001 · D-20). Aquí no hay atajo sin verificar a propósito.
 
 /**
  * Aprovisionamiento (`bootstrap-tenant`): clave dedicada en CABECERA, nunca en

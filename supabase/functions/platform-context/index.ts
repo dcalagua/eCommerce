@@ -22,7 +22,8 @@
  * de devolver se apaga, que es la mitad que se olvida y produce el tenant que
  * sigue usando lo que ya no paga.
  */
-import { assertNotSuiteOperator, requireProvisioningKey, requireTenantContext } from '../_shared/auth.ts'
+import { assertNotSuiteOperator, requireProvisioningKey } from '../_shared/auth.ts'
+import { requireVerifiedTenantContext } from '../_runtime/verify.ts'
 import { parseAllowedOrigins } from '../_shared/cors.ts'
 import { fromDatabaseError } from '../_shared/errors.ts'
 import { serveJson } from '../_shared/http.ts'
@@ -112,7 +113,7 @@ const handler = serveJson(
       }
     }
 
-    const { context } = requireTenantContext(request)
+    const { context } = await requireVerifiedTenantContext(request)
     // Una cuenta @ebim.pe no opera datos de negocio de un tenant (contrato §13),
     // y refrescar entitlements de un cliente lo es.
     assertNotSuiteOperator(context.email)

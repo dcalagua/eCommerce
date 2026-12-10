@@ -46,7 +46,7 @@ proveedor, una mezcla de sociedades dentro del mismo token y huecos de endurecim
 
 ### 2.2 Verificado y limpio
 
-- **Tenant:** toda función del backoffice hace `requireTenantContext(request)` + `assertNotSuiteOperator`,
+- **Tenant:** toda función del backoffice hace `requireVerifiedTenantContext(request)` + `assertNotSuiteOperator`,
   lee con `userClient` (JWT del usuario, RLS) y mide con `medidorDeUsuario`; ninguna acepta
   `organization_id`/`company_id` en el cuerpo (`rejectUnknownFields` con lista cerrada). La vitrina resuelve
   la sociedad en SQL desde el slug de una tienda activa (`assertNoTenantInPayload`). Probado de forma
