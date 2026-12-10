@@ -10,7 +10,12 @@
  * degradar silenciosamente a la clave publicable.
  */
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2.48.0'
-import { AppError } from '../_shared/errors.ts'
+import {
+  supabasePublishableKey,
+  supabaseSecretKey,
+  supabaseUrl,
+  type EnvReader,
+} from '../_shared/env.ts'
 import { traceHeaders, type Trace } from '../_shared/observability/index.ts'
 
 /**
@@ -31,13 +36,8 @@ function withTrace(trace?: Trace): Record<string, string> {
   return trace ? traceHeaders(trace) : {}
 }
 
-function requireEnv(name: string): string {
-  const value = Deno.env.get(name)
-  if (!value) {
-    throw new AppError('CONFIG_INCOMPLETA', `Falta la variable de entorno ${name}`, 500)
-  }
-  return value
-}
+/** Lector de entorno de Deno para `_shared/env.ts` (D-21). */
+const denoEnv: EnvReader = (name) => Deno.env.get(name)
 
 /**
  * Cliente que actúa COMO EL USUARIO: clave publicable + su Authorization.
@@ -46,7 +46,7 @@ function requireEnv(name: string): string {
  */
 export function userClient(request: Request, trace?: Trace): SupabaseClient {
   const authorization = request.headers.get('authorization') ?? ''
-  return createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+  return createClient(supabaseUrl(denoEnv), supabasePublishableKey(denoEnv), {
     global: { headers: { Authorization: authorization, ...withTrace(trace) } },
     auth: { persistSession: false, autoRefreshToken: false },
   })
@@ -54,7 +54,7 @@ export function userClient(request: Request, trace?: Trace): SupabaseClient {
 
 /** Cliente anónimo puro, para lo público del storefront. */
 export function anonClient(trace?: Trace): SupabaseClient {
-  return createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_ANON_KEY'), {
+  return createClient(supabaseUrl(denoEnv), supabasePublishableKey(denoEnv), {
     global: { headers: withTrace(trace) },
     auth: { persistSession: false, autoRefreshToken: false },
   })
@@ -67,7 +67,7 @@ export function anonClient(trace?: Trace): SupabaseClient {
  * la base, que es donde vive la autorización.
  */
 export function serviceClient(trace?: Trace): SupabaseClient {
-  return createClient(requireEnv('SUPABASE_URL'), requireEnv('SUPABASE_SERVICE_ROLE_KEY'), {
+  return createClient(supabaseUrl(denoEnv), supabaseSecretKey(denoEnv), {
     global: { headers: withTrace(trace) },
     auth: { persistSession: false, autoRefreshToken: false },
   })

@@ -80,7 +80,16 @@ grant execute on function ebim.can_write_store_object(text) to authenticated, se
 -- ---------------------------------------------------------------------------
 -- Policies. `storage.objects` ya trae RLS activada en Supabase.
 -- ---------------------------------------------------------------------------
-alter table storage.objects enable row level security;
+-- 2026-12-10 (ADR 019): condicional. En las imagenes de Postgres de Supabase
+-- 15.8+ el rol de migraciones ya no es dueno de storage.objects y el ALTER falla,
+-- lo que impedia crear un ambiente nuevo desde el repo. La tabla trae RLS de
+-- fabrica; solo se activa si faltara (p. ej. el stub de las pruebas).
+do $$
+begin
+  if not (select c.relrowsecurity from pg_class c where c.oid = 'storage.objects'::regclass) then
+    execute 'alter table storage.objects enable row level security';
+  end if;
+end $$;
 
 -- Lectura del tenant sobre sus propios objetos (incluye borradores).
 create policy ebim_objects_select_member on storage.objects

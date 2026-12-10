@@ -1,0 +1,81 @@
+# CI mínimo (EBIM-ARQ-001 · T-10, EBIM-STD-FE-001 · F-02/F-15, EBIM-STD-DB-001 · D-15).
+# Si un paso falla, no hay merge. No usa secretos ni toca QAS: todo corre con
+# el código del repo y una base local efímera.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, qas, main]
+  push:
+    branches: [dev, qas, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  calidad:
+    name: Tipos, lint, migraciones, build y secretos
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Nombres de migración (D-15)
+        run: npm run check:migrations
+      - name: Tipos de las Edge Functions (Deno)
+        run: npm run check:edge
+      - name: Build
+        run: npm run build
+      # Después del build: el escáner revisa también el bundle (`dist/`).
+      - name: Escaneo de secretos
+        run: npm run scan:secrets
+
+  pruebas:
+    name: Pruebas (Vitest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Pruebas unitarias, de componentes y de base (PGlite)
+        run: npm test
+
+  tipos-bd:
+    name: database.types.ts al día (F-02)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.115.0
+      # Levanta solo Postgres y aplica TODAS las migraciones del repo desde cero:
+      # además de los tipos, prueba que un ambiente nuevo se puede construir.
+      - name: Base local con las migraciones del repo
+        run: supabase db start
+      - name: Comparar tipos generados con los versionados
+        env:
+          DB_TYPES_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        run: npm run db:types -- --check
