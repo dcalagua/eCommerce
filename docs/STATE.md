@@ -16,8 +16,10 @@ el recorrido SaaS P00–P17 queda cerrado)
 - D-02/D-03: `check:migrations` exige clave única con `id`+`company_id`, referencias con `company_id` e
   índices que empiezan por la compañía, desde `20261211000000`.
 - F-10: totales de cotización en la base, migración `20261210190000_compute_quote_totals_in_db.sql`.
-  **NO aplicada en QAS.** El frontend de `dev` ya llama a `quote_item_add`/`quote_item_reprice`: hasta
-  aplicarla, añadir líneas o contraofertar en el backoffice local (que apunta a QAS) falla.
+  **Aplicada en QAS el 2026-12-10** con `scripts/aplicar-migracion.mjs` (sin registrar en
+  `schema_migrations`, como las otras 86). Verificado: 4 funciones, 2 triggers, `anon` sin EXECUTE,
+  0 cotizaciones abiertas corregidas por el backfill. Queda `COT-2026-002` (enviada, S/ 820,00, SIN
+  líneas): el backfill solo recorre cotizaciones con líneas; corregirla es decisión del operador.
 - Stack objetivo (React 19, MUI 9, Vite 8, RR 7): proyecto aparte, plan en ADR 024. Sondeo: build verde; 211 errores de tipos en 90 archivos (casi todos props de MUI movidas a `slotProps`); exige Node ≥ 22.13 (hoy 22.12).
 - Todo en ADR 024.
 
