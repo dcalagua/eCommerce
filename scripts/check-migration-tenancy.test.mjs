@@ -31,9 +31,19 @@ describe('check-migration-tenancy (D-02/D-03)', () => {
 
   it('exige unique (company_id, id), también si llega por alter table', () => {
     const sin = `create table t (id uuid primary key, company_id uuid not null);`
-    expect(checkTenancy('x.sql', sin, tenant)[0]).toContain('unique (company_id, id)')
+    expect(checkTenancy('x.sql', sin, tenant)[0]).toContain('no declara unique')
     const conAlter = `${sin}\nalter table public.t add constraint t_cid unique (company_id, id);`
     expect(checkTenancy('x.sql', conAlter, tenant)).toEqual([])
+  })
+
+  it('acepta la convención del repo: (id, organization_id, company_id)', () => {
+    const sql = `create table l (
+      id uuid primary key, organization_id uuid not null, company_id uuid not null, quote_id uuid not null,
+      constraint l_tenant_key unique (id, organization_id, company_id),
+      constraint l_quote_fk foreign key (quote_id, organization_id, company_id)
+        references public.quotes (id, organization_id, company_id) on delete cascade
+    );`
+    expect(checkTenancy('x.sql', sql, tenant)).toEqual([])
   })
 
   it('rechaza una referencia simple a otra tabla de negocio', () => {

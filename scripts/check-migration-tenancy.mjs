@@ -2,10 +2,12 @@
 /**
  * Tenencia en migraciones NUEVAS (EBIM-STD-DB-001 · D-02, D-03). Corre en CI.
  *
- * - D-02: toda tabla con `company_id` declara `unique (company_id, id)` (o la
- *   PK compuesta), y sus referencias a otra tabla de negocio son compuestas:
- *   `foreign key (company_id, x_id) references t (company_id, id)`. Así una
- *   fila nunca apunta a otra compañía aunque una policy falle.
+ * - D-02: toda tabla con `company_id` declara una clave única que incluye `id`
+ *   y `company_id` —la convención del repo es `unique (id, organization_id,
+ *   company_id)`—, y sus referencias a otra tabla de negocio incluyen la
+ *   compañía: `foreign key (x_id, organization_id, company_id) references t
+ *   (id, organization_id, company_id)`. Así una fila nunca apunta a otra
+ *   compañía aunque una policy falle.
  * - D-03: un índice sobre una tabla de negocio empieza por `company_id` u
  *   `organization_id`: la RLS filtra por esa columna en cada consulta.
  *
@@ -64,7 +66,13 @@ export function tenantTables(files) {
   return set
 }
 
-const COMPOSITE_UNIQUE = /(unique|primary\s+key)\s*\(\s*company_id\s*,\s*id\s*\)/i
+/** `unique (...)` o `primary key (...)` cuya lista lleva `id` y `company_id`, en cualquier orden. */
+const UNIQUE_LIST = /(?:unique(?:\s+nulls\s+not\s+distinct)?|primary\s+key)\s*\(([^)]*)\)/gi
+const listHasTenantKey = (list) => {
+  const cols = list.split(',').map((c) => c.trim().toLowerCase())
+  return cols.includes('id') && cols.includes('company_id')
+}
+const hasCompositeUnique = (text) => [...text.matchAll(UNIQUE_LIST)].some((m) => listHasTenantKey(m[1] ?? ''))
 
 /** Problemas de un archivo nuevo. `tenant` = tablas de negocio conocidas. */
 export function checkTenancy(fileName, sql, tenant) {
@@ -74,12 +82,9 @@ export function checkTenancy(fileName, sql, tenant) {
 
   for (const { name, body } of createdTables(sql)) {
     if (!hasCompanyColumn(body) || skip(name)) continue
-    const alterUnique = new RegExp(
-      `alter\\s+table\\s+(?:only\\s+)?(?:public\\.)?"?${name.replace(/^.*\./, '')}"?[^;]*${COMPOSITE_UNIQUE.source}`,
-      'i',
-    )
-    if (!COMPOSITE_UNIQUE.test(body) && !alterUnique.test(clean)) {
-      problems.push(`${fileName}: ${name} no declara unique (company_id, id) (D-02)`)
+    const alters = [...clean.matchAll(new RegExp(`alter\\s+table\\s+(?:if\\s+exists\\s+)?(?:only\\s+)?(?:public\\.)?"?${name.replace(/^.*\./, '')}"?\\s[^;]*`, 'gi'))].map((m) => m[0])
+    if (!hasCompositeUnique(body) && !alters.some(hasCompositeUnique)) {
+      problems.push(`${fileName}: ${name} no declara unique (id, organization_id, company_id) (D-02)`)
     }
     // Referencias simples a otra tabla de negocio: `references t (id)` o `references t`.
     const refRe = /references\s+([\w."]+)\s*(\(([^)]*)\))?/gi
@@ -87,8 +92,8 @@ export function checkTenancy(fileName, sql, tenant) {
       const target = norm(m[1])
       if (!tenant.has(target)) continue
       const cols = (m[3] ?? 'id').split(',').map((c) => c.trim().toLowerCase())
-      if (cols[0] !== 'company_id') {
-        problems.push(`${fileName}: ${name} referencia ${target} sin la compañía; usa (company_id, …) (D-02). Si ${target} aún no tiene unique (company_id, id), agrégalo en esta misma migración`)
+      if (!cols.includes('company_id')) {
+        problems.push(`${fileName}: ${name} referencia ${target} sin la compañía; usa (…, organization_id, company_id) (D-02). Si ${target} aún no tiene unique (id, organization_id, company_id), agrégalo en esta misma migración`)
       }
     }
   }
