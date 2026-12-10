@@ -11,7 +11,16 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## Lineamientos EBIM-LT v1.3, fase 2 de compuertas (2026-12-10) — SOLO LOCAL
+## Lineamientos EBIM-LT v1.3, fase 3 de excepciones (2026-12-10) — ADR PROPUESTOS
+- ADR 020 (T-09/T-11: trabajo en `dev` sin PR y QAS como único ambiente, con plan de salida), ADR 021
+  (D-22: Vitest + PGlite en lugar de pgTAP; D-23 ya cubierto) y ADR 022 (D-08: negocio en `public`,
+  funciones internas en `ebim`). Los aprueba liderazgo técnico.
+- Corrección del análisis: `20261208100000_weekly_forecast_job.sql` NO se editó después de aplicarse
+  (un solo commit, aplicada en QAS después). No hay excepción a D-16 por ella.
+- T-04 (datos de prueba): en QAS ninguna cuenta usa `@ebim.test`; 16 están en dominios que pueden ser
+  reales (`gmail.com`, `grupoebim.com`, `.pe`). Propuesta al operador, sin cambios.
+
+## Lineamientos EBIM-LT v1.3, fase 2 de compuertas (2026-12-10) — EN ORIGIN/DEV
 - CI en `.github/workflows/ci.yml` (T-10): typecheck, lint, `check:migrations`, `check:edge`, build,
   `scan:secrets`, pruebas y `db:types -- --check` contra una base local efímera. Sin secretos.
 - **Las migraciones no se podían aplicar desde cero** (ningún ambiente nuevo era construible): el
