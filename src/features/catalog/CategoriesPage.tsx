@@ -24,6 +24,7 @@ import {
 import { useMemo, useState } from 'react'
 import { categoryTree } from './types'
 import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { ConfirmDeleteDialog } from '@/shared/ui/ConfirmDeleteDialog'
@@ -56,7 +57,8 @@ function errorKeyOf(error: unknown): MessageKey {
 export function CategoriesPage() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, activeCompanyId, tenant, status: tenantStatus, can } = useTenant()
+  const { activeStore, activeCompanyId, tenant, status: tenantStatus } = useTenant()
+  const can = useCan()
   const canWrite = can('catalog.write')
 
   const [search, setSearch] = useState('')

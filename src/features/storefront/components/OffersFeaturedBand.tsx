@@ -192,7 +192,7 @@ export function OffersFeaturedBand({
           p: { xs: 2.5, md: 4 },
           borderRadius: 'var(--sf-radius)',
           background: 'var(--hero-grad)',
-          color: '#FFFFFF',
+          color: 'var(--on-dark)',
         }}
       >
         <Typography
@@ -218,7 +218,7 @@ export function OffersFeaturedBand({
             px: 2,
             py: 1,
             borderRadius: 'var(--sf-pill)',
-            bgcolor: '#FFFFFF',
+            bgcolor: 'var(--on-dark)',
             color: 'var(--accent-deep)',
             fontSize: TS.body,
             fontWeight: 800,

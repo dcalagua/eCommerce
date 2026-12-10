@@ -229,7 +229,7 @@ export function StoreHero({
           p: { xs: 'var(--sf-hero-pad)', md: 'var(--sf-hero-pad-md)' },
         }}
       >
-        <Stack sx={{ gap: 1.25, maxWidth: 680, color: '#FFFFFF', minWidth: 0 }}>
+        <Stack sx={{ gap: 1.25, maxWidth: 680, color: 'var(--on-dark)', minWidth: 0 }}>
           {eyebrow !== '' && (
             <Typography
               data-hero-kicker={kicker !== '' ? 'merchant' : 'store-name'}
@@ -291,10 +291,10 @@ export function StoreHero({
                   // Blanco sobre el velo y tinta al revés: es el único par que
                   // garantiza contraste con cualquier foto y con cualquier
                   // acento del tenant.
-                  bgcolor: '#FFFFFF',
+                  bgcolor: 'var(--on-dark)',
                   color: 'var(--accent-deep)',
                   boxShadow: 'none',
-                  '&:hover': { bgcolor: '#FFFFFF', boxShadow: 'none' },
+                  '&:hover': { bgcolor: 'var(--on-dark)', boxShadow: 'none' },
                 }}
               >
                 {t('store.hero.browseCatalog')}
@@ -310,10 +310,10 @@ export function StoreHero({
                     fontWeight: 700,
                     borderRadius: 'var(--sf-pill)',
                     px: 2,
-                    color: '#FFFFFF',
+                    color: 'var(--on-dark)',
                     borderColor: 'color-mix(in srgb, #FFFFFF 70%, transparent)',
                     '&:hover': {
-                      borderColor: '#FFFFFF',
+                      borderColor: 'var(--on-dark)',
                       bgcolor: 'color-mix(in srgb, #FFFFFF 12%, transparent)',
                     },
                   }}
@@ -393,7 +393,7 @@ function Foto({ url, destacada = false }: { url: string; destacada?: boolean }) 
         position: 'relative',
         borderRadius: 'var(--sf-radius-sm)',
         overflow: 'hidden',
-        bgcolor: '#FFFFFF',
+        bgcolor: 'var(--on-dark)',
         minHeight: destacada ? { xs: 160, md: 220 } : { xs: 76, md: 104 },
       }}
     >

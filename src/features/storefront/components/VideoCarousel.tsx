@@ -186,7 +186,7 @@ export function VideoCarousel({
                 pointerEvents: lejos <= 1 ? 'auto' : lejos === 2 ? { xs: 'none', md: 'auto' } : 'none',
                 borderRadius: 'var(--sf-radius-sm, 10px)',
                 overflow: 'hidden',
-                bgcolor: '#0b0b0b',
+                bgcolor: 'var(--media-bg)',
                 cursor: 'pointer',
                 zIndex: esActivo ? 1 : 0,
                 boxShadow: esActivo ? '0 18px 40px -18px rgba(0,0,0,.55)' : 'none',
@@ -223,7 +223,7 @@ export function VideoCarousel({
                     inset: 0,
                     display: 'grid',
                     placeItems: 'center',
-                    color: '#fff',
+                    color: 'var(--on-dark)',
                     pointerEvents: 'none',
                   }}
                 >
@@ -247,7 +247,7 @@ export function VideoCarousel({
                     zIndex: 1,
                     width: 34,
                     height: 34,
-                    color: '#fff',
+                    color: 'var(--on-dark)',
                     bgcolor: 'rgba(0,0,0,.55)',
                     '&:hover': { bgcolor: 'rgba(0,0,0,.7)' },
                   }}

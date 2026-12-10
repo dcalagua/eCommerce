@@ -429,7 +429,7 @@ export function StorefrontDesignSection({
                       <Stack
                         aria-hidden
                         direction="row"
-                        sx={{ alignItems: 'center', gap: 0.25, px: 1, py: 0.125, borderRadius: 999, bgcolor: 'var(--accent)', color: '#fff' }}
+                        sx={{ alignItems: 'center', gap: 0.25, px: 1, py: 0.125, borderRadius: 999, bgcolor: 'var(--accent)', color: 'var(--on-accent)' }}
                       >
                         <CheckRoundedIcon sx={{ fontSize: 13 }} />
                         <Typography component="span" sx={{ fontSize: 11, fontWeight: 800 }}>
@@ -499,7 +499,7 @@ export function StorefrontDesignSection({
                   {t('settings.design.theme.custom')}
                 </Typography>
                 {personalizada ? (
-                  <Typography aria-hidden component="span" sx={{ px: 1, borderRadius: 999, bgcolor: 'var(--accent)', color: '#fff', fontSize: 11, fontWeight: 800 }}>
+                  <Typography aria-hidden component="span" sx={{ px: 1, borderRadius: 999, bgcolor: 'var(--accent)', color: 'var(--on-accent)', fontSize: 11, fontWeight: 800 }}>
                     {t('settings.design.theme.inUse')}
                   </Typography>
                 ) : null}

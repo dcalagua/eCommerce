@@ -31,7 +31,7 @@ export function BrandLockup({
             fontSize: 19,
             fontWeight: 800,
             letterSpacing: '-0.3px',
-            color: onDark ? '#fff' : 'var(--text)',
+            color: onDark ? 'var(--on-dark)' : 'var(--text)',
           }}
         >
           {appName}

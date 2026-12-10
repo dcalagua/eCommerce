@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { en } from '@/shared/i18n/messages.en'
 import { esBackoffice } from '@/shared/i18n/messages.es.backoffice'
+import { can as roleCan, type AppRole, type Permission } from '@/shared/lib/roles'
 import { AI_FEATURE_IDS } from '../features'
 import type { AiEntitlement } from '../types'
 import { AI_ADDON_GROUPS } from './catalog'
@@ -25,7 +26,11 @@ const holder = vi.hoisted(() => ({
 }))
 
 vi.mock('@/features/tenant/tenant-context', () => ({
-  useTenant: () => ({ role: holder.role }),
+  // Como el TenantProvider real: el permiso sale del mapa de roles.
+  useTenant: () => ({
+    role: holder.role,
+    can: (permission: Permission) => roleCan(holder.role as AppRole | null, permission),
+  }),
 }))
 vi.mock('../hooks', () => ({
   useAiEntitlement: () => ({ data: holder.estado, isPending: false }),

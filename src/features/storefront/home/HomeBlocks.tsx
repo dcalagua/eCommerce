@@ -439,7 +439,7 @@ function BloqueVideo({ s, data, assets }: BlockProps) {
             playsInline
             preload="metadata"
             aria-label={s.title ?? data.store.name}
-            sx={{ display: 'block', width: '100%', maxHeight: '80vh', borderRadius: 'var(--sf-radius)', bgcolor: '#0b0b0b' }}
+            sx={{ display: 'block', width: '100%', maxHeight: '80vh', borderRadius: 'var(--sf-radius)', bgcolor: 'var(--media-bg)' }}
           />
         ) : (
           <Skeleton variant="rounded" sx={{ width: '100%', height: 'auto', aspectRatio: '16 / 9' }} />

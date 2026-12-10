@@ -2,6 +2,7 @@ import CampaignRoundedIcon from '@mui/icons-material/CampaignRounded'
 import { Alert, Box, Button, Card, FormControlLabel, Stack, Switch, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { formatDate } from '@/shared/lib/format'
 import { FilterBar } from '@/shared/ui/FilterBar'
@@ -28,7 +29,8 @@ const PAGE_SIZE = 25
 /** Marketing: campañas por correo, quién quiere recibirlas y los píxeles. */
 export function MarketingPage() {
   const { t } = useI18n()
-  const { activeStore, can, status } = useTenant()
+  const { activeStore, status } = useTenant()
+  const can = useCan()
   const storeId = activeStore?.id ?? null
   const allowed = can('store.manage')
   const overview = useMarketing(allowed ? storeId : null)

@@ -18,7 +18,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { PaymentIntentAiToggle } from './ai/PaymentsAiSection'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { Field } from '@/shared/ui/Field'
@@ -78,7 +79,8 @@ const STATUS_COLOR: Record<string, 'default' | 'success' | 'warning' | 'error' |
 export function IntentsSection() {
   const { t, locale } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, can } = useTenant()
+  const { activeStore } = useTenant()
+  const can = useCan()
   const canRefund = can('orders.write')
 
   const [status, setStatus] = useState('')

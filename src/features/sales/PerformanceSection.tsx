@@ -16,7 +16,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { formatMoney } from '@/shared/lib/format'
@@ -64,7 +65,8 @@ function iconoDeComision(status: CommissionStatus) {
  */
 export function PerformanceSection() {
   const { t, locale } = useI18n()
-  const { tenant, activeStore, activeCompanyId, can } = useTenant()
+  const { tenant, activeStore, activeCompanyId } = useTenant()
+  const can = useCan()
   // Aprobar y pagar una liquidación mueve dinero: administración, no campo.
   const canWrite = can('sales.manage')
 

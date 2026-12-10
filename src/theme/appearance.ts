@@ -9,6 +9,7 @@ import {
   type ColorMode,
   type Density,
 } from './tokens'
+import { getContrastRatio } from '@mui/material/styles'
 
 /** Keys homologadas de suite: `<app>-color-mode` / `<app>-accent` / `<app>-density`. */
 export const STORAGE_KEYS = {
@@ -107,12 +108,29 @@ export function persistAppearance(next: Appearance): void {
 const TENANT_ACCENT_VARS = [
   '--accent',
   '--accent-deep',
+  '--on-accent',
   '--accent-soft',
   '--accent2',
   '--hero-grad',
   '--badge-grad',
   '--sidebar',
 ] as const
+
+/**
+ * El texto que se lee SOBRE un relleno del color del tenant (F-12).
+ *
+ * Blanco fijo sobre un acento claro (amarillo, celeste, el verde de suite) no
+ * llega a 3:1. Se usa la MISMA regla que MUI aplica a `primary.contrastText`
+ * (blanco si contrasta >= 3:1, si no tinta oscura): un chip pintado a mano y un
+ * botón de MUI sobre el mismo acento escriben del mismo color.
+ */
+export function onAccentColor(hex: string): string {
+  try {
+    return getContrastRatio(hex, '#FFFFFF') >= 3 ? '#FFFFFF' : 'rgba(0, 0, 0, 0.87)'
+  } catch {
+    return '#FFFFFF'
+  }
+}
 
 /**
  * Las variables del color del tenant, como DATO (Resumen v2).
@@ -128,6 +146,7 @@ export function tenantAccentVars(hex: string, mode: ColorMode): Record<(typeof T
       : `color-mix(in srgb, ${hex} 78%, #071A16)`
   return {
     '--accent': hex,
+    '--on-accent': onAccentColor(hex),
     '--accent-deep': deep,
     '--accent-soft': `color-mix(in srgb, ${hex} 14%, var(--card))`,
     // Segundo acento: el mas oscuro de la familia, para textos sobre relleno

@@ -19,6 +19,7 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { formatDate } from '@/shared/lib/format'
 import { SearchField } from '@/shared/ui/SearchField'
@@ -41,7 +42,8 @@ const VALIDITY_COLOR: Record<Validity, 'success' | 'info' | 'warning' | 'default
 
 export function PriceListsSection() {
   const { t, locale } = useI18n()
-  const { activeStore, can } = useTenant()
+  const { activeStore } = useTenant()
+  const can = useCan()
   const canWrite = can('catalog.write')
 
   const [search, setSearch] = useState('')

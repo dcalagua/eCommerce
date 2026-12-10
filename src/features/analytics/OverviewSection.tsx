@@ -353,7 +353,7 @@ export function OverviewSection({
                             fontSize: 11,
                             fontWeight: 800,
                             bgcolor: index === 0 ? 'var(--accent)' : 'var(--neutral-soft)',
-                            color: index === 0 ? '#fff' : 'var(--muted)',
+                            color: index === 0 ? 'var(--on-accent)' : 'var(--muted)',
                           }}
                         >
                           {index + 1}

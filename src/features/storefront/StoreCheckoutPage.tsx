@@ -1155,7 +1155,7 @@ export function StoreCheckoutPage() {
                 placeItems: 'center',
                 borderRadius: '50%',
                 background: 'var(--hero-grad)',
-                color: '#fff',
+                color: 'var(--on-dark)',
                 fontSize: 13,
                 fontWeight: 800,
               }}

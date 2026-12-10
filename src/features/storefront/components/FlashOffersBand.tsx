@@ -77,7 +77,7 @@ export function FlashOffersBand({
             placeItems: 'center',
             borderRadius: '50%',
             background: 'var(--hero-grad)',
-            color: '#fff',
+            color: 'var(--on-dark)',
           }}
         >
           <BoltRoundedIcon sx={{ fontSize: 22 }} />
@@ -95,7 +95,7 @@ export function FlashOffersBand({
               py: 0.375,
               borderRadius: 'var(--sf-radius-sm)',
               background: 'var(--hero-grad)',
-              color: '#fff',
+              color: 'var(--on-dark)',
               fontSize: 13,
               fontWeight: 800,
             }}

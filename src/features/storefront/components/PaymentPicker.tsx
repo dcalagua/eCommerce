@@ -199,7 +199,7 @@ export function PaymentPicker({
                           placeItems: 'center',
                           borderRadius: 'var(--sf-radius-sm)',
                           bgcolor: activo ? 'var(--accent)' : 'var(--neutral-soft)',
-                          color: activo ? '#fff' : 'var(--muted)',
+                          color: activo ? 'var(--on-accent)' : 'var(--muted)',
                         }}
                       >
                         <Icono sx={{ fontSize: 20 }} />

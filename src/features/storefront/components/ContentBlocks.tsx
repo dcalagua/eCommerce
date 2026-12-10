@@ -367,7 +367,7 @@ function BlockCta({
       : {}),
     ...(contrast
       ? {
-          bgcolor: '#FFFFFF',
+          bgcolor: 'var(--on-dark)',
           color: 'var(--accent-deep)',
           '&:hover': { bgcolor: 'rgba(255,255,255,0.9)', boxShadow: 'none' },
         }
@@ -464,7 +464,7 @@ function HeroBlock({
           gap: 1.5,
           p: { xs: 3, md: 6 },
           maxWidth: 680,
-          color: '#FFFFFF',
+          color: 'var(--on-dark)',
         }}
       >
         {block.title ? (
@@ -1383,7 +1383,7 @@ function CollectionCard({
             py: 0.25,
             borderRadius: 'var(--sf-pill)',
             bgcolor: 'var(--accent-deep)',
-            color: '#FFFFFF',
+            color: 'var(--on-dark)',
             fontSize: TS.label,
             fontWeight: 800,
             lineHeight: 1.6,

@@ -100,7 +100,7 @@ export function TablePager({
                 px: 1,
                 borderRadius: `${R.sm}px`,
                 fontWeight: slot === page ? 800 : 600,
-                color: slot === page ? '#fff' : 'var(--text)',
+                color: slot === page ? 'var(--on-accent)' : 'var(--text)',
                 bgcolor: slot === page ? 'var(--accent)' : 'transparent',
                 '&:hover': {
                   bgcolor: slot === page ? 'var(--accent-deep)' : 'var(--neutral-soft)',

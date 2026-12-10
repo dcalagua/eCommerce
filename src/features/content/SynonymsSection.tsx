@@ -21,7 +21,8 @@ import {
 } from '@mui/material'
 import { Field } from '@/shared/ui/Field'
 import { useMemo, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { FormDrawer } from '@/shared/ui/FormDrawer'
@@ -54,7 +55,8 @@ function emptyForm(): SynonymFormValues {
 export function SynonymsSection() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, tenant, activeCompanyId, can } = useTenant()
+  const { activeStore, tenant, activeCompanyId } = useTenant()
+  const can = useCan()
   const canManage = can('store.manage')
 
   const [term, setTerm] = useState('')

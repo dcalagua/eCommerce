@@ -241,7 +241,7 @@ function MediaCarousel({
                   border: 0,
                   borderRadius: 'var(--sf-pill)',
                   cursor: 'pointer',
-                  bgcolor: posicion === index ? '#fff' : 'rgba(255,255,255,.55)',
+                  bgcolor: posicion === index ? 'var(--on-dark)' : 'rgba(255,255,255,.55)',
                   transition: 'width .2s ease',
                   '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
                 }}
@@ -342,7 +342,7 @@ function Flecha({
         [lado === 'izquierda' ? 'left' : 'right']: 8,
         bgcolor: 'rgba(255,255,255,.85)',
         color: 'var(--text)',
-        '&:hover': { bgcolor: '#fff' },
+        '&:hover': { bgcolor: 'var(--on-dark)' },
       }}
     >
       {children}

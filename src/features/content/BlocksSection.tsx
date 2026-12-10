@@ -40,7 +40,8 @@ import {
   blockLayoutOptions,
   blockUsesMediaItems,
 } from '@/domain/content'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
@@ -171,7 +172,8 @@ function toForm(row: ContentBlockRow): BlockFormValues {
 export function BlocksSection({ pageId }: { pageId: string | null }) {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, tenant, activeCompanyId, can } = useTenant()
+  const { activeStore, tenant, activeCompanyId } = useTenant()
+  const can = useCan()
   const canManage = can('store.manage')
 
   const [editing, setEditing] = useState<ContentBlockRow | null>(null)

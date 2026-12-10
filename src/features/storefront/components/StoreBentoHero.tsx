@@ -121,7 +121,7 @@ export function StoreBentoHero({
             // una foto teñida de naranja era la mitad del «muy vivo».
             ? `linear-gradient(90deg, color-mix(in srgb, var(--sf-band, #111) 88%, transparent) 0%, color-mix(in srgb, var(--sf-band, #111) 60%, transparent) 55%, rgba(0,0,0,.2) 100%), url("${imageSrc.replace(/"/g, '%22')}") center / cover no-repeat`
             : 'radial-gradient(120% 90% at 0% 0%, rgba(255,255,255,.14) 0%, transparent 55%), var(--hero-grad)',
-          color: '#fff',
+          color: 'var(--on-dark)',
           boxShadow: '0 18px 40px -24px rgba(0,0,0,.55)',
           '&::before, &::after': {
             // Los círculos decorativos se quitan sobre una foto: taparían lo
@@ -159,7 +159,7 @@ export function StoreBentoHero({
             px: 1.25,
             py: 0.375,
             borderRadius: 'var(--sf-pill)',
-            bgcolor: '#fff',
+            bgcolor: 'var(--on-dark)',
             color: 'var(--accent-deep)',
             fontSize: 11.5,
             fontWeight: 800,
@@ -272,7 +272,7 @@ export function StoreBentoHero({
             px: 2.25,
             py: 1.125,
             borderRadius: 'var(--sf-radius-sm)',
-            bgcolor: '#fff',
+            bgcolor: 'var(--on-dark)',
             color: 'var(--accent-deep)',
             fontWeight: 800,
             fontSize: 14,

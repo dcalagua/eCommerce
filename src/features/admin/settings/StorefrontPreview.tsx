@@ -758,12 +758,12 @@ function PreviewHero({ tema, storeName }: { tema: ResolvedStoreTheme; storeName:
             fontWeight: 800,
             letterSpacing: '-0.03em',
             lineHeight: 1.05,
-            color: '#FFFFFF',
+            color: 'var(--on-dark)',
           }}
         >
           {datos.heroTitle || storeName}
         </Typography>
-        <Typography sx={{ fontSize: 13, color: '#FFFFFF', opacity: 0.85, mt: 0.5 }}>
+        <Typography sx={{ fontSize: 13, color: 'var(--on-dark)', opacity: 0.85, mt: 0.5 }}>
           {datos.heroSubtitle || t('settings.design.preview.heroSubtitle')}
         </Typography>
       </Box>

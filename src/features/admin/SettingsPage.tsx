@@ -34,7 +34,8 @@ import { useMemo, type ReactNode } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { CapabilityFeature } from '@/features/capabilities/CapabilityGate'
 import { useCapabilities } from '@/features/capabilities/capabilities-context'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -191,7 +192,7 @@ function AppearanceSection() {
  * repetida (contrato §13, doble enforcement).
  */
 function ManagedSection({ children }: { children: ReactNode }) {
-  const { can } = useTenant()
+  const can = useCan()
   const { t } = useI18n()
   if (!can('store.manage')) {
     return (
@@ -227,7 +228,8 @@ function ManagedSection({ children }: { children: ReactNode }) {
 export function SettingsPage() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, activeCompanyId, tenant, status: tenantStatus, can } = useTenant()
+  const { activeStore, activeCompanyId, tenant, status: tenantStatus } = useTenant()
+  const can = useCan()
   // Para no ofrecerle a nadie quitarse el acceso a sí mismo: la base lo
   // rechazaría igual, pero un botón que va a fallar es un botón que miente.
   const { session } = useSessionContext()

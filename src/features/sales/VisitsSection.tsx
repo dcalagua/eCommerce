@@ -18,7 +18,8 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { useAiFeature } from '@/features/ai/hooks'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { FilterBar } from '@/shared/ui/FilterBar'
@@ -53,7 +54,8 @@ import { canComplete, type Visit, type VisitOutcome } from './types'
  */
 export function VisitsSection() {
   const { t } = useI18n()
-  const { tenant, activeCompanyId, can } = useTenant()
+  const { tenant, activeCompanyId } = useTenant()
+  const can = useCan()
   // La visita SÍ es operación de campo: el preventista registra la suya. El
   // alcance —qué clientes— no lo pone este permiso, lo pone la RLS contra
   // `sales_rep_customers`.

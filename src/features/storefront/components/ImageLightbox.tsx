@@ -86,7 +86,7 @@ export function ImageLightbox({
         paper: {
           sx: {
             borderRadius: `${R.lg}px`,
-            bgcolor: '#0B0F0E',
+            bgcolor: 'var(--media-bg)',
             backgroundImage: 'none',
             // El visor ocupa la pantalla menos un margen: pegado a los bordes
             // parece que la foto se sale, y con la mitad del alto no sirve de
@@ -117,7 +117,7 @@ export function ImageLightbox({
           <IconButton
             onClick={onClose}
             aria-label={t('store.product.closeImage')}
-            sx={{ color: '#FFFFFF' }}
+            sx={{ color: 'var(--on-dark)' }}
           >
             <CloseRoundedIcon />
           </IconButton>
@@ -240,7 +240,7 @@ function arrowSx(side: 'left' | 'right') {
     top: '50%',
     transform: 'translateY(-50%)',
     [side]: { xs: 4, md: 12 },
-    color: '#FFFFFF',
+    color: 'var(--on-dark)',
     bgcolor: 'rgba(0,0,0,0.45)',
     '&:hover': { bgcolor: 'rgba(0,0,0,0.65)' },
   }

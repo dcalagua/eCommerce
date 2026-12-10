@@ -68,7 +68,7 @@ export function StoreAnnouncementBar({ messages }: { messages: unknown }) {
       data-announcement-bar={avisos.length}
       sx={{
         bgcolor: 'var(--accent-deep)',
-        color: '#FFFFFF',
+        color: 'var(--on-dark)',
         px: 2,
         py: 0.75,
         textAlign: 'center',

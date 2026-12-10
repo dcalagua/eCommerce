@@ -17,7 +17,8 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAiFeature } from '@/features/ai/hooks'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { formatMoney } from '@/shared/lib/format'
@@ -52,7 +53,8 @@ import { isExpired, type Quote, type QuoteStatus } from './types'
  */
 export function QuotesPage() {
   const { t, locale } = useI18n()
-  const { tenant, activeStore, activeCompanyId, status: tenantStatus, can } = useTenant()
+  const { tenant, activeStore, activeCompanyId, status: tenantStatus } = useTenant()
+  const can = useCan()
   const canWrite = can('orders.write')
 
   // El aviso «pide cotización» enlaza con ?q=<número>: llega ya filtrado.

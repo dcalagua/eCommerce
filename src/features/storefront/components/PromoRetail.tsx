@@ -159,7 +159,7 @@ function Banda({
         marginInline: 'calc(50% - 50vw)',
         paddingInline: 'calc(50vw - 50%)',
         bgcolor: 'var(--sf-band)',
-        color: '#fff',
+        color: 'var(--on-dark)',
       }}
     >
       {conFondo ? (

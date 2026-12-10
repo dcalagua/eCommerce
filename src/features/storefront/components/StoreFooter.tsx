@@ -874,7 +874,7 @@ function PieCatalogo({
       component="footer"
       className="sf-footer"
       data-footer-layout="catalog"
-      sx={{ bgcolor: 'var(--accent-deep)', color: '#fff', mt: 'var(--sf-section-gap-md)' }}
+      sx={{ bgcolor: 'var(--accent-deep)', color: 'var(--on-dark)', mt: 'var(--sf-section-gap-md)' }}
     >
       <Container
         maxWidth={false}

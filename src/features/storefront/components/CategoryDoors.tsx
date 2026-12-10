@@ -322,7 +322,7 @@ export function CategoryDoor({
         border: conFoto ? '1px solid var(--sf-line)' : `1px solid ${tinte.line}`,
         // Con foto el texto va SIEMPRE en blanco sobre el velo, que es lo que
         // garantiza el contraste con cualquier imagen que suba el comercio.
-        color: conFoto ? '#FFFFFF' : tinte.fg,
+        color: conFoto ? 'var(--on-dark)' : tinte.fg,
         boxShadow: 'var(--sf-shadow)',
         transition: 'transform .18s ease, box-shadow .18s ease',
         '@media (hover: hover)': {

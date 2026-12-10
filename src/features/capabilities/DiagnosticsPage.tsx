@@ -20,7 +20,8 @@ import {
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { CAPABILITIES, isCapabilityId, type CapabilityId } from '@/domain'
 import { AiSection } from '@/features/ai/AiSection'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { APP_NAME, APP_VERSION, EBIM_APP_SLUG, supabaseHost } from '@/shared/lib/env'
@@ -147,7 +148,8 @@ function ContextSection({ context }: { context: PlatformContext }) {
 
 function CapabilitiesSection({ context }: { context: PlatformContext }) {
   const { t } = useI18n()
-  const { tenant, activeCompanyId, can } = useTenant()
+  const { tenant, activeCompanyId } = useTenant()
+  const can = useCan()
   const queryClient = useQueryClient()
   const { notify } = useFeedback()
   const canManage = can('tenant.manage')
@@ -307,7 +309,7 @@ function FlagsNotCapabilities({ flags }: { flags: PlatformContext['flags'] }) {
  */
 export function DiagnosticsPage() {
   const { t } = useI18n()
-  const { can } = useTenant()
+  const can = useCan()
   const { status, context, error, refetch } = useCapabilities()
 
   if (!can('tenant.manage')) {

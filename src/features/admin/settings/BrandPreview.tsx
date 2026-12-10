@@ -3,6 +3,7 @@ import { Box, Stack, Typography } from '@mui/material'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import '@/theme/storefrontFonts'
 import { brandFontStack, brandRadiusScale, T } from '@/theme/tokens'
+import { onAccentColor } from '@/theme/appearance'
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 
@@ -41,6 +42,7 @@ export function BrandPreview({
   const { t } = useI18n()
 
   const accent = HEX.test(color) ? color : 'var(--accent)'
+  const onAccent = HEX.test(color) ? onAccentColor(color) : 'var(--on-accent)'
   const scale = brandRadiusScale(radius || null)
   const fontFamily = brandFontStack(font || null)
   const initial = storeName.trim().charAt(0).toUpperCase() || 'T'
@@ -88,7 +90,7 @@ export function BrandPreview({
               display: 'grid',
               placeItems: 'center',
               bgcolor: accent,
-              color: '#fff',
+              color: onAccent,
               fontWeight: 800,
               fontSize: 13,
               flexShrink: 0,
@@ -125,7 +127,7 @@ export function BrandPreview({
                 py: 0.875,
                 borderRadius: `${scale.md}px`,
                 bgcolor: accent,
-                color: '#fff',
+                color: onAccent,
                 fontWeight: 700,
                 fontSize: T.body,
                 lineHeight: 1.2,

@@ -17,7 +17,7 @@ import {
   Typography,
 } from '@mui/material'
 import { useRef, useState, type ChangeEvent } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { Field } from '@/shared/ui/Field'
 import type { MessageKey } from '@/shared/i18n/messages'
@@ -62,7 +62,7 @@ const RECONCILIATION_STATUSES = ['unmatched', 'matched', 'discrepancy', 'ignored
 export function ReconciliationSection() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { can } = useTenant()
+  const can = useCan()
   const canImport = can('tenant.manage')
 
   const [status, setStatus] = useState('unmatched')

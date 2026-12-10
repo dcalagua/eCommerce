@@ -19,7 +19,8 @@ import {
 import { Field } from '@/shared/ui/Field'
 import { matchesRule } from '@/shared/lib/fieldRules'
 import { useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { DetailHeading } from '@/shared/ui/DetailBlocks'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
@@ -72,7 +73,8 @@ const STATUS_COLOR: Record<string, 'default' | 'success' | 'warning' | 'error'> 
 export function GiftCardsSection() {
   const { t, locale } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, can } = useTenant()
+  const { activeStore } = useTenant()
+  const can = useCan()
   const canManage = can('store.manage')
 
   const [status, setStatus] = useState<string>('active')

@@ -35,7 +35,7 @@ export function CatalogOffersBand({
         overflow: 'hidden',
         borderRadius: 'var(--sf-radius)',
         background: 'var(--hero-grad)',
-        color: '#fff',
+        color: 'var(--on-dark)',
         px: { xs: 2.5, md: 4 },
         py: { xs: 2.5, md: 3.5 },
         '&::after': {
@@ -70,7 +70,7 @@ export function CatalogOffersBand({
           {kicker ? (
             <Box
               component="span"
-              sx={{ display: 'inline-block', mb: 0.5, px: 1, borderRadius: 'var(--sf-pill)', bgcolor: '#fff', color: 'var(--accent-deep)', fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase' }}
+              sx={{ display: 'inline-block', mb: 0.5, px: 1, borderRadius: 'var(--sf-pill)', bgcolor: 'var(--on-dark)', color: 'var(--accent-deep)', fontSize: 11, fontWeight: 800, letterSpacing: '0.06em', textTransform: 'uppercase' }}
             >
               {kicker}
             </Box>

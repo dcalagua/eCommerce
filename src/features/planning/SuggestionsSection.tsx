@@ -19,6 +19,7 @@ import {
 } from '@mui/material'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { termLabel } from '@/shared/i18n/codeLabels'
 import type { MessageKey } from '@/shared/i18n/messages'
@@ -71,7 +72,8 @@ function accionVisual(status: SuggestionStatus): { icon: ReactNode; tone: RowAct
  */
 export function SuggestionsSection() {
   const { t } = useI18n()
-  const { tenant, activeStore, activeCompanyId, can } = useTenant()
+  const { tenant, activeStore, activeCompanyId } = useTenant()
+  const can = useCan()
   const canWrite = can('sales.operate')
 
   const [search, setSearch] = useState('')

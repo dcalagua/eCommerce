@@ -274,7 +274,7 @@ export function HomeVideosSection({
                   aspectRatio: '9 / 16',
                   borderRadius: `${R.sm}px`,
                   overflow: 'hidden',
-                  bgcolor: '#0b0b0b',
+                  bgcolor: 'var(--media-bg)',
                   flexShrink: 0,
                 }}
               >

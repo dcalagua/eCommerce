@@ -17,6 +17,7 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { formatDateTime } from '@/shared/lib/format'
@@ -47,7 +48,8 @@ import { SelectField } from '@/shared/ui/SelectField'
 export function MovementsSection() {
   const { t, locale } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, can } = useTenant()
+  const { activeStore } = useTenant()
+  const can = useCan()
   const canWrite = can('orders.write')
 
   const [warehouseId, setWarehouseId] = useState('')

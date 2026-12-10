@@ -917,7 +917,7 @@ function HeaderAction({
             fontSize: 10,
             fontWeight: 800,
             bgcolor: 'var(--accent)',
-            color: '#fff',
+            color: 'var(--on-accent)',
             // El anillo del color de la barra separa la cifra del glifo sin
             // dibujarle una caja alrededor.
             border: '2px solid var(--card)',

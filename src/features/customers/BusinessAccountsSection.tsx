@@ -18,7 +18,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { CustomersImportButton } from './import/CustomersImportDialog'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { SearchField } from '@/shared/ui/SearchField'
@@ -39,7 +40,8 @@ import type { BusinessAccount } from './types'
  */
 export function BusinessAccountsSection() {
   const { t } = useI18n()
-  const { tenant, activeCompanyId, can } = useTenant()
+  const { tenant, activeCompanyId } = useTenant()
+  const can = useCan()
   const canWrite = can('tenant.manage')
 
   const [search, setSearch] = useState('')

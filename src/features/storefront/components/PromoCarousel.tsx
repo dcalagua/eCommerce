@@ -350,7 +350,7 @@ function PromoSlide({
                 py: 0.5,
                 borderRadius: 'var(--sf-pill)',
                 bgcolor: 'var(--accent-deep)',
-                color: '#FFFFFF',
+                color: 'var(--on-dark)',
                 fontSize: 20,
                 fontWeight: 900,
                 letterSpacing: '-0.02em',

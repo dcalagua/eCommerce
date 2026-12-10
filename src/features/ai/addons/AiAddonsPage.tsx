@@ -42,6 +42,7 @@ import {
 import { visuallyHidden } from '@mui/utils'
 import { useMemo, type ReactNode } from 'react'
 import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { roleLabel } from '@/shared/i18n/codeLabels'
@@ -98,8 +99,9 @@ function stateOf(entitlement: AiEntitlement | undefined, feature: AiFeature): Ai
 export function AiAddonsPage() {
   const { t } = useI18n()
   const { role } = useTenant()
+  const can = useCan()
   const saldo = useAiEntitlement(Boolean(role))
-  const puedeCambiar = role === 'owner' || role === 'admin'
+  const puedeCambiar = can('tenant.manage')
 
   const encendidas = AI_FEATURE_IDS.filter((f) => stateOf(saldo.data, f) === 'on').length
 

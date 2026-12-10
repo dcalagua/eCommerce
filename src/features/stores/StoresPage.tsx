@@ -25,7 +25,8 @@ import {
 } from '@mui/material'
 import { useMemo, useState } from 'react'
 import { useCapabilities } from '@/features/capabilities/capabilities-context'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { FilterBar } from '@/shared/ui/FilterBar'
@@ -71,7 +72,8 @@ const STATUS_TONE: Record<StoreStatus, 'default' | 'success' | 'warning'> = {
 export function StoresPage() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { status: tenantStatus, tenant, activeCompanyId, activeStore, can, setActiveStore } = useTenant()
+  const { status: tenantStatus, tenant, activeCompanyId, activeStore, setActiveStore } = useTenant()
+  const can = useCan()
   const { has } = useCapabilities()
   const canManage = can('store.manage')
 

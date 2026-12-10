@@ -29,6 +29,7 @@ import { useSessionContext } from '@/features/auth/session-context'
 import { useCapabilities } from '@/features/capabilities/capabilities-context'
 import { RequireTenant } from '@/features/tenant/RequireTenant'
 import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { R, T } from '@/theme/tokens'
 import { GlobalSearch } from '@/features/search/GlobalSearch'
 import { NotificationBell } from '@/features/notifications/NotificationBell'
@@ -50,7 +51,8 @@ const SIDEBAR_WIDTH = 244
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { t } = useI18n()
-  const { tenant, can } = useTenant()
+  const { tenant } = useTenant()
+  const can = useCan()
   const { has, status } = useCapabilities()
   // Se calcula aqui y no en el modulo: el menu depende del rol Y de lo que la
   // sociedad tenga contratado, y las dos cosas cambian con el selector.
@@ -69,7 +71,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       sx={{
         height: '100%',
         background: 'var(--sidebar)',
-        color: '#fff',
+        color: 'var(--on-dark)',
         px: 2,
         py: 2.5,
         display: 'flex',
@@ -168,10 +170,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                     fontWeight: 700,
                     textDecoration: 'none',
                     minHeight: 40,
-                    color: isActive ? '#fff' : 'rgba(237,247,241,.9)',
+                    color: isActive ? 'var(--on-dark)' : 'rgba(237,247,241,.9)',
                     background: isActive ? 'rgba(255,255,255,.16)' : 'transparent',
                     boxShadow: isActive ? 'inset 0 0 0 1px rgba(255,255,255,.14)' : 'none',
-                    borderLeft: isActive ? '3px solid #D6F5C9' : '3px solid transparent',
+                    borderLeft: isActive ? '3px solid var(--sidebar-active)' : '3px solid transparent',
                   })}
                 >
                   {item.icon}
@@ -201,7 +203,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           >
             {t('admin.tenant.label')}
           </Typography>
-          <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#fff' }}>{tenant.name}</Typography>
+          <Typography sx={{ fontSize: 13, fontWeight: 700, color: 'var(--on-dark)' }}>{tenant.name}</Typography>
         </Box>
       )}
     </Box>
@@ -232,7 +234,7 @@ function AccountMenu() {
   return (
     <>
       <IconButton onClick={(event) => setAnchor(event.currentTarget)} aria-label={t('admin.account')}>
-        <Avatar sx={{ width: 30, height: 30, fontSize: 13, fontWeight: 800, bgcolor: 'var(--accent)', color: '#fff' }}>
+        <Avatar sx={{ width: 30, height: 30, fontSize: 13, fontWeight: 800, bgcolor: 'var(--accent)', color: 'var(--on-accent)' }}>
           {initial}
         </Avatar>
       </IconButton>
@@ -245,9 +247,9 @@ function AccountMenu() {
         slotProps={{ paper: { sx: { width: 300, borderRadius: `${R.lg}px`, mt: 1 } } }}
       >
         {/* Cabecera con la identidad, sobre el degradado de suite. */}
-        <Box sx={{ px: 2, py: 2, background: 'var(--sidebar)', color: '#fff' }}>
+        <Box sx={{ px: 2, py: 2, background: 'var(--sidebar)', color: 'var(--on-dark)' }}>
           <Stack direction="row" spacing={1.25} sx={{ alignItems: 'center' }}>
-            <Avatar sx={{ width: 40, height: 40, fontWeight: 800, bgcolor: 'rgba(255,255,255,0.18)', color: '#fff' }}>
+            <Avatar sx={{ width: 40, height: 40, fontWeight: 800, bgcolor: 'rgba(255,255,255,0.18)', color: 'var(--on-dark)' }}>
               {initial}
             </Avatar>
             <Box sx={{ minWidth: 0 }}>
@@ -263,7 +265,7 @@ function AccountMenu() {
             <Chip
               size="small"
               label={role}
-              sx={{ mt: 1.25, fontWeight: 700, bgcolor: 'rgba(255,255,255,0.18)', color: '#fff' }}
+              sx={{ mt: 1.25, fontWeight: 700, bgcolor: 'rgba(255,255,255,0.18)', color: 'var(--on-dark)' }}
             />
           )}
         </Box>

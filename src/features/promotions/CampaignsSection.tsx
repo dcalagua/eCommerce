@@ -18,6 +18,7 @@ import {
 } from '@mui/material'
 import { useEffect, useMemo, useState } from 'react'
 import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { formatDate } from '@/shared/lib/format'
@@ -86,7 +87,8 @@ const STATUS_COLOR: Record<string, 'default' | 'success' | 'warning' | 'error' |
 export function CampaignsSection() {
   const { t, locale } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, tenant, activeCompanyId, can } = useTenant()
+  const { activeStore, tenant, activeCompanyId } = useTenant()
+  const can = useCan()
   const canManage = can('store.manage')
 
   const [status, setStatus] = useState<string>('live')

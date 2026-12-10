@@ -22,7 +22,7 @@ import {
 } from '@mui/material'
 import { visuallyHidden } from '@mui/utils'
 import { useMemo, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { Field } from '@/shared/ui/Field'
 import type { MessageKey } from '@/shared/i18n/messages'
@@ -72,7 +72,7 @@ export function InvoicesSection() {
   const query = useInvoices()
   const issueQuery = useInvoiceIssueStatuses()
   const requestIssue = useRequestInvoiceIssue()
-  const { can } = useTenant()
+  const can = useCan()
   const { notify } = useFeedback()
   const canIssue = can('tenant.manage')
   const [serverError, setServerError] = useState<MessageKey | null>(null)

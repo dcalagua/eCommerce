@@ -20,7 +20,8 @@ import {
 import { useEffect, useState } from 'react'
 import { geocodeAddress } from '@/shared/lib/geo'
 import { MapView } from '@/shared/ui/map/MapView'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { ConfirmDeleteDialog } from '@/shared/ui/ConfirmDeleteDialog'
@@ -84,7 +85,8 @@ function toForm(point: PickupPoint): PickupPointFormValues {
 export function PickupPointsSection() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { tenant, activeCompanyId, activeStore, can } = useTenant()
+  const { tenant, activeCompanyId, activeStore } = useTenant()
+  const can = useCan()
   const canWrite = can('tenant.manage')
   const scope =
     tenant && activeCompanyId && activeStore

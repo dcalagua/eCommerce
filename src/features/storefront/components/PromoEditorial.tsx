@@ -61,7 +61,7 @@ export function PromoEditorial({
   const dos = (n: number) => String(n).padStart(2, '0')
 
   // Sobre el acento profundo el texto va en blanco; sobre el suave, en tinta.
-  const tinta = conFoto ? '#fff' : 'var(--text)'
+  const tinta = conFoto ? 'var(--on-dark)' : 'var(--text)'
   const tintaSuave = conFoto ? 'rgba(255,255,255,.82)' : 'var(--muted)'
 
   return (
@@ -164,12 +164,12 @@ export function PromoEditorial({
               px: 2.75,
               py: 1.5,
               borderRadius: 'var(--sf-pill)',
-              bgcolor: conFoto ? '#fff' : 'var(--accent-deep)',
-              color: conFoto ? 'var(--accent-deep)' : '#fff',
+              bgcolor: conFoto ? 'var(--on-dark)' : 'var(--accent-deep)',
+              color: conFoto ? 'var(--accent-deep)' : 'var(--on-dark)',
               fontWeight: 600,
               fontSize: 15,
               textDecoration: 'none',
-              '&:focus-visible': { outline: `2px solid ${conFoto ? '#fff' : 'var(--accent)'}`, outlineOffset: 3 },
+              '&:focus-visible': { outline: `2px solid ${conFoto ? 'var(--on-dark)' : 'var(--accent)'}`, outlineOffset: 3 },
             }}
           >
             {t('store.promos.see')}
@@ -193,7 +193,7 @@ export function PromoEditorial({
                   sx={{
                     height: '100%',
                     width: `${((actual + 1) / total) * 100}%`,
-                    bgcolor: conFoto ? '#fff' : 'var(--accent-deep)',
+                    bgcolor: conFoto ? 'var(--on-dark)' : 'var(--accent-deep)',
                     transition: 'width .3s ease',
                     '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
                   }}

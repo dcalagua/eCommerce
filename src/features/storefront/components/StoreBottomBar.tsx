@@ -74,7 +74,7 @@ export function StoreBottomBar({ storeSlug }: { storeSlug: string }) {
         icon={
           <Badge
             badgeContent={count}
-            sx={{ '& .MuiBadge-badge': { bgcolor: 'var(--accent-deep)', color: '#fff', fontSize: 10, fontWeight: 800, height: 16, minWidth: 16 } }}
+            sx={{ '& .MuiBadge-badge': { bgcolor: 'var(--accent-deep)', color: 'var(--on-dark)', fontSize: 10, fontWeight: 800, height: 16, minWidth: 16 } }}
           >
             <ShoppingCartOutlinedIcon />
           </Badge>

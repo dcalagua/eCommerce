@@ -232,7 +232,7 @@ function CartLineRow({
                 fontSize: 10.5,
                 fontWeight: 800,
                 bgcolor: precio.motivo === 'offer' ? 'var(--accent-deep)' : 'var(--accent-soft)',
-                color: precio.motivo === 'offer' ? '#fff' : 'var(--accent-deep)',
+                color: precio.motivo === 'offer' ? 'var(--on-dark)' : 'var(--accent-deep)',
               }}
             >
               {precio.motivo === 'offer' && precio.before

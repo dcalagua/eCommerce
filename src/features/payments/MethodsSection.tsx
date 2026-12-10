@@ -21,7 +21,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { PaymentLogos } from '@/shared/ui/PaymentLogos'
 import { Field } from '@/shared/ui/Field'
@@ -116,7 +117,8 @@ function entornoDe(llave: string | null | undefined): 'test' | 'live' | null {
 export function MethodsSection() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { tenant, activeCompanyId, activeStore, can } = useTenant()
+  const { tenant, activeCompanyId, activeStore } = useTenant()
+  const can = useCan()
   const canWrite = can('tenant.manage')
 
   const [drawer, setDrawer] = useState<{ open: boolean; method: PaymentMethod | null }>({

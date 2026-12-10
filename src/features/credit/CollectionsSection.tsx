@@ -24,7 +24,7 @@ import {
 import { useMemo, useState } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import { useAiFeature } from '@/features/ai/hooks'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { formatMoney } from '@/shared/lib/format'
@@ -67,7 +67,7 @@ function estadoDe(doc: ArDocument): Exclude<Estado, 'open' | 'all'> | 'current' 
 
 export function CollectionsSection() {
   const { t, locale } = useI18n()
-  const { can } = useTenant()
+  const can = useCan()
   const canWrite = can('orders.write')
 
   const [search, setSearch] = useState('')

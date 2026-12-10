@@ -24,7 +24,8 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { FormDrawer } from '@/shared/ui/FormDrawer'
@@ -78,7 +79,8 @@ import { SelectField } from '@/shared/ui/SelectField'
 export function LevelsSection() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, can } = useTenant()
+  const { activeStore } = useTenant()
+  const can = useCan()
   const canWrite = can('catalog.write')
 
   // `?buscar=<sku>#existencias` (2026-11-22): el análisis IA lleva al producto

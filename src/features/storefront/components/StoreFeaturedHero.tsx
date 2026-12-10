@@ -234,7 +234,7 @@ export function StoreFeaturedHero({
                 placeItems: 'center',
                 borderRadius: '50%',
                 bgcolor: 'var(--accent-deep)',
-                color: '#FFFFFF',
+                color: 'var(--on-dark)',
                 fontSize: 19,
                 fontWeight: 900,
                 letterSpacing: '-0.02em',

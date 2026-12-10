@@ -46,7 +46,7 @@ export function PageHeader({
               display: 'grid',
               placeItems: 'center',
               bgcolor: 'var(--accent)',
-              color: '#fff',
+              color: 'var(--on-accent)',
               boxShadow: 'var(--shadow-lg)',
               '& .MuiSvgIcon-root': { fontSize: 24 },
             }}

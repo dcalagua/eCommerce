@@ -638,7 +638,7 @@ export function StoreProductPage() {
                 <Chip
                   label={`${t('store.cart.listPrice')} −${conAcuerdo.percent} %`}
                   size="small"
-                  sx={{ bgcolor: 'var(--accent)', color: '#FFFFFF', fontWeight: 800 }}
+                  sx={{ bgcolor: 'var(--accent)', color: 'var(--on-accent)', fontWeight: 800 }}
                 />
               </>
             )}

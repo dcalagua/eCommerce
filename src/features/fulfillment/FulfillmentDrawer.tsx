@@ -15,6 +15,7 @@ import {
 import { useMemo, useState } from 'react'
 import { useOrderItems } from '@/features/orders/useOrders'
 import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { DetailHeading } from '@/shared/ui/DetailBlocks'
 import { eventLabel } from '@/shared/i18n/codeLabels'
 import { useI18n } from '@/shared/i18n/i18n-context'
@@ -109,7 +110,8 @@ export function FulfillmentDrawer({
 }) {
   const { t, locale } = useI18n()
   const { notify } = useFeedback()
-  const { can, activeStore } = useTenant()
+  const { activeStore } = useTenant()
+  const can = useCan()
   const canOperate = can('orders.write')
 
   const [target, setTarget] = useState('')

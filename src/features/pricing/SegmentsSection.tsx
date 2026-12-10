@@ -23,7 +23,8 @@ import {
 } from '@mui/material'
 import { useEffect, useMemo, useState, type ChangeEvent } from 'react'
 import { useForm } from 'react-hook-form'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { FormDrawer } from '@/shared/ui/FormDrawer'
@@ -47,7 +48,8 @@ import { Field } from '@/shared/ui/Field'
 export function SegmentsSection() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { tenant, activeCompanyId, can } = useTenant()
+  const { tenant, activeCompanyId } = useTenant()
+  const can = useCan()
   const canWrite = can('catalog.write')
 
   const [search, setSearch] = useState('')

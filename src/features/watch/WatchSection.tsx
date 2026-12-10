@@ -214,7 +214,7 @@ export function WatchSection({ onSeeMore }: { onSeeMore?: () => void } = {}) {
             textAlign: 'center',
             fontSize: 12.5,
             fontWeight: 800,
-            color: '#fff',
+            color: 'var(--on-dark)',
             bgcolor: critical > 0 ? 'var(--danger)' : 'var(--warning)',
           }}
         >

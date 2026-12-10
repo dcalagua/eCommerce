@@ -14,7 +14,7 @@ import { aiEntitlementKey, useAiFeature } from '@/features/ai/hooks'
 import { MarkerText, SeverityIcon } from '@/features/orders/ai/parts'
 import { proposeAction } from '@/features/ai/actions/api'
 import { AI_ACTIONS_QUERY_KEY } from '@/features/ai/actions/keys'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import {
@@ -348,7 +348,7 @@ function ProposeRejectButton({
   interactionId: string | null
 }) {
   const { t } = useI18n()
-  const { can } = useTenant()
+  const can = useCan()
   const queryClient = useQueryClient()
   const propose = useMutation({
     mutationFn: () =>

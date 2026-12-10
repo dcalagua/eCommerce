@@ -113,7 +113,7 @@ export function ProductListRow({
               px: 0.5,
               borderRadius: 'var(--sf-pill)',
               bgcolor: 'var(--accent-deep)',
-              color: '#fff',
+              color: 'var(--on-dark)',
               fontSize: 10,
               fontWeight: 800,
             }}

@@ -16,7 +16,7 @@ import { promotionHref, type StorePromotion } from '../promotions'
  * rebajados a fondo.
  */
 const TONOS = [
-  { bg: 'var(--accent-deep)', fg: '#FFFFFF', chip: 'rgba(255,255,255,.16)' },
+  { bg: 'var(--accent-deep)', fg: 'var(--on-dark)', chip: 'rgba(255,255,255,.16)' },
   { bg: 'color-mix(in srgb, var(--sf-ok) 12%, var(--card))', fg: 'var(--text)', chip: 'var(--card)' },
   { bg: 'color-mix(in srgb, var(--sf-deal) 30%, var(--card))', fg: 'var(--text)', chip: 'var(--card)' },
 ] as const

@@ -14,7 +14,7 @@ import {
   Typography,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { eventLabel } from '@/shared/i18n/codeLabels'
 import { DetailHeading, DetailTimeline } from '@/shared/ui/DetailBlocks'
@@ -77,7 +77,7 @@ export function ReturnDrawer({
 }) {
   const { t, locale } = useI18n()
   const { notify } = useFeedback()
-  const { can } = useTenant()
+  const can = useCan()
   const canOperate = can('orders.write')
 
   const id = request?.return_request_id ?? null

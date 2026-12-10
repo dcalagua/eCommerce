@@ -89,7 +89,7 @@ export function PromotionVideoField({
             aspectRatio: '16 / 9',
             borderRadius: `${R.md}px`,
             overflow: 'hidden',
-            bgcolor: '#0b0b0b',
+            bgcolor: 'var(--media-bg)',
           }}
         >
           {url ? (

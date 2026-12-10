@@ -112,14 +112,14 @@ export function AuthShell({
             gap: 3,
             p: 5,
             background: 'var(--hero-grad)',
-            color: '#fff',
+            color: 'var(--on-dark)',
           }}
         >
           <EbimMark variant="white" size={32} />
 
           <Box>
             <Typography component="div" sx={{ fontSize: 40, fontWeight: 800, letterSpacing: '-1px', lineHeight: 1.05 }}>
-              <Box component="span" sx={{ color: '#AEEA94' }}>
+              <Box component="span" sx={{ color: 'var(--login-highlight)' }}>
                 e
               </Box>
               Commerce
@@ -153,7 +153,7 @@ export function AuthShell({
                     display: 'grid',
                     placeItems: 'center',
                     bgcolor: 'rgba(255,255,255,.14)',
-                    color: '#fff',
+                    color: 'var(--on-dark)',
                     flexShrink: 0,
                   }}
                 >

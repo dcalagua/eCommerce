@@ -4,7 +4,8 @@ import VerifiedRoundedIcon from '@mui/icons-material/VerifiedRounded'
 import { Alert, Box, Button, Card, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, type ChangeEvent } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { FilterBar } from '@/shared/ui/FilterBar'
 import { RowActions } from '@/shared/ui/RowActions'
@@ -29,7 +30,8 @@ const PAGE_SIZE = 25
 export function VehiclesSection() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { activeCompanyId, can } = useTenant()
+  const { activeCompanyId } = useTenant()
+  const can = useCan()
   const canWrite = can('catalog.write')
   const queryClient = useQueryClient()
   const [search, setSearch] = useState('')

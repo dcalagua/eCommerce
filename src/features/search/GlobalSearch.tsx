@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router-dom'
 import { NAV_ITEMS, visibleNavItems } from '@/features/admin/navigation'
 import { useCapabilities } from '@/features/capabilities/capabilities-context'
 import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import { AppIcon } from '@/shared/ui/AppIcon'
@@ -49,7 +50,8 @@ interface Entry {
 export function GlobalSearch() {
   const { t } = useI18n()
   const navigate = useNavigate()
-  const { can, activeStore } = useTenant()
+  const { activeStore } = useTenant()
+  const can = useCan()
   const { has, status } = useCapabilities()
 
   const [open, setOpen] = useState(false)

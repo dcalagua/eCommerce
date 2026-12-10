@@ -21,7 +21,8 @@ import { AiFeedbackButtons } from '@/features/ai/AiFeedbackButtons'
 import { useAiFeature } from '@/features/ai/hooks'
 import { MarkerText, MotivoNotice, SeverityIcon } from '@/features/orders/ai/parts'
 import { ProposePromotionDialog } from '@/features/ai/actions/ProposePromotionDialog'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { AppIcon } from '@/shared/ui/AppIcon'
@@ -148,7 +149,7 @@ function SignalChips({ signals }: { signals: readonly InventoryAiSignal[] }) {
  */
 function LiquidationProposal({ storeId, items }: { storeId: string; items: InventorySystem['items'] }) {
   const { t } = useI18n()
-  const { can } = useTenant()
+  const can = useCan()
   const [open, setOpen] = useState(false)
   const candidatos = [
     ...new Map(

@@ -23,7 +23,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { downloadWorkbook } from '@/shared/lib/excel'
@@ -65,7 +66,8 @@ const TABS: Array<{ value: ReviewStatus; label: MessageKey }> = [
 export function ReviewsPage() {
   const { t, locale } = useI18n()
   const { notify } = useFeedback()
-  const { tenant, activeCompanyId, activeStore, status: tenantStatus, can } = useTenant()
+  const { tenant, activeCompanyId, activeStore, status: tenantStatus } = useTenant()
+  const can = useCan()
   const canModerate = can('catalog.write')
 
   const [status, setStatus] = useState<ReviewStatus>('pending')

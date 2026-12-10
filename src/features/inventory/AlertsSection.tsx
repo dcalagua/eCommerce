@@ -21,7 +21,8 @@ import {
 import { useEffect, useMemo, useState } from 'react'
 import { Link as RouterLink, useSearchParams } from 'react-router-dom'
 import { useFeedback } from '@/shared/ui/feedback-context'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { TableSkeleton } from '@/shared/ui/TableSkeleton'
@@ -51,7 +52,8 @@ const REPONIBLE: ReadonlySet<AlertKind> = new Set<AlertKind>(['below_reorder', '
 export function AlertsSection() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, can } = useTenant()
+  const { activeStore } = useTenant()
+  const can = useCan()
   const canWrite = can('catalog.write')
   const query = useInventoryAlerts(activeStore?.id ?? null)
   const adjust = useAdjustInventory()

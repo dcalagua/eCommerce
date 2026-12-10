@@ -21,7 +21,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { FormDrawer } from '@/shared/ui/FormDrawer'
@@ -118,7 +119,8 @@ const EMPTY_RATE: RateFormValues = {
 export function NetworkSection() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { tenant, activeCompanyId, activeStore, can } = useTenant()
+  const { tenant, activeCompanyId, activeStore } = useTenant()
+  const can = useCan()
   const canWrite = can('tenant.manage')
 
   const scope =

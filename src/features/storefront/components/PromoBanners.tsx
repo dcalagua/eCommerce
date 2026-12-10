@@ -136,7 +136,7 @@ function Banner({
             textAlign: 'center',
             borderRadius: '50%',
             background: 'var(--hero-grad)',
-            color: '#fff',
+            color: 'var(--on-dark)',
             fontSize: { xs: 14, md: 18 },
             fontWeight: 800,
             lineHeight: 1.05,
@@ -202,7 +202,7 @@ function Banner({
           fontSize: 13.5,
           fontWeight: 800,
           bgcolor: oscuro ? 'var(--card)' : 'var(--accent-deep)',
-          color: oscuro ? 'var(--text)' : '#fff',
+          color: oscuro ? 'var(--text)' : 'var(--on-dark)',
           textDecoration: 'none',
           // Toda la franja es la puerta; el botón es solo lo que se ve.
           '&::after': { content: '""', position: 'absolute', inset: 0 },

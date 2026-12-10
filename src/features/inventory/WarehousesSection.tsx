@@ -25,7 +25,8 @@ import {
 } from '@mui/material'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { FormDrawer } from '@/shared/ui/FormDrawer'
@@ -69,7 +70,8 @@ import { SelectField } from '@/shared/ui/SelectField'
 export function WarehousesSection() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { tenant, activeCompanyId, activeStore, can } = useTenant()
+  const { tenant, activeCompanyId, activeStore } = useTenant()
+  const can = useCan()
   const canWrite = can('tenant.manage')
 
   const [search, setSearch] = useState('')

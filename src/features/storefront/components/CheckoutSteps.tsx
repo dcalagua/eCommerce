@@ -115,7 +115,7 @@ export function CheckoutSteps({
                     fontWeight: 800,
                     transition: 'background-color .18s, color .18s',
                     ...(activo
-                      ? { bgcolor: 'var(--accent)', color: '#FFFFFF', border: 'none' }
+                      ? { bgcolor: 'var(--accent)', color: 'var(--on-accent)', border: 'none' }
                       : {
                           bgcolor: 'transparent',
                           color: 'var(--muted)',

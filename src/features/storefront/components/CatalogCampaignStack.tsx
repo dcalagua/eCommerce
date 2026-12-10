@@ -130,7 +130,7 @@ function Campana({
               // El acento profundo con blanco, como los botones de la vitrina:
               // se lee con el color de cualquier tienda, no solo con el claro.
               bgcolor: 'var(--accent-deep)',
-              color: '#fff',
+              color: 'var(--on-dark)',
               fontSize: 12.5,
               fontWeight: 800,
             }}

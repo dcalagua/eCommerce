@@ -155,7 +155,7 @@ export function BrandStrip({
                 placeItems: 'center',
                 borderRadius: 'var(--sf-radius-sm)',
                 bgcolor: 'var(--accent-deep)',
-                color: '#fff',
+                color: 'var(--on-dark)',
                 fontSize: 13,
                 fontWeight: 800,
               }}

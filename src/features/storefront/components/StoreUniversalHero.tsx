@@ -301,7 +301,7 @@ function Banner({
         alignItems: 'flex-end',
         overflow: 'hidden',
         borderRadius: 'var(--sf-radius)',
-        color: '#fff',
+        color: 'var(--on-dark)',
         background: foto
           ? `linear-gradient(90deg, rgba(8,12,20,.78) 0%, rgba(8,12,20,.45) 50%, rgba(8,12,20,.1) 100%), url("${foto.replace(/"/g, '%22')}") center / cover no-repeat`
           : 'var(--sf-band)',
@@ -342,7 +342,7 @@ function Banner({
             px: 2.25,
             py: 1.125,
             borderRadius: 'var(--sf-btn-radius)',
-            bgcolor: '#fff',
+            bgcolor: 'var(--on-dark)',
             color: 'var(--text)',
             fontSize: 14,
             fontWeight: 700,
@@ -365,7 +365,7 @@ function Banner({
                 width: i === indice ? 22 : 8,
                 height: 8,
                 borderRadius: 999,
-                bgcolor: i === indice ? '#fff' : 'rgba(255,255,255,.5)',
+                bgcolor: i === indice ? 'var(--on-dark)' : 'rgba(255,255,255,.5)',
                 transition: 'width .2s ease',
                 '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
               }}

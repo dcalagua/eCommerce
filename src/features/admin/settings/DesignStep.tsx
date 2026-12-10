@@ -89,7 +89,7 @@ export function DesignStep({
             fontSize: 12.5,
             fontWeight: 800,
             bgcolor: abierto ? 'var(--accent)' : hecho ? 'var(--accent-soft)' : 'var(--neutral-soft)',
-            color: abierto ? '#fff' : hecho ? 'var(--accent-deep)' : 'var(--muted)',
+            color: abierto ? 'var(--on-accent)' : hecho ? 'var(--accent-deep)' : 'var(--muted)',
           }}
         >
           {hecho && !abierto ? <CheckRoundedIcon sx={{ fontSize: 17 }} /> : numero}

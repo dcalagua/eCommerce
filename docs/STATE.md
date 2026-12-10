@@ -11,6 +11,17 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
+## Lineamientos EBIM-LT v1.3, fase 4 de frontend (2026-12-10) — COMMITS LOCALES
+- F-10: un solo formateador de dinero (`formatMoney`/`formatMoneyRound`/`currencySymbol`) con regla
+  de arquitectura. Pendiente: totales e impuesto de cotizaciones (`features/trade/api.ts`) se calculan
+  en el navegador; deben pasar a la base.
+- F-12: tokens `--on-accent` (calculado con la regla de contraste de MUI), `--on-dark`, `--media-bg`,
+  `--sidebar-active`, `--login-highlight`; ~80 blancos/negros fijos reemplazados y regla de arquitectura.
+  Cambio visible: chips sobre el verde de suite pasan a tinta oscura, como ya los botones de MUI.
+- F-06: `useCan()` en 53 pantallas y regla contra comparar el rol de la sesión por nombre.
+- F-07: `useEntitlement()`; la suspensión ya existía (`lifecycle.v1`) y `app_active=false` sigue la
+  regla D-14 del contrato. Todo en ADR 023.
+
 ## Lineamientos EBIM-LT v1.3, fase 3 de excepciones (2026-12-10) — ADR PROPUESTOS
 - ADR 020 (T-09/T-11: trabajo en `dev` sin PR y QAS como único ambiente, con plan de salida), ADR 021
   (D-22: Vitest + PGlite en lugar de pgTAP; D-23 ya cubierto) y ADR 022 (D-08: negocio en `public`,

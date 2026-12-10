@@ -23,7 +23,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { FilterBar } from '@/shared/ui/FilterBar'
@@ -71,7 +72,8 @@ const BLOCKER_KEY: Record<'already' | 'inactive' | 'closed', MessageKey> = {
 export function ChannelsPage() {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { tenant, activeStore, activeCompanyId, status: tenantStatus, can } = useTenant()
+  const { tenant, activeStore, activeCompanyId, status: tenantStatus } = useTenant()
+  const can = useCan()
   const canWrite = can('store.manage')
   const storeId = activeStore?.id ?? null
 

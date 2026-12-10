@@ -22,7 +22,8 @@ import {
 } from '@mui/material'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { useDebouncedValue } from '@/shared/lib/useDebouncedValue'
 import type { MessageKey } from '@/shared/i18n/messages'
@@ -102,7 +103,8 @@ function todayKey(): string {
 export function OrdersPage() {
   const { t, locale } = useI18n()
   const { notify } = useFeedback()
-  const { activeStore, status: tenantStatus, can } = useTenant()
+  const { activeStore, status: tenantStatus } = useTenant()
+  const can = useCan()
   const canWrite = can('orders.write')
   const canExport = can('orders.export')
 

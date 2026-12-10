@@ -3,7 +3,8 @@ import DirectionsRoundedIcon from '@mui/icons-material/DirectionsRounded'
 import RouteRoundedIcon from '@mui/icons-material/RouteRounded'
 import { Box, Button, Card, MenuItem, Stack, Typography } from '@mui/material'
 import { useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -21,7 +22,8 @@ import { useRoute } from './routing-hooks'
  */
 export function DriverPage() {
   const { t } = useI18n()
-  const { tenant, activeCompanyId, can } = useTenant()
+  const { tenant, activeCompanyId } = useTenant()
+  const can = useCan()
   const canWrite = can('orders.write')
   const route = useRoute()
   const [planId, setPlanId] = useState('')

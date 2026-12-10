@@ -18,7 +18,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { formatMoney } from '@/shared/lib/format'
@@ -268,7 +269,7 @@ export function QueueSection() {
 function PasoSiguiente({ row }: { row: FulfillmentRow }) {
   const { t } = useI18n()
   const { notify } = useFeedback()
-  const { can } = useTenant()
+  const can = useCan()
   const transition = useTransitionFulfillment()
 
   const destino = siguientePaso(row.state, row.strategy)

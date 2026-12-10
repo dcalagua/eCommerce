@@ -64,7 +64,7 @@ export function OrderTimeline(input: OrderTimelineInput) {
               placeItems: 'center',
               bgcolor: paso.estado === 'done' ? color.done : paso.estado === 'failed' ? color.failed : 'var(--card)',
               border: `2px solid ${color[paso.estado]}`,
-              color: paso.estado === 'done' || paso.estado === 'failed' ? '#fff' : color[paso.estado],
+              color: paso.estado === 'done' || paso.estado === 'failed' ? 'var(--on-dark)' : color[paso.estado],
               '& .MuiSvgIcon-root': { fontSize: 17 },
             }}
           >

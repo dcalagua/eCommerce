@@ -14,7 +14,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { FilterBar } from '@/shared/ui/FilterBar'
 import { PageHeader } from '@/shared/ui/PageHeader'
@@ -46,7 +47,8 @@ import type { Assortment } from './types'
  */
 export function AssortmentsPage() {
   const { t } = useI18n()
-  const { tenant, activeStore, activeCompanyId, status: tenantStatus, can } = useTenant()
+  const { tenant, activeStore, activeCompanyId, status: tenantStatus } = useTenant()
+  const can = useCan()
   const canWrite = can('catalog.write')
 
   const [search, setSearch] = useState('')

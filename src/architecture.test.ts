@@ -431,3 +431,53 @@ describe('un solo formateador de dinero (EBIM-STD-FE-001 · F-10)', () => {
     expect(offenders).toEqual([])
   })
 })
+
+describe('colores por token, no por literal (EBIM-STD-FE-001 · F-12)', () => {
+  /**
+   * Un componente no pinta texto ni fondos con blanco o negro fijos: sobre el
+   * acento del tenant va `var(--on-accent)` (calculado con la regla de
+   * contraste de MUI), sobre superficies siempre oscuras `var(--on-dark)` y
+   * detrás de un video o una foto ampliada `var(--media-bg)`.
+   *
+   * Quedan fuera los archivos donde el color ES el dato: el isotipo de marca,
+   * los valores por defecto que el comercio elige en el taller de diseño, las
+   * miniaturas que imitan una tienda y los fondos neutros de logos/PDF.
+   */
+  const COLOR_IS_DATA = new Set([
+    'shared/ui/EbimMark.tsx',
+    'shared/ui/PaymentLogos.tsx',
+    'shared/ui/PdfPreviewDialog.tsx',
+    'features/storefront/home/HomeBlocks.tsx',
+    'features/admin/settings/LoaderSection.tsx',
+    'features/admin/settings/LiveStorePreview.tsx',
+    'features/admin/settings/ThemeMiniPreview.tsx',
+    'features/catalog/bulkImages/BulkImagesAction.tsx',
+    // Marcador de Leaflet: SVG en una cadena HTML, donde var() no aplica.
+    'shared/ui/map/LeafletMap.tsx',
+  ])
+
+  it('ningún blanco/negro fijo como color de componente', () => {
+    const literal = /(?:color|bgcolor|background|borderColor|fg|outline)\b[^,\n]*['"`](?:#fff|#ffffff|#000|#000000|#0b0b0b|#0b0f0e)['"`]/i
+    const offenders = PRODUCTION.filter((file) => file.path.endsWith('.tsx') && !COLOR_IS_DATA.has(file.path))
+      .filter((file) => literal.test(file.code))
+      .map((file) => file.path)
+    expect(offenders).toEqual([])
+  })
+})
+
+describe('permisos en la interfaz por hook, no por rol (EBIM-STD-FE-001 · F-06)', () => {
+  /**
+   * Un componente pregunta `useCan()('catalog.write')`, nunca `role === 'admin'`:
+   * el mapa rol → permiso vive solo en `shared/lib/roles.ts` y tiene su par en
+   * el servidor. Comparar el rol de una FILA de datos (el miembro que se lista,
+   * la cuenta B2B del comprador) no es gating y no cuenta.
+   */
+  it('nadie compara el rol de la sesión con el nombre de un rol de la app', () => {
+    const readsSessionRole = /\{[^}]*\brole\b[^}]*\}\s*=\s*useTenant\(\)/
+    const sessionRole = /(?<![.\w])role\s*[!=]==\s*['"](?:owner|admin|catalog|orders|viewer|sales_rep)['"]/
+    const offenders = PRODUCTION.filter((file) => file.path !== 'shared/lib/roles.ts')
+      .filter((file) => readsSessionRole.test(file.code) && sessionRole.test(file.code))
+      .map((file) => file.path)
+    expect(offenders).toEqual([])
+  })
+})

@@ -10,6 +10,7 @@
 :root,
 [data-theme='light'] {
   --accent: #5aa97f;
+  --on-accent: rgba(0, 0, 0, 0.87);
   --accent-deep: #3f8a66;
   --accent2: #056769;
   --accent-soft: #e9f4ee;
@@ -38,6 +39,7 @@
 /* ===== Tokens base · dark ===== */
 [data-theme='dark'] {
   --accent: #5aa97f;
+  --on-accent: rgba(0, 0, 0, 0.87);
   --accent-deep: #6fd29a;
   --accent2: #7cc09a;
   --accent-soft: #1d2c27;
@@ -68,6 +70,7 @@
    El usuario NO elige paleta (contrato 4.4): el acento lo fija el tenant. ===== */
 [data-accent='indigo'] {
   --accent: #6366f1;
+  --on-accent: #ffffff;
   --accent-deep: #4f46e5;
   --accent-soft: #eef0fe;
   --accent2: #4338ca;
@@ -77,6 +80,7 @@
 }
 [data-theme='dark'][data-accent='indigo'] {
   --accent: #818cf8;
+  --on-accent: rgba(0, 0, 0, 0.87);
   --accent-deep: #a5b4fc;
   --accent-soft: #1e1b38;
   --accent2: #a5b4fc;
@@ -84,6 +88,7 @@
 }
 [data-accent='cobalt'] {
   --accent: #2563eb;
+  --on-accent: #ffffff;
   --accent-deep: #1d4ed8;
   --accent-soft: #e8f0fe;
   --accent2: #1e40af;
@@ -93,6 +98,7 @@
 }
 [data-theme='dark'][data-accent='cobalt'] {
   --accent: #3b82f6;
+  --on-accent: #ffffff;
   --accent-deep: #60a5fa;
   --accent-soft: #14233f;
   --accent2: #60a5fa;
@@ -100,6 +106,7 @@
 }
 [data-accent='teal'] {
   --accent: #0d9488;
+  --on-accent: #ffffff;
   --accent-deep: #0f766e;
   --accent-soft: #e4f4f2;
   --accent2: #115e59;
@@ -109,6 +116,7 @@
 }
 [data-theme='dark'][data-accent='teal'] {
   --accent: #2dd4bf;
+  --on-accent: rgba(0, 0, 0, 0.87);
   --accent-deep: #5eead4;
   --accent-soft: #122e2b;
   --accent2: #5eead4;
@@ -116,6 +124,7 @@
 }
 [data-accent='graphite'] {
   --accent: #475569;
+  --on-accent: #ffffff;
   --accent-deep: #334155;
   --accent-soft: #eef1f5;
   --accent2: #1e293b;
@@ -125,10 +134,25 @@
 }
 [data-theme='dark'][data-accent='graphite'] {
   --accent: #94a3b8;
+  --on-accent: rgba(0, 0, 0, 0.87);
   --accent-deep: #cbd5e1;
   --accent-soft: #1c232e;
   --accent2: #cbd5e1;
   --sidebar: linear-gradient(180deg, #0b0f17 0%, #1c232e 55%, #334155 100%);
+}
+
+/* ===== Tintas fijas (F-12) · no dependen del tenant ni del modo.
+   --on-accent (arriba, por acento) es el texto legible SOBRE var(--accent): misma
+   regla que MUI usa para primary.contrastText (blanco si contrasta >= 3:1).
+   --on-dark: texto/pildora clara sobre superficies siempre oscuras (accent-deep,
+   degradados de marca, velos sobre foto, video). --media-bg: fondo de visor de
+   video/foto, negro en los dos modos. ===== */
+:root {
+  --on-dark: #ffffff;
+  --media-bg: #0b0b0b;
+  /* Marca activa del menu lateral y realce del panel de login (sobre degradado). */
+  --sidebar-active: #d6f5c9;
+  --login-highlight: #aeea94;
 }
 
 /* ===== Densidad (data-density) · tokens comunes de suite. equilibrada = default ===== */

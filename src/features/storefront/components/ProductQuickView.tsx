@@ -264,7 +264,7 @@ export function ProductQuickView({
                       sx={{
                         alignSelf: 'flex-start',
                         bgcolor: 'var(--accent)',
-                        color: '#FFFFFF',
+                        color: 'var(--on-accent)',
                         fontWeight: 800,
                       }}
                     />

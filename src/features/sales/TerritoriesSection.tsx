@@ -14,7 +14,8 @@ import {
   Typography,
 } from '@mui/material'
 import { useMemo, useState } from 'react'
-import { useTenant } from '@/features/tenant/tenant-context'
+import { useTenant } from '@/features/tenant/tenant-context'
+import { useCan } from '@/features/tenant/useCan'
 import { useI18n } from '@/shared/i18n/i18n-context'
 import { FilterBar } from '@/shared/ui/FilterBar'
 import { RowActions } from '@/shared/ui/RowActions'
@@ -56,7 +57,8 @@ function depthOf(territory: Territory, byId: Map<string, Territory>): number {
 
 export function TerritoriesSection() {
   const { t } = useI18n()
-  const { tenant, activeCompanyId, can } = useTenant()
+  const { tenant, activeCompanyId } = useTenant()
+  const can = useCan()
   // Definir territorios es ADMINISTRACIÓN: decide de quién es cada cliente y,
   // con ello, quién cobra la comisión. No es una tarea de campo.
   const canWrite = can('sales.manage')
