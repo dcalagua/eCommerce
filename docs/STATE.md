@@ -11,10 +11,20 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## Lineamientos EBIM-LT v1.3, fase 4 de frontend (2026-12-10) — COMMITS LOCALES
+## Lineamientos EBIM-LT v1.3, fase 5 de deuda gradual (2026-12-10) — COMMITS LOCALES
+- F-03/F-11: trinquete de tamaño (`src/size-baseline.json`, 52 archivos; +50 líneas de margen).
+- D-02/D-03: `check:migrations` exige clave única con `id`+`company_id`, referencias con `company_id` e
+  índices que empiezan por la compañía, desde `20261211000000`.
+- F-10: totales de cotización en la base, migración `20261210190000_compute_quote_totals_in_db.sql`.
+  **NO aplicada en QAS.** El frontend de `dev` ya llama a `quote_item_add`/`quote_item_reprice`: hasta
+  aplicarla, añadir líneas o contraofertar en el backoffice local (que apunta a QAS) falla.
+- Stack objetivo (React 19, MUI 9, Vite 8, RR 7): proyecto aparte, plan en ADR 024. Sondeo: build verde; 211 errores de tipos en 90 archivos (casi todos props de MUI movidas a `slotProps`); exige Node ≥ 22.13 (hoy 22.12).
+- Todo en ADR 024.
+
+## Lineamientos EBIM-LT v1.3, fase 4 de frontend (2026-12-10) — EN ORIGIN/DEV
 - F-10: un solo formateador de dinero (`formatMoney`/`formatMoneyRound`/`currencySymbol`) con regla
-  de arquitectura. Pendiente: totales e impuesto de cotizaciones (`features/trade/api.ts`) se calculan
-  en el navegador; deben pasar a la base.
+  de arquitectura. Cotizaciones: los totales pasaron a la base en la fase 5 (antes se calculaban
+  en el navegador).
 - F-12: tokens `--on-accent` (calculado con la regla de contraste de MUI), `--on-dark`, `--media-bg`,
   `--sidebar-active`, `--login-highlight`; ~80 blancos/negros fijos reemplazados y regla de arquitectura.
   Cambio visible: chips sobre el verde de suite pasan a tinta oscura, como ya los botones de MUI.
