@@ -187,11 +187,10 @@ export function QuoteDrawer({
   }
 
   async function añadirLinea(productId: string) {
-    if (!scope || !quote) return
+    if (!quote) return
     setServerError(null)
     try {
       await addItem.mutateAsync({
-        scope,
         quoteId: quote.id,
         values: { product_id: productId, quantity: cantidad, unit_price: precio },
         position: lineas.length,

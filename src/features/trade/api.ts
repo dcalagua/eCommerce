@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { ADMIN_STORE_PRODUCTS_VIEW } from '@/shared/lib/db-schema'
+import { ADMIN_STORE_PRODUCTS_VIEW, QUOTE_ITEM_ADD_RPC, QUOTE_ITEM_REPRICE_RPC } from '@/shared/lib/db-schema'
 import { buildTextSearchFilter } from '@/shared/lib/search'
 import { tryGetSupabaseClient } from '@/shared/lib/supabase'
 import { TradeError, tradeErrorFromDb } from './errors'
@@ -14,7 +14,6 @@ import {
   QUOTE_ITEMS_TABLE,
   assortmentItemSchema,
   assortmentSchema,
-  lineTotal,
   quoteItemSchema,
   quoteSchema,
   type Assortment,
@@ -162,77 +161,28 @@ export async function setQuoteStatus(input: { id: string; status: QuoteStatus })
 }
 
 /**
- * Añade una línea y recalcula el total de la cabecera.
- *
- * Son dos escrituras porque PostgREST no da transacción, y el orden importa: la
- * línea primero. Si el recálculo falla, la cotización queda con una línea más y
- * un total viejo —visible, y la siguiente escritura lo arregla—; al revés
- * quedaría un total que no corresponde a ninguna línea, que es una cifra que
- * nadie puede explicar.
+ * Añade una línea. Total de línea y cabecera los calcula la base en la misma
+ * transacción (F-10, migración 20261210190000); el tenant sale de la cotización.
  */
 export async function addQuoteItem(input: {
-  scope: TradeScope
   quoteId: string
   values: QuoteItemFormValues
   position: number
 }): Promise<void> {
-  const supabase = client()
-  const total = lineTotal(input.values.quantity, input.values.unit_price)
-
-  const { error } = await supabase.from(QUOTE_ITEMS_TABLE).insert({
-    organization_id: input.scope.organizationId,
-    company_id: input.scope.companyId,
-    quote_id: input.quoteId,
-    product_id: input.values.product_id,
-    quantity: input.values.quantity,
-    unit_price: input.values.unit_price,
-    line_total: total,
-    position: input.position,
+  const { error } = await client().rpc(QUOTE_ITEM_ADD_RPC, {
+    p_quote_id: input.quoteId,
+    p_product_id: input.values.product_id,
+    p_quantity: Number(input.values.quantity),
+    p_unit_price: Number(input.values.unit_price),
+    p_position: input.position,
   })
-
   if (error) throw tradeErrorFromDb(error)
-  await recalcQuoteTotals(input.quoteId)
 }
 
+/** Quita una línea; la cabecera se pone al día en la base (trigger). */
 export async function removeQuoteItem(input: { id: string; quoteId: string }): Promise<void> {
   const { error } = await client().from(QUOTE_ITEMS_TABLE).delete().eq('id', input.id)
   if (error) throw tradeErrorFromDb(error)
-  await recalcQuoteTotals(input.quoteId)
-}
-
-/**
- * Suma las líneas en CÉNTIMOS enteros y guarda el total de la cabecera.
- *
- * El impuesto se suma tal y como quedó guardado POR LÍNEA; no se recalcula. El
- * IGV de una cotización es el del día en que se cotizó, y una tasa que cambia
- * en enero no puede reescribir lo que se ofreció en diciembre.
- */
-async function recalcQuoteTotals(quoteId: string): Promise<void> {
-  const supabase = client()
-  const { data, error } = await supabase
-    .from(QUOTE_ITEMS_TABLE)
-    .select('line_total::text, tax_amount::text')
-    .eq('quote_id', quoteId)
-
-  if (error) throw tradeErrorFromDb(error)
-
-  const filas = (data ?? []) as unknown as { line_total: string; tax_amount: string | null }[]
-  const subtotal = filas.reduce((suma, fila) => suma + Math.round(Number(fila.line_total) * 100), 0)
-  const impuesto = filas.reduce(
-    (suma, fila) => suma + Math.round(Number(fila.tax_amount ?? 0) * 100),
-    0,
-  )
-
-  const { error: updateError } = await supabase
-    .from(QUOTES_TABLE)
-    .update({
-      subtotal: (subtotal / 100).toFixed(2),
-      tax_total: (impuesto / 100).toFixed(2),
-      grand_total: ((subtotal + impuesto) / 100).toFixed(2),
-    })
-    .eq('id', quoteId)
-
-  if (updateError) throw tradeErrorFromDb(updateError)
 }
 
 // ---------------------------------------------------------------------------
@@ -421,27 +371,13 @@ export async function deleteAssortmentAssignment(id: string): Promise<void> {
 }
 
 /**
- * Cambia el precio de UNA línea (contrapropuesta, 2026-11-22) y recalcula la
- * cabecera. Mismo orden que `addQuoteItem`: la línea primero. El impuesto de la
- * línea se recalcula con SU tasa guardada, si la tiene.
+ * Cambia el precio de UNA línea (contrapropuesta, 2026-11-22). La base
+ * recalcula total, impuesto (con la tasa guardada) y cabecera.
  */
-export async function updateQuoteItemPrice(input: {
-  id: string
-  quoteId: string
-  quantity: string
-  unitPrice: string
-  taxRate: string | null
-}): Promise<void> {
-  const total = lineTotal(input.quantity, input.unitPrice)
-  const tasa = input.taxRate === null ? null : Number(input.taxRate)
-  const { error } = await client()
-    .from(QUOTE_ITEMS_TABLE)
-    .update({
-      unit_price: input.unitPrice,
-      line_total: total,
-      ...(tasa !== null && Number.isFinite(tasa) ? { tax_amount: (Math.round(Number(total) * tasa * 100) / 100).toFixed(2) } : {}),
-    })
-    .eq('id', input.id)
+export async function updateQuoteItemPrice(input: { id: string; unitPrice: string }): Promise<void> {
+  const { error } = await client().rpc(QUOTE_ITEM_REPRICE_RPC, {
+    p_item_id: input.id,
+    p_unit_price: Number(input.unitPrice),
+  })
   if (error) throw tradeErrorFromDb(error)
-  await recalcQuoteTotals(input.quoteId)
 }

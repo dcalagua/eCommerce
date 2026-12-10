@@ -19740,6 +19740,23 @@ export type Database = {
                 };
                 Returns: Json;
             };
+            quote_item_add: {
+                Args: {
+                    p_position?: number;
+                    p_product_id: string;
+                    p_quantity: number;
+                    p_quote_id: string;
+                    p_unit_price: number;
+                };
+                Returns: string;
+            };
+            quote_item_reprice: {
+                Args: {
+                    p_item_id: string;
+                    p_unit_price: number;
+                };
+                Returns: undefined;
+            };
             reclaim_stale_domain_events: {
                 Args: {
                     p_older_than?: string;

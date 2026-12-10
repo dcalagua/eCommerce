@@ -55,13 +55,7 @@ export function QuoteCounterOffer({ quote, items }: { quote: Quote; items: reado
       for (const f of cambios) {
         const item = items.find((i) => i.id === f.itemId)
         if (!item) continue
-        await updateQuoteItemPrice({
-          id: item.id,
-          quoteId: quote.id,
-          quantity: item.quantity,
-          unitPrice: f.propuesta.toFixed(2),
-          taxRate: item.tax_rate,
-        })
+        await updateQuoteItemPrice({ id: item.id, unitPrice: f.propuesta.toFixed(2) })
       }
     },
     onSuccess: async () => {

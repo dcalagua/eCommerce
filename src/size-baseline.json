@@ -49,7 +49,6 @@
   "features/storefront/types.ts": 512,
   "features/trade/ai/QuoteAiDraftDrawer.tsx": 933,
   "features/trade/ai/quotesAi.ts": 487,
-  "features/trade/api.ts": 448,
   "shared/lib/db-schema.ts": 936,
   "shared/lib/excel.ts": 422
 }

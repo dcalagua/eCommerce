@@ -85,6 +85,10 @@ export const CLAIM_PROVISIONED_TENANT_RPC = 'claim_provisioned_tenant'
 
 export const QUOTES_TABLE = 'quotes' satisfies TableName
 export const QUOTE_ITEMS_TABLE = 'quote_items' satisfies TableName
+/** Alta de línea: total y cabecera los calcula la base (migración 20261210190000). */
+export const QUOTE_ITEM_ADD_RPC = 'quote_item_add' satisfies FunctionName
+/** Contrapropuesta: nuevo precio de una línea, recalculado en la base. */
+export const QUOTE_ITEM_REPRICE_RPC = 'quote_item_reprice' satisfies FunctionName
 export const ASSORTMENTS_TABLE = 'assortments' satisfies TableName
 export const ASSORTMENT_ITEMS_TABLE = 'assortment_items' satisfies TableName
 export const ASSORTMENT_ASSIGNMENTS_TABLE = 'assortment_assignments' satisfies TableName
