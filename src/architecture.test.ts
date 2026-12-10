@@ -481,3 +481,39 @@ describe('permisos en la interfaz por hook, no por rol (EBIM-STD-FE-001 · F-06)
     expect(offenders).toEqual([])
   })
 })
+
+describe('los archivos grandes solo pueden achicarse (EBIM-STD-FE-001 · F-03, F-11)', () => {
+  /**
+   * Componentes hasta 800 líneas y módulos `.ts` hasta 400. Los que ya los
+   * pasaban están en `size-baseline.json` con su tamaño de hoy: pueden bajar,
+   * y subir como mucho `MARGIN` líneas (un arreglo cabe; una función nueva
+   * obliga a partir). Ninguno nuevo entra por encima. Se paga al tocar cada área
+   * (fase 5 del plan de lineamientos). Tras partir uno: `node scripts/size-baseline.mjs`.
+   */
+  const LIMIT = { tsx: 800, ts: 400 }
+  const MARGIN = 50
+  const EXEMPT = [/^shared\/i18n\/messages\./, /^shared\/lib\/database\.types\.ts$/]
+  const baseline = JSON.parse(readFileSync(join(SRC, 'size-baseline.json'), 'utf8')) as Record<string, number>
+  const sized = PRODUCTION.filter((file) => !EXEMPT.some((re) => re.test(file.path))).map((file) => ({
+    path: file.path,
+    lines: file.text.split(/\r?\n/).length,
+    limit: file.path.endsWith('.tsx') ? LIMIT.tsx : LIMIT.ts,
+  }))
+
+  it('ningún archivo nuevo pasa el límite', () => {
+    const offenders = sized.filter((f) => f.lines > f.limit && !(f.path in baseline)).map((f) => `${f.path} (${f.lines})`)
+    expect(offenders).toEqual([])
+  })
+
+  it('ninguno de la lista crece más que el margen', () => {
+    const offenders = sized
+      .filter((f) => f.path in baseline && f.lines > (baseline[f.path] ?? 0) + MARGIN)
+      .map((f) => `${f.path}: ${baseline[f.path]} → ${f.lines}`)
+    expect(offenders).toEqual([])
+  })
+
+  it('la lista no guarda archivos que ya cumplen o que ya no existen', () => {
+    const vigentes = new Set(sized.filter((f) => f.lines > f.limit).map((f) => f.path))
+    expect(Object.keys(baseline).filter((path) => !vigentes.has(path))).toEqual([])
+  })
+})
