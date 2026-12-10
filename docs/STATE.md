@@ -11,7 +11,7 @@ el recorrido SaaS P00–P17 queda cerrado)
 > (`claude-saas-opus/config/phases.json`), que se identifica siempre como «P0x-SaaS». No son la misma
 > serie: el P12 histórico es el framework de integraciones; el P12-SaaS es fulfillment y devoluciones.
 
-## Lineamientos EBIM-LT v1.3, fase 1 de seguridad (2026-12-10) — SOLO LOCAL, SIN DESPLEGAR
+## Lineamientos EBIM-LT v1.3, fase 1 de seguridad (2026-12-10) — DESPLEGADA EN QAS
 Análisis contra el compendio (`scripts/lineamientos/`) y fase 1 del plan:
 - **D-20**: las 21 funciones que leen el tenant del token usan `requireVerifiedTenantContext`
   (`_runtime/verify.ts`, `auth.getUser()` + comparación de `sub`). Se retiró `requireTenantContext`, que
@@ -20,9 +20,10 @@ Análisis contra el compendio (`scripts/lineamientos/`) y fase 1 del plan:
   `PUBLIC_ORIGINS` en el código (`storefront-seo`) y nunca de una variable. Se admite `x-correlation-id`.
 - **D-18**: todo `verify_jwt = false` lleva comentario encima.
 - Pruebas: `supabase/tests/edge-auth-verify.test.ts` (estructural) y CORS en `edge-shared.test.ts`.
-- **Antes de desplegar estas funciones**: crear en QAS el secreto `EBIM_STOREFRONT_ORIGINS` (hoy NO
-  existe, y la vitrina respondería sin CORS: checkout, create-order, invoice-pdf para compradores,
-  order-intake, shopping-assistant, shopping-chat) y confirmar que `EBIM_ADMIN_ORIGINS` no sea `*`.
+- **En QAS (2026-12-10)**: secreto `EBIM_STOREFRONT_ORIGINS` = URL de QAS + `http://localhost:5173` (igual que
+  `EBIM_ADMIN_ORIGINS`; ninguna tienda tiene dominio propio). 22 funciones desplegadas. Medido: origen ajeno sin
+  `Allow-Origin`, QAS y localhost aceptados, token falso 401, clave publicable como token 401 por `verifyHubToken`.
+  **Falta** probar el camino feliz con una sesión real del backoffice (las cuentas E2E del `.env` no entran en QAS).
 - `service_role` revisado (20 funciones): todas autorizan antes (clave en cabecera, HMAC, JWT M2M,
   token verificado o RPC por slug). Desvío menor: `order-intake` y `shopping-chat` leen
   `product_variants` directo con `service_role` (alcance por `product_id` de la propia tienda); pasar a RPC.
