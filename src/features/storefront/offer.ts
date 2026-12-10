@@ -1,4 +1,5 @@
-import { formatMoney, toView } from '@/features/storefront/displayMoney'
+import { toView } from '@/features/storefront/displayMoney'
+import { formatMoneyRound } from '@/shared/lib/format'
 import type { Locale, MessageKey } from '@/shared/i18n/messages'
 
 /**
@@ -27,16 +28,7 @@ export interface OfferShape {
  */
 export function moneyCorto(real: number, realCurrency: string, locale: Locale): string {
   const { amount, currency } = toView(real, realCurrency)
-  if (!Number.isInteger(amount)) return formatMoney(amount, currency, locale)
-  try {
-    return new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-PE', {
-      style: 'currency',
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount)
-  } catch {
-    return formatMoney(amount, currency, locale)
-  }
+  return formatMoneyRound(amount, currency, locale)
 }
 
 /**

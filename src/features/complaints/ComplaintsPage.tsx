@@ -26,7 +26,7 @@ import { useI18n } from '@/shared/i18n/i18n-context'
 import type { MessageKey } from '@/shared/i18n/messages'
 import { downloadWorkbook } from '@/shared/lib/excel'
 import { complaintsBook } from './exportExcel'
-import { formatDate, formatDateTime } from '@/shared/lib/format'
+import { formatDate, formatDateTime, formatMoney } from '@/shared/lib/format'
 import { Field } from '@/shared/ui/Field'
 import { PageHeader } from '@/shared/ui/PageHeader'
 import { SearchField } from '@/shared/ui/SearchField'
@@ -227,7 +227,8 @@ export function ComplaintsPage() {
                 {abierta.is_minor && abierta.guardian_name ? <Campo etiqueta={t('store.complaints.field.guardian')} valor={abierta.guardian_name} /> : null}
                 <Campo
                   etiqueta={t('store.complaints.item')}
-                  valor={[abierta.item_description, abierta.amount !== null ? `S/ ${abierta.amount.toFixed(2)}` : null, abierta.order_reference]
+                  valor={[abierta.item_description, // El Libro de Reclamaciones pide el monto en soles («Monto reclamado (S/)»).
+                    abierta.amount !== null ? formatMoney(abierta.amount, 'PEN', locale) : null, abierta.order_reference]
                     .filter(Boolean)
                     .join(' · ')}
                 />

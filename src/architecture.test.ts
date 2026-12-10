@@ -408,3 +408,26 @@ describe('la vitrina no usa 100vw para medir (R12)', () => {
     expect(readFileSync(css, 'utf8')).not.toMatch(/100vw/)
   })
 })
+
+// ---------------------------------------------------------------------------
+describe('un solo formateador de dinero (EBIM-STD-FE-001 · F-10)', () => {
+  /**
+   * El dinero se pinta con `formatMoney` de `shared/lib/format.ts`: moneda del
+   * dato, `Intl` y el mismo aspecto en toda la app. Una copia local acaba con
+   * otro número de decimales, otra región o una moneda cableada.
+   */
+  const FORMATTER = 'shared/lib/format.ts'
+
+  it('nadie más formatea con style: currency', () => {
+    const offenders = PRODUCTION.filter((file) => file.path !== FORMATTER)
+      .filter((file) => /style:\s*['"]currency['"]/.test(file.code))
+      .map((file) => file.path)
+    expect(offenders).toEqual([])
+  })
+
+  it('ningún símbolo de moneda cableado delante de un toFixed', () => {
+    const offenders = PRODUCTION.filter((file) => /(S\/|US\$|\$|€)\s*\$\{[^}]*toFixed\(/.test(file.code))
+      .map((file) => file.path)
+    expect(offenders).toEqual([])
+  })
+})

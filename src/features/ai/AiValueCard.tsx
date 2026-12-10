@@ -2,6 +2,7 @@ import { Card, CardContent, Skeleton, Stack, Typography } from '@mui/material'
 import { useContext } from 'react'
 import { TenantCtx } from '@/features/tenant/tenant-context'
 import { useI18n } from '@/shared/i18n/i18n-context'
+import { formatMoney } from '@/shared/lib/format'
 import { useAiValue } from './aiValue'
 
 /**
@@ -20,7 +21,7 @@ export function AiValueCard() {
 
   if (!storeId || !canSee || query.isError) return null
   const money = (n: number | null, currency: string | null) =>
-    n === null || !currency ? '—' : n.toLocaleString(locale, { style: 'currency', currency, maximumFractionDigits: 2 })
+    n === null || !currency ? '—' : formatMoney(n, currency, locale)
 
   return (
     <Card>

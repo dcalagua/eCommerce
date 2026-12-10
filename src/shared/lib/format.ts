@@ -2,16 +2,61 @@ import type { Locale } from '@/shared/i18n/messages'
 
 const LOCALE_TAG: Record<Locale, string> = { es: 'es-PE', en: 'en-US' }
 
-/** Formatea importes con la moneda de la sociedad, no con una moneda cableada. */
-export function formatMoney(amount: number, currency: string, locale: Locale = 'es'): string {
+/**
+ * EL formateador de dinero de la app (EBIM-STD-FE-001 · F-10): moneda del dato,
+ * nunca cableada, y siempre `Intl.NumberFormat`. Acepta el importe como texto
+ * porque así llega de la base (`numeric::text`). Ningún otro archivo formatea
+ * dinero por su cuenta: lo comprueba `src/architecture.test.ts`.
+ *
+ * `storefront/displayMoney.ts` lo envuelve para la moneda que el comprador
+ * elige ver en la vitrina; no es una copia.
+ */
+export function formatMoney(amount: number | string, currency: string, locale: Locale = 'es'): string {
+  const value = typeof amount === 'string' ? Number(amount) : amount
   try {
     return new Intl.NumberFormat(LOCALE_TAG[locale], {
       style: 'currency',
       currency,
       minimumFractionDigits: 2,
+    }).format(value)
+  } catch {
+    // Código de moneda que Intl no conoce: el número igual sale localizado.
+    const number = new Intl.NumberFormat(LOCALE_TAG[locale], {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    }).format(value)
+    return `${currency} ${number}`
+  }
+}
+
+/**
+ * Importe de cartel: «S/ 20», no «S/ 20.00». Los céntimos de un precio son
+ * obligatorios; los de un descuento redondo alargan el medallón. Con céntimos,
+ * igual que `formatMoney`.
+ */
+export function formatMoneyRound(amount: number, currency: string, locale: Locale = 'es'): string {
+  if (!Number.isInteger(amount)) return formatMoney(amount, currency, locale)
+  try {
+    return new Intl.NumberFormat(LOCALE_TAG[locale], {
+      style: 'currency',
+      currency,
+      maximumFractionDigits: 0,
     }).format(amount)
   } catch {
-    return `${currency} ${amount.toFixed(2)}`
+    return formatMoney(amount, currency, locale)
+  }
+}
+
+/** Solo el símbolo de la moneda («S/», «US$»), o vacío si Intl no la conoce. */
+export function currencySymbol(currency: string, locale: Locale = 'es'): string {
+  try {
+    return (
+      new Intl.NumberFormat(LOCALE_TAG[locale], { style: 'currency', currency })
+        .formatToParts(0)
+        .find((part) => part.type === 'currency')?.value ?? ''
+    )
+  } catch {
+    return ''
   }
 }
 

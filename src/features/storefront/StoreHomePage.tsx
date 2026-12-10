@@ -61,6 +61,7 @@ import { hitToPublicProduct } from './search'
 import { promotionHref } from './promotions'
 import { homeMeta } from './seo'
 import { findSizeAttributes, formatAttributeParam, parseAttributeParam } from './sizeFinder'
+import { currencySymbol } from '@/shared/lib/format'
 
 /**
  * La vista rápida se carga APARTE.
@@ -794,17 +795,7 @@ export function StoreHomePage() {
   const { status: estadoSesion } = useSessionContext()
   const { audience: audiencia } = useCommerceContext(storeSlug, estadoSesion === 'authenticated')
   /** El símbolo de la moneda de la tienda, para las cajas de precio del panel. */
-  const simboloMoneda = useMemo(() => {
-    try {
-      return (
-        new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-PE', { style: 'currency', currency: store.currency })
-          .formatToParts(0)
-          .find((parte) => parte.type === 'currency')?.value ?? ''
-      )
-    } catch {
-      return ''
-    }
-  }, [locale, store.currency])
+  const simboloMoneda = useMemo(() => currencySymbol(store.currency, locale), [locale, store.currency])
 
   const resultCount = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-PE').format(total)
   const cuentaDeResultados = `${resultCount} ${

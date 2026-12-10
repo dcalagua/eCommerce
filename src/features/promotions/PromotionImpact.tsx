@@ -1,6 +1,7 @@
 import InsightsRoundedIcon from '@mui/icons-material/InsightsRounded'
 import { Box, Skeleton, Stack, Typography } from '@mui/material'
 import { useI18n } from '@/shared/i18n/i18n-context'
+import { formatMoney } from '@/shared/lib/format'
 import { usePromotionImpact } from './impact'
 
 /**
@@ -19,7 +20,7 @@ export function PromotionImpact({ promotionId, currency }: { promotionId: string
   if (!d.started || !d.during || !d.before) {
     return <Typography sx={{ fontSize: 12.5, color: 'var(--muted)' }}>{t('promotions.impact.notStarted')}</Typography>
   }
-  const money = (n: number) => n.toLocaleString(locale, { style: 'currency', currency, maximumFractionDigits: 2 })
+  const money = (n: number) => formatMoney(n, currency, locale)
   const cambio = d.units_change_pct
 
   return (
